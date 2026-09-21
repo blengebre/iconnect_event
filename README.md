@@ -1,36 +1,137 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# iConnect Events
 
-## Getting Started
+A networking platform for events. Organizers create an event and get a beautiful invite page, a printable QR poster and a live dashboard. Guests scan the QR (or open the link), join with one reusable profile, see who else is in the room, get matched with the people they should meet, chat, and set up in-person meetups.
 
-First, run the development server:
+Built with Next.js 16 (App Router, Server Actions), Prisma + SQLite, Tailwind CSS v4, Motion, Lucide icons.
+
+## Vercel deployment
+
+Production uses Neon PostgreSQL and Vercel Blob. Local development continues to use SQLite and the `uploads/` directory. The `vercel-build` script generates a PostgreSQL version of the shared Prisma schema before building; do not commit the generated `prisma/schema.production.prisma`.
+
+Connect a Neon database and a public Blob store to the Vercel project, then set `NEXT_PUBLIC_APP_URL` to the production URL. Vercel supplies `DATABASE_URL` and `BLOB_READ_WRITE_TOKEN` through these integrations. Initialize a new production database once:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+vercel env pull .env.production.local --environment=production
+node scripts/prepare-vercel.mjs
+node --env-file=.env.production.local node_modules/prisma/build/index.js db push --schema prisma/schema.production.prisma
+# Optional, only for a new demo database: this REPLACES all existing data.
+node --env-file=.env.production.local --import tsx prisma/seed.ts
+vercel --prod
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+After changing models, review and apply the production schema separately before deploying. To return to local SQLite development, run `npx prisma generate`. Keep production credentials in the ignored `.env.production.local`; never commit databases or environment files.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+The published demo includes the sample accounts below. Configure Resend and `EMAIL_FROM` to enable new email registrations and password resets in production. Development codes are never returned in production. Google and LinkedIn sign-in require their own credentials and production callback URLs.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Run it
 
-## Learn More
+```bash
+npm install
+npx prisma db push      # creates prisma/dev.db
+npm run db:seed         # 32 people, 15 Ethiopian events, chats, meetups
+npm run build && npm start
+# or: npm run dev
+```
 
-To learn more about Next.js, take a look at the following resources:
+Open http://localhost:3000.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+**Demo login:** `demo@iconnect.events` / `iconnect2026` (the host of several events). Every seeded account uses the same password, e.g. `meron@example.com`, `hanna@example.com`, `kaleb@example.com`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+> If `npm run dev` prints "System limit for number of file watchers reached", raise the inotify limit (`sudo sysctl fs.inotify.max_user_watches=524288`) or use `npm run build && npm start`.
 
-## Deploy on Vercel
+## Configuration (`.env`)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Copy `.env.example` to `.env`. Everything below is optional in development: with no email provider, verification and reset codes print to the server console and are shown in the UI; with no OAuth keys, the social buttons show a friendly "not configured" message.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Variable | Purpose |
+| --- | --- |
+| `DATABASE_URL` | SQLite file (default `file:./dev.db`). Swap for Postgres by changing the Prisma datasource. |
+| `NEXT_PUBLIC_APP_URL` | Public base URL. Used in invite links, QR codes, emails and OAuth redirect URIs. **Set this to your real domain before creating OAuth apps.** |
+| `RESEND_API_KEY`, `EMAIL_FROM` | Transactional email via Resend (verification codes, password resets). |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google sign-in. |
+| `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET` | LinkedIn sign-in (OpenID Connect). |
+| `ANTHROPIC_API_KEY` | Optional. Polishes the top suggested openers with Claude. |
+| `BLOB_READ_WRITE_TOKEN` | Vercel Blob image uploads; supplied by the connected store. Without it, local development saves files in `uploads/`. |
+
+### Getting the keys
+
+**Resend (email)**
+1. Create an account at https://resend.com and add your domain under *Domains*. Add the DNS records it shows (SPF, DKIM) and wait for "Verified".
+2. *API Keys → Create API Key* (permission: Sending access). Put it in `RESEND_API_KEY`.
+3. Set `EMAIL_FROM` to an address on that domain, e.g. `iConnect Events <hello@yourdomain.com>`.
+   Before the domain is verified you can use `onboarding@resend.dev`, which only delivers to the email you signed up with.
+
+**Google sign-in**
+1. https://console.cloud.google.com → create a project → *APIs & Services → OAuth consent screen*: External, app name "iConnect Events", add your support email, save.
+2. *APIs & Services → Credentials → Create credentials → OAuth client ID → Web application*.
+3. Authorized JavaScript origins: `https://yourdomain.com` (and `http://localhost:3000` for dev).
+   Authorized redirect URIs: `https://yourdomain.com/api/auth/google/callback` (and `http://localhost:3000/api/auth/google/callback`).
+4. Copy the Client ID and Client secret into `.env`.
+   While the consent screen is in "Testing", add your own Google accounts under *Test users*, or publish the app.
+
+**LinkedIn sign-in**
+1. https://www.linkedin.com/developers/apps → *Create app*. It needs a LinkedIn Page to attach to (create a company page for iConnect Events if you don't have one) and a logo.
+2. *Products* tab → request **Sign In with LinkedIn using OpenID Connect** (approved instantly).
+3. *Auth* tab → *Authorized redirect URLs for your app*: add `https://yourdomain.com/api/auth/linkedin/callback` (and `http://localhost:3000/api/auth/linkedin/callback`).
+4. Copy the Client ID and Primary Client Secret from the *Auth* tab into `.env`.
+
+Restart the server after editing `.env`.
+
+### Accounts and passwords
+- Email sign-up sends a 6-digit verification code. Unverified accounts are asked to verify on next login.
+- *Forgot password* on the login page emails a reset code; resetting logs out other devices.
+- Signed-in users change their password under *Settings*. People who joined with Google or LinkedIn can set a password there to also log in with email.
+- An email address is one account: signing in with Google or LinkedIn on an existing email links the provider to it.
+
+## What's inside
+
+**For guests**
+- Sign up with Google, LinkedIn, or email + 6-digit verification code. Password reset by email code. One profile (photo, headline, roles, skills, interests, what you're looking for, status: Hiring / Open to work / Raising / Investing / Networking) reused at every event.
+- Invite page with cover, agenda, location, organizer, Add to calendar (Google / .ics), share, capacity bar, rich Open Graph preview card.
+- Join in one step ("What brings you here?"). The full guest list, chat and matching are only visible after joining. Non-guests see a teaser (24 going · 5 hiring · 2 investing).
+- Guest list with search and filters (here now, hiring, open to work, founders, engineers…).
+- **For you**: ranked people to meet with plain-language reasons and a suggested opener you can send in one tap.
+- Direct messages (polling every 3s), meetup requests with a time and a spot in the venue, accept / decline, all mirrored into chat.
+- Personal event pass with QR for check-in, printable.
+- People page: everyone you've shared an event with, plus saved people with private notes.
+- Quick status switcher on Home; live-event banner; dark mode.
+
+**For organizers**
+- Create / edit events with a curated cover library (Ethiopian scenes) or your own upload; listed or unlisted.
+- Printable A4 QR poster (ink on cream, hairline frame) + a sheet of fold-over table tents; QR PNG download.
+- Dashboard: going / checked-in / messages / meetups, joins per day, who's in the room, roles, goals, industries, top interests, recent joins, invite link.
+- Guest management: check-in toggle, scan any guest's pass with a phone camera, remove guest, CSV export.
+- **Best introductions**: strongest pairs across the whole room, scored both ways, with a one-tap host intro sent to both people.
+- Announcements (pinned or not) shown to all guests; agenda with a live "Now" marker.
+- Printable name badges, 90 × 55 mm, 10 per A4 sheet. Each badge carries the guest's check-in QR, so scanning a badge checks them in.
+- Personal ticket-style pass for every guest (screen and print).
+
+## Matching
+
+`src/lib/matching.ts` is deterministic and explainable. For a pair it scores:
+
+- what you're looking for vs. their roles / status (and the reverse — mutual fit gets a bonus)
+- complementary status: Hiring ↔ Open to work, Raising ↔ Investing
+- complementary event goals (hire ↔ find a job, invest ↔ raise…)
+- shared interests, skills, industry
+- TF-IDF cosine similarity over profile text
+
+Each component contributes a human-readable reason, so the UI can explain "why you two should talk". The same inputs always give the same ranking. `src/lib/ai.ts` optionally rewrites the opener with Claude when an API key is present.
+
+## Project layout
+
+```
+prisma/schema.prisma      data model (User, Event, Attendance, Message, MeetupRequest, Announcement, AgendaItem, Connection)
+prisma/seed.ts            demo data
+src/app                   routes (App Router)
+  e/[slug]                invite page, join, guests, matches, pass, poster, calendar.ics, opengraph-image
+  dashboard/[slug]        organizer: overview, guests (+csv), intros, announcements, agenda, badges
+  checkin/[code]          what the organizer lands on after scanning a pass
+  messages, meetups, connections, home, explore, me, events/new, events/[slug]/edit
+  api/auth/google         Google OAuth (no NextAuth)
+src/actions               server actions (auth, profile, events, social)
+src/lib                   db, auth/sessions, email, matching, ai, qr, upload, utils, constants
+src/components            UI primitives and feature components
+public/images             demo covers and avatars
+uploads/                  user uploads (served via /uploads/[name])
+```

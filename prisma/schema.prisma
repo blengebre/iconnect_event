@@ -1,0 +1,188 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String
+  passwordHash  String?
+  googleId      String?   @unique
+  linkedinId    String?   @unique
+  emailVerified Boolean   @default(false)
+  image         String?
+  headline      String?
+  company       String?
+  title         String?
+  bio           String?
+  city          String?
+  industry      String?
+  interests     String    @default("[]")
+  skills        String    @default("[]")
+  roles         String    @default("[]")
+  lookingFor    String    @default("[]")
+  status        String    @default("NETWORKING")
+  linkedin      String?
+  website       String?
+  twitter       String?
+  phone         String?
+  onboarded     Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  sessions        Session[]
+  eventsOrganized Event[]         @relation("Organizer")
+  attendances     Attendance[]
+  sentMessages    Message[]       @relation("Sender")
+  receivedMessages Message[]      @relation("Recipient")
+  meetupsSent     MeetupRequest[] @relation("MeetupFrom")
+  meetupsReceived MeetupRequest[] @relation("MeetupTo")
+  connections     Connection[]    @relation("ConnOwner")
+  connectedBy     Connection[]    @relation("ConnTarget")
+}
+
+model VerificationCode {
+  id        String   @id @default(cuid())
+  email     String
+  code      String
+  purpose   String   @default("signup")
+  payload   String?
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([email])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+model Event {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  tagline     String?
+  description String
+  category    String
+  coverImage  String
+  venue       String
+  address     String?
+  city        String
+  mapUrl      String?
+  startsAt    DateTime
+  endsAt      DateTime
+  capacity    Int?
+  tags        String   @default("[]")
+  isPublished Boolean  @default(true)
+  checkInCode String   @unique @default(cuid())
+  organizerId String
+  organizer   User     @relation("Organizer", fields: [organizerId], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  attendances   Attendance[]
+  messages      Message[]
+  meetups       MeetupRequest[]
+  announcements Announcement[]
+  agenda        AgendaItem[]
+  connections   Connection[]
+}
+
+model Attendance {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  eventId     String
+  event       Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  intent      String?
+  goals       String    @default("[]")
+  joinedAt    DateTime  @default(now())
+  checkedInAt DateTime?
+  passCode    String    @unique @default(cuid())
+  hidden      Boolean   @default(false)
+
+  @@unique([userId, eventId])
+  @@index([eventId])
+}
+
+model Message {
+  id          String   @id @default(cuid())
+  senderId    String
+  sender      User     @relation("Sender", fields: [senderId], references: [id], onDelete: Cascade)
+  recipientId String
+  recipient   User     @relation("Recipient", fields: [recipientId], references: [id], onDelete: Cascade)
+  eventId     String?
+  event       Event?   @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  body        String
+  createdAt   DateTime @default(now())
+  readAt      DateTime?
+
+  @@index([senderId, recipientId])
+  @@index([recipientId, readAt])
+}
+
+model MeetupRequest {
+  id         String   @id @default(cuid())
+  fromId     String
+  from       User     @relation("MeetupFrom", fields: [fromId], references: [id], onDelete: Cascade)
+  toId       String
+  to         User     @relation("MeetupTo", fields: [toId], references: [id], onDelete: Cascade)
+  eventId    String
+  event      Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  proposedAt DateTime
+  spot       String
+  note       String?
+  status     String   @default("PENDING")
+  createdAt  DateTime @default(now())
+
+  @@index([toId, status])
+  @@index([eventId])
+}
+
+model Announcement {
+  id        String   @id @default(cuid())
+  eventId   String
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  body      String
+  pinned    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([eventId])
+}
+
+model AgendaItem {
+  id        String   @id @default(cuid())
+  eventId   String
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  title     String
+  speaker   String?
+  location  String?
+  startsAt  DateTime
+  endsAt    DateTime
+
+  @@index([eventId])
+}
+
+model Connection {
+  id        String   @id @default(cuid())
+  ownerId   String
+  owner     User     @relation("ConnOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  targetId  String
+  target    User     @relation("ConnTarget", fields: [targetId], references: [id], onDelete: Cascade)
+  eventId   String?
+  event     Event?   @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  note      String?
+  createdAt DateTime @default(now())
+
+  @@unique([ownerId, targetId])
+}

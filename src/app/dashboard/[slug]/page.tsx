@@ -1,0 +1,88 @@
+import Link from "next/link";
+import { requireOrganizer } from "@/lib/dashboard";
+import { db } from "@/lib/db";
+import { Stat } from "@/components/ui/misc";
+import { Card, SectionTitle } from "@/components/ui/card";
+import { Avatar } from "@/components/ui/avatar";
+import { StatusBadge } from "@/components/ui/badge";
+import { CopyField } from "@/components/event/share";
+import { JoinsChart, BreakdownBars } from "@/components/dashboard/charts";
+import { appUrl, parseList, relativeTime } from "@/lib/utils";
+import { EVENT_GOALS } from "@/lib/constants";
+import { Button } from "@/components/ui/button";
+import { Sparkles, Megaphone } from "lucide-react";
+
+export default async function DashboardOverview({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const { event, attendees } = await requireOrganizer(slug);
+  const [messages, meetups] = await Promise.all([
+    db.message.count({ where: { eventId: event.id } }),
+    db.meetupRequest.count({ where: { eventId: event.id, status: "ACCEPTED" } }),
+  ]);
+  const checkedIn = attendees.filter((a) => a.checkedInAt).length;
+  const statusCounts = ["HIRING", "OPEN_TO_WORK", "RAISING", "INVESTING", "NETWORKING"].map((s) => ({ label: s === "OPEN_TO_WORK" ? "Open to work" : s[0] + s.slice(1).toLowerCase(), value: attendees.filter((a) => a.user.status === s).length }));
+  const count = (list: string[]) => Object.entries(list.reduce<Record<string, number>>((m, r) => ((m[r] = (m[r] ?? 0) + 1), m), {})).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([label, value]) => ({ label, value }));
+  const roles = count(attendees.flatMap((a) => parseList(a.user.roles)));
+  const industries = count(attendees.map((a) => a.user.industry).filter(Boolean) as string[]);
+  const goals = count(attendees.flatMap((a) => parseList(a.goals).map((g) => EVENT_GOALS.find((x) => x.id === g)?.label ?? g)));
+  const interests = count(attendees.flatMap((a) => parseList(a.user.interests)));
+
+  // Joins per day (last 14 days up to event start, or up to now)
+  const days: Array<{ label: string; value: number; iso: string }> = [];
+  const end = new Date(); end.setHours(0, 0, 0, 0);
+  for (let i = 13; i >= 0; i--) {
+    const d = new Date(end.getTime() - i * 864e5);
+    const next = new Date(d.getTime() + 864e5);
+    days.push({ label: d.toLocaleDateString("en-US", { month: "short", day: "numeric" }), iso: d.toISOString(), value: attendees.filter((a) => a.joinedAt >= d && a.joinedAt < next).length });
+  }
+  const url = appUrl(`/e/${slug}`);
+
+  return (
+    <div className="space-y-8">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <Stat label="Going" value={attendees.length} hint={event.capacity ? `of ${event.capacity} spots` : "no capacity limit"} />
+        <Stat label="Checked in" value={checkedIn} hint={attendees.length ? `${Math.round((checkedIn / attendees.length) * 100)}% of guests` : undefined} tone="accent" />
+        <Stat label="Messages sent" value={messages} hint="between guests, in this event" />
+        <Stat label="Meetups confirmed" value={meetups} hint="in-person, at the venue" />
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
+        <div className="space-y-6">
+          <Card className="p-5">
+            <SectionTitle sub="New guests per day, last two weeks">Joins</SectionTitle>
+            <JoinsChart data={days} />
+          </Card>
+          <div className="grid gap-6 md:grid-cols-2">
+            <Card className="p-5"><SectionTitle>Who&apos;s in the room</SectionTitle><BreakdownBars data={statusCounts.filter((s) => s.value)} total={attendees.length} /></Card>
+            <Card className="p-5"><SectionTitle>Roles</SectionTitle><BreakdownBars data={roles} total={attendees.length} /></Card>
+            <Card className="p-5"><SectionTitle>What guests want</SectionTitle><BreakdownBars data={goals} total={attendees.length} empty="Guests pick goals when they join." /></Card>
+            <Card className="p-5"><SectionTitle>Industries</SectionTitle><BreakdownBars data={industries} total={attendees.length} /></Card>
+          </div>
+          <Card className="p-5"><SectionTitle sub="Good material for a session or a table topic">Top interests</SectionTitle><BreakdownBars data={interests} total={attendees.length} /></Card>
+        </div>
+        <div className="space-y-6">
+          <Card className="p-5">
+            <h3 className="text-[15px] font-semibold">Invite link</h3>
+            <p className="mb-3 mt-0.5 text-[13px] text-secondary">Share on WhatsApp, Telegram or email. Shows a rich preview card.</p>
+            <CopyField value={url} />
+            <div className="mt-3 grid grid-cols-2 gap-2"><Button href={`/e/${slug}/poster`} variant="secondary" size="sm">Print QR poster</Button><Button href={`/dashboard/${slug}/announcements`} variant="secondary" size="sm"><Megaphone size={14} /> Announce</Button></div>
+          </Card>
+          <Card className="p-5">
+            <div className="flex items-center justify-between"><h3 className="text-[15px] font-semibold">Recent joins</h3><Link href={`/dashboard/${slug}/guests`} className="text-[13px] font-medium text-accent hover:underline">All guests</Link></div>
+            <ul className="mt-3 space-y-1">
+              {attendees.slice(0, 8).map((a) => (
+                <li key={a.id}><Link href={`/u/${a.userId}?event=${slug}`} className="-mx-2 flex items-center gap-2.5 rounded-xl p-2 hover:bg-sunken"><Avatar name={a.user.name} src={a.user.image} size={34} /><div className="min-w-0 flex-1"><div className="truncate text-[14px] font-medium">{a.user.name}</div><div className="truncate text-[12px] text-secondary">{a.user.headline || a.user.title}</div></div><div className="flex flex-col items-end gap-0.5"><StatusBadge status={a.user.status} size="xs" /><span className="text-[11px] text-tertiary">{relativeTime(a.joinedAt)}</span></div></Link></li>
+              ))}
+              {attendees.length === 0 && <li className="text-[14px] text-secondary">No guests yet — share the link.</li>}
+            </ul>
+          </Card>
+          <Card className="border-accent/20 bg-accent-tint p-5">
+            <h3 className="flex items-center gap-1.5 text-[15px] font-semibold text-accent"><Sparkles size={16} /> Play matchmaker</h3>
+            <p className="mt-1 text-[13px] text-secondary">See the strongest pairs in the room and introduce them yourself.</p>
+            <Button href={`/dashboard/${slug}/intros`} size="sm" className="mt-3">Best introductions</Button>
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+}
