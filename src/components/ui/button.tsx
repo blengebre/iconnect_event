@@ -8,17 +8,17 @@ type Variant = "primary" | "secondary" | "ghost" | "danger" | "outline" | "white
 type Size = "sm" | "md" | "lg" | "icon";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-accent text-accent-fg hover:bg-accent-hover shadow-sm",
-  secondary: "bg-sunken text-fg hover:bg-separator-strong/60",
-  ghost: "bg-transparent text-fg hover:bg-sunken",
-  outline: "bg-transparent border border-separator-strong text-fg hover:bg-sunken",
+  primary: "bg-[#677d62] text-white hover:bg-[#536b50] shadow-[0_10px_18px_rgba(103,125,98,0.18)]",
+  secondary: "bg-[#edf2e9] text-[#1d1714] border border-[#d4dbc9] hover:bg-[#e2eadf]",
+  ghost: "bg-transparent text-[#1d1714] hover:bg-[#efe8df]",
+  outline: "bg-transparent border border-[#d9cdb9] text-[#1d1714] hover:bg-[#f3eee7]",
   danger: "bg-red text-white hover:opacity-90",
-  white: "bg-white text-black hover:bg-white/90 shadow-md",
+  white: "bg-white text-[#1d1714] hover:bg-white/90 shadow-[0_10px_18px_rgba(18,14,10,0.08)]",
 };
 const sizes: Record<Size, string> = {
   sm: "h-9 px-3.5 text-[13px] gap-1.5",
   md: "h-11 px-5 text-[15px] gap-2",
-  lg: "h-13 px-6 text-base gap-2",
+  lg: "h-[46px] px-5 text-[15px] gap-2",
   icon: "h-10 w-10 p-0",
 };
 
@@ -30,7 +30,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps | LinkProps>(fun
   const { variant = "primary", size = "md", loading, className, children, ...rest } = props;
   const cls = cn(
     "focus-ring inline-flex items-center justify-center rounded-xl font-medium leading-none whitespace-nowrap select-none",
-    "transition-[background-color,transform,opacity,box-shadow] duration-150 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none",
+    "transition-all duration-150 ease-out active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none",
     variants[variant], sizes[size], className,
   );
   if ("href" in rest && rest.href) {

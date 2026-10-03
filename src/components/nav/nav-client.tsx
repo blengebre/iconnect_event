@@ -24,12 +24,47 @@ export function NavLinks({ unread, pendingMeetups, light }: { unread: number; pe
         const active = path === l.href || path.startsWith(l.href + "/");
         const count = l.badge === "unread" ? unread : l.badge === "meetups" ? pendingMeetups : 0;
         return (
-          <Link key={l.href} href={l.href} className={cn("relative rounded-full px-3 py-1.5 text-[14px] font-medium transition", light ? (active ? "bg-white/20 text-white" : "text-white/80 hover:bg-white/15 hover:text-white") : active ? "bg-sunken text-fg" : "text-secondary hover:bg-sunken hover:text-fg")}>
+          <Link key={l.href} href={l.href} className={cn(
+            "relative rounded-[10px] px-3 py-2 text-[14px] font-medium transition-all duration-150 ease-out",
+            light ? (active ? "bg-white/12 text-white shadow-sm" : "text-white/80 hover:bg-white/10 hover:text-white") : active ? "bg-[#efe7dd] text-[#1d1714] shadow-[0_1px_0_rgba(29,23,20,0.02)]" : "text-[#5d544d] hover:bg-[#f0e9df] hover:text-[#1d1714]"
+          )}>
             {l.label}
-            {count > 0 && <span className="absolute -right-1 -top-1 min-w-[18px] rounded-full bg-red px-1 text-center text-[10px] font-semibold leading-[18px] text-white">{count > 99 ? "99+" : count}</span>}
+            {count > 0 && <span className="absolute -right-1 -top-1 min-w-[18px] rounded-full bg-[#5d725d] px-1 text-center text-[10px] font-semibold leading-[18px] text-white">{count > 99 ? "99+" : count}</span>}
           </Link>
         );
       })}
+    </nav>
+  );
+}
+
+export function SidebarNav({ unread, pendingMeetups }: { unread: number; pendingMeetups: number }) {
+  const path = usePathname();
+  return (
+    <nav className="space-y-2">
+      {links.map((l) => {
+        const active = path === l.href || path.startsWith(l.href + "/");
+        const count = l.badge === "unread" ? unread : l.badge === "meetups" ? pendingMeetups : 0;
+        return (
+          <Link key={l.href} href={l.href} className={cn(
+            "group flex items-center gap-3 rounded-[12px] px-3 py-2.5 text-[15px] font-medium transition-all duration-150 ease-out",
+            active ? "bg-[#f1e5d8] text-[#1d1714] shadow-[0_1px_0_rgba(29,23,20,0.02)]" : "text-[#5d544d] hover:bg-[#efe8df] hover:text-[#1d1714]"
+          )}>
+            <span className={cn("inline-flex h-6 w-6 items-center justify-center rounded-md", active ? "bg-white/80 text-[#5d725d]" : "text-[#6e655f] group-hover:text-[#1d1714]")}>
+              <l.icon size={15} />
+            </span>
+            <span className="flex-1">{l.label}</span>
+            {count > 0 && <span className="rounded-full bg-[#5d725d] px-1.5 py-0.5 text-[10px] font-semibold text-white">{count > 9 ? "9+" : count}</span>}
+          </Link>
+        );
+      })}
+      <div className="mt-6 rounded-[18px] border border-[#d9cdb9] bg-[#f3eee7] p-4 text-[#3f382f]">
+        <div className="mb-3 flex items-center gap-2 text-[15px] font-semibold text-[#1d1714]">
+          <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#e4ebdf] text-[#5d725d]">✦</span>
+          Build your network
+        </div>
+        <p className="text-[13px] leading-5 text-[#605850]">Connect with professionals, attend events and grow your community.</p>
+        <Link href="/explore" className="mt-4 inline-flex items-center gap-2 text-[13px] font-medium text-[#1d1714] hover:text-[#5d725d]">Learn more <span aria-hidden>→</span></Link>
+      </div>
     </nav>
   );
 }
