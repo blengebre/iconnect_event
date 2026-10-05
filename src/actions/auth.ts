@@ -98,7 +98,7 @@ export async function resetPassword(_prev: AuthState, formData: FormData): Promi
   redirect("/home?reset=1");
 }
 
-/** Signed-in users: change password from Settings. Users who signed up with Google/LinkedIn can set one here. */
+/** Signed-in users: change password from Settings. Users who signed up with Google can set one here. */
 export async function changePassword(_prev: AuthState, formData: FormData): Promise<AuthState> {
   const user = await getCurrentUser();
   if (!user) return { error: "Not signed in." };

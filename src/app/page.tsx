@@ -99,7 +99,7 @@ export default async function LandingPage() {
       <section className="mx-auto max-w-6xl px-5 py-24 sm:px-6 sm:py-32">
         <Reveal><p className="text-[12px] font-semibold uppercase tracking-[0.3em] text-accent">How it works</p><h2 className="mt-4 text-[34px] leading-[1.08] sm:text-[48px]">Thirty seconds, no app.</h2></Reveal>
         <ol className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-separator bg-separator sm:grid-cols-2 lg:grid-cols-4">
-          {[["Scan", "The QR poster at the door."], ["Join", "Google, LinkedIn or email."], ["See", "Who’s here and what they want."], ["Meet", "Chat, intros, coffee."]].map(([t, b], i) => (
+          {[["Scan", "The QR poster at the door."], ["Join", "Google or email."], ["See", "Who’s here and what they want."], ["Meet", "Chat, intros, coffee."]].map(([t, b], i) => (
             <Reveal key={t} as="li" delay={i * 0.08} className="bg-bg p-7">
               <span className="numeral text-[44px] text-accent">{String(i + 1).padStart(2, "0")}</span>
               <h3 className="mt-4 text-[20px] font-semibold">{t}</h3>

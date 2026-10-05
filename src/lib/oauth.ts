@@ -6,7 +6,7 @@ import { db } from "./db";
 import { createSession, safeNext } from "./auth";
 import { appUrl } from "./utils";
 
-export type Provider = "google" | "linkedin";
+export type Provider = "google";
 
 const providers: Record<Provider, { authUrl: string; tokenUrl: string; userInfoUrl: string; scope: string; idEnv: string; secretEnv: string; extra?: Record<string, string> }> = {
   google: {
@@ -16,14 +16,6 @@ const providers: Record<Provider, { authUrl: string; tokenUrl: string; userInfoU
     scope: "openid email profile",
     idEnv: "GOOGLE_CLIENT_ID", secretEnv: "GOOGLE_CLIENT_SECRET",
     extra: { prompt: "select_account" },
-  },
-  linkedin: {
-    // "Sign In with LinkedIn using OpenID Connect"
-    authUrl: "https://www.linkedin.com/oauth/v2/authorization",
-    tokenUrl: "https://www.linkedin.com/oauth/v2/accessToken",
-    userInfoUrl: "https://api.linkedin.com/v2/userinfo",
-    scope: "openid profile email",
-    idEnv: "LINKEDIN_CLIENT_ID", secretEnv: "LINKEDIN_CLIENT_SECRET",
   },
 };
 
@@ -77,11 +69,10 @@ export async function finishOAuth(p: Provider, req: NextRequest) {
 
   const email = info.email.toLowerCase();
   const name = info.name || [info.given_name, info.family_name].filter(Boolean).join(" ") || email.split("@")[0];
-  const idField = p === "google" ? "googleId" : "linkedinId";
-  const existing = await db.user.findFirst({ where: { OR: [{ [idField]: info.sub }, { email }] } });
+  const existing = await db.user.findFirst({ where: { OR: [{ googleId: info.sub }, { email }] } });
   const user = existing
-    ? await db.user.update({ where: { id: existing.id }, data: { [idField]: info.sub, emailVerified: true, image: existing.image ?? info.picture ?? null, name: existing.name || name } })
-    : await db.user.create({ data: { email, [idField]: info.sub, emailVerified: true, name, image: info.picture ?? null } });
+    ? await db.user.update({ where: { id: existing.id }, data: { googleId: info.sub, emailVerified: true, image: existing.image ?? info.picture ?? null, name: existing.name || name } })
+    : await db.user.create({ data: { email, googleId: info.sub, emailVerified: true, name, image: info.picture ?? null } });
 
   await createSession(user.id);
   return NextResponse.redirect(new URL(user.onboarded ? next : `/onboarding?next=${encodeURIComponent(next)}`, req.url));

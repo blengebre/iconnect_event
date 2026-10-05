@@ -16,7 +16,7 @@ export default async function SettingsPage() {
         <h1 className="text-[32px] font-semibold tracking-tight">Settings</h1>
         <Card className="divide-y divide-separator">
           <Row label="Email" value={user.email} />
-          <Row label="Sign-in methods" value={[user.passwordHash && "Email", user.googleId && "Google", user.linkedinId && "LinkedIn"].filter(Boolean).join(" · ") || "—"} />
+          <Row label="Sign-in methods" value={[user.passwordHash && "Email", user.googleId && "Google"].filter(Boolean).join(" · ") || "—"} />
           <Row label="Appearance" value={<ThemeToggle />} />
           <Row label="Member since" value={user.createdAt.toLocaleDateString("en-US", { month: "long", year: "numeric" })} />
         </Card>

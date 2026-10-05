@@ -21,7 +21,7 @@ vercel --prod
 
 After changing models, review and apply the production schema separately before deploying. To return to local SQLite development, run `npx prisma generate`. Keep production credentials in the ignored `.env.production.local`; never commit databases or environment files.
 
-The published demo includes the sample accounts below. Configure Resend and `EMAIL_FROM` to enable new email registrations and password resets in production. Development codes are never returned in production. Google and LinkedIn sign-in require their own credentials and production callback URLs.
+The published demo includes the sample accounts below. Configure Resend and `EMAIL_FROM` to enable new email registrations and password resets in production. Development codes are never returned in production. Google sign-in requires its own credentials and production callback URL.
 
 ## Run it
 
@@ -49,7 +49,6 @@ Copy `.env.example` to `.env`. Everything below is optional in development: with
 | `NEXT_PUBLIC_APP_URL` | Public base URL. Used in invite links, QR codes, emails and OAuth redirect URIs. **Set this to your real domain before creating OAuth apps.** |
 | `RESEND_API_KEY`, `EMAIL_FROM` | Transactional email via Resend (verification codes, password resets). |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google sign-in. |
-| `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET` | LinkedIn sign-in (OpenID Connect). |
 | `ANTHROPIC_API_KEY` | Optional. Polishes the top suggested openers with Claude. |
 | `BLOB_READ_WRITE_TOKEN` | Vercel Blob image uploads; supplied by the connected store. Without it, local development saves files in `uploads/`. |
 
@@ -69,24 +68,18 @@ Copy `.env.example` to `.env`. Everything below is optional in development: with
 4. Copy the Client ID and Client secret into `.env`.
    While the consent screen is in "Testing", add your own Google accounts under *Test users*, or publish the app.
 
-**LinkedIn sign-in**
-1. https://www.linkedin.com/developers/apps → *Create app*. It needs a LinkedIn Page to attach to (create a company page for iConnect Events if you don't have one) and a logo.
-2. *Products* tab → request **Sign In with LinkedIn using OpenID Connect** (approved instantly).
-3. *Auth* tab → *Authorized redirect URLs for your app*: add `https://yourdomain.com/api/auth/linkedin/callback` (and `http://localhost:3000/api/auth/linkedin/callback`).
-4. Copy the Client ID and Primary Client Secret from the *Auth* tab into `.env`.
-
 Restart the server after editing `.env`.
 
 ### Accounts and passwords
 - Email sign-up sends a 6-digit verification code. Unverified accounts are asked to verify on next login.
 - *Forgot password* on the login page emails a reset code; resetting logs out other devices.
-- Signed-in users change their password under *Settings*. People who joined with Google or LinkedIn can set a password there to also log in with email.
-- An email address is one account: signing in with Google or LinkedIn on an existing email links the provider to it.
+- Signed-in users change their password under *Settings*. People who joined with Google can set a password there to also log in with email.
+- An email address is one account: signing in with Google on an existing email links the provider to it.
 
 ## What's inside
 
 **For guests**
-- Sign up with Google, LinkedIn, or email + 6-digit verification code. Password reset by email code. One profile (photo, headline, roles, skills, interests, what you're looking for, status: Hiring / Open to work / Raising / Investing / Networking) reused at every event.
+- Sign up with Google or email + 6-digit verification code. Password reset by email code. One profile (photo, headline, roles, skills, interests, what you're looking for, status: Hiring / Open to work / Raising / Investing / Networking) reused at every event.
 - Invite page with cover, agenda, location, organizer, Add to calendar (Google / .ics), share, capacity bar, rich Open Graph preview card.
 - Join in one step ("What brings you here?"). The full guest list, chat and matching are only visible after joining. Non-guests see a teaser (24 going · 5 hiring · 2 investing).
 - Guest list with search and filters (here now, hiring, open to work, founders, engineers…).
