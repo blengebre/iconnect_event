@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { requireOnboardedUser } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -37,11 +36,6 @@ export default async function HomePage() {
 
       <div className="mx-auto max-w-[1200px]">
         <section className="relative overflow-hidden rounded-[28px] border border-[#d9cdb9] bg-[#efe8df] shadow-[0_10px_30px_rgba(37,26,19,0.04)]">
-          <div className="absolute inset-0">
-            <Image src="/images/covers/alx-crowd.jpg" alt="" fill className="object-cover opacity-[0.18]" priority />
-            <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(13,10,8,0.18),rgba(13,10,8,0.06),rgba(13,10,8,0.12))]" />
-          </div>
-
           <div className="relative px-5 py-7 sm:px-8 sm:py-8 lg:px-10">
             <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
               <div>
