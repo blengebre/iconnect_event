@@ -23,19 +23,17 @@ export default async function LandingPage() {
       <AppNav transparent />
 
       {/* 1. Hero — cinematic, one message, one action */}
-      <section className="relative flex min-h-[100svh] items-end overflow-hidden">
-        <Image src="/images/covers/alx-crowd.jpg" alt="" fill priority sizes="100vw" className="object-cover" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#120d0a] via-[#120d0a]/55 to-[#120d0a]/20" />
+      <section className="relative flex min-h-[100svh] items-end overflow-hidden bg-[#efe8df]">
         <div className="relative mx-auto w-full max-w-6xl px-5 pb-20 pt-40 sm:px-6 sm:pb-28">
-          <p className="animate-fade-up text-[12px] font-semibold uppercase tracking-[0.3em] text-white/70">iConnect Events</p>
-          <h1 className="animate-fade-up delay-1 mt-5 max-w-4xl text-[48px] leading-[0.98] text-white sm:text-[88px]">Every guest,<br />connected.</h1>
-          <p className="animate-fade-up delay-2 mt-7 max-w-xl text-[18px] leading-relaxed text-white/80 sm:text-[21px]">Scan a QR at the door. See who&apos;s in the room. Meet the right people.</p>
+          <p className="animate-fade-up text-[12px] font-semibold uppercase tracking-[0.3em] text-[#705f53]">iConnect Events</p>
+          <h1 className="animate-fade-up delay-1 mt-5 max-w-4xl text-[48px] leading-[0.98] text-[#1d1714] sm:text-[88px]">Every guest,<br />connected.</h1>
+          <p className="animate-fade-up delay-2 mt-7 max-w-xl text-[18px] leading-relaxed text-[#4d443d] sm:text-[21px]">Scan a QR at the door. See who&apos;s in the room. Meet the right people.</p>
           <div className="animate-fade-up delay-3 mt-10 flex flex-wrap gap-3">
             <Button href={cta} size="lg" variant="white">{user ? "Go to your events" : "Get started"} <ArrowRight size={18} /></Button>
-            <Button href="/explore" size="lg" variant="ghost" className="text-white hover:bg-white/10">See upcoming events</Button>
+            <Button href="/explore" size="lg" variant="ghost" className="text-[#1d1714] hover:bg-black/5">See upcoming events</Button>
           </div>
         </div>
-        <a href="#meet" aria-label="Scroll" className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 text-white/60 sm:block"><ChevronDown size={22} /></a>
+        <a href="#meet" aria-label="Scroll" className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 text-[#705f53] sm:block"><ChevronDown size={22} /></a>
       </section>
 
       {/* 2. Statement */}
