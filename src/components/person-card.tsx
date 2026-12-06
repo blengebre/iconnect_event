@@ -3,14 +3,17 @@ import { Avatar } from "@/components/ui/avatar";
 import { Badge, StatusBadge } from "@/components/ui/badge";
 import { parseList, cn } from "@/lib/utils";
 import { MapPin, Sparkles } from "lucide-react";
+import { SeekOfferView } from "@/components/so/seek-offer-view";
+import type { SOItem } from "@/lib/constants";
 
 export type PersonData = {
   id: string; name: string; image?: string | null; headline?: string | null; title?: string | null; company?: string | null;
   city?: string | null; status: string; roles: string; interests: string;
 };
 
-export function PersonCard({ person, href, match, highlightInterests = [], checkedIn, isYou, footer, compact }: {
+export function PersonCard({ person, href, match, highlightInterests = [], checkedIn, isYou, footer, compact, so }: {
   person: PersonData; href?: string; match?: { score: number; label: string; reasons: string[] }; highlightInterests?: string[]; checkedIn?: boolean; isYou?: boolean; footer?: React.ReactNode; compact?: boolean;
+  so?: { seeking: SOItem[]; offering: SOItem[]; highlightSeek?: string[]; highlightOffer?: string[] };
 }) {
   const roles = parseList(person.roles).slice(0, compact ? 1 : 2);
   const interests = parseList(person.interests);
@@ -46,6 +49,7 @@ export function PersonCard({ person, href, match, highlightInterests = [], check
           {match.reasons.map((r) => <li key={r} className="flex items-start gap-1.5 text-[13px] text-secondary"><Sparkles size={13} className="mt-0.5 shrink-0 text-accent" /> {r}</li>)}
         </ul>
       )}
+      {so && (so.seeking.length > 0 || so.offering.length > 0) && <div className="mt-3"><SeekOfferView compact seeking={so.seeking} offering={so.offering} highlightSeek={so.highlightSeek} highlightOffer={so.highlightOffer} /></div>}
       {footer && <div className="mt-3">{footer}</div>}
     </>
   );

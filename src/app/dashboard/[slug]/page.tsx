@@ -8,17 +8,39 @@ import { StatusBadge } from "@/components/ui/badge";
 import { CopyField } from "@/components/event/share";
 import { JoinsChart, BreakdownBars } from "@/components/dashboard/charts";
 import { appUrl, parseList, relativeTime } from "@/lib/utils";
-import { EVENT_GOALS } from "@/lib/constants";
+import { EVENT_GOALS, SO_CATEGORIES, answerText, parseAnswers, parseJoinQuestions, parseSO } from "@/lib/constants";
+import { SupplyDemand, Results } from "@/components/dashboard/insights";
+import { getQuestions } from "@/lib/questions";
 import { Button } from "@/components/ui/button";
-import { Sparkles, Megaphone } from "lucide-react";
+import { Sparkles, Megaphone, ArrowBigUp, Download } from "lucide-react";
 
 export default async function DashboardOverview({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const { event, attendees } = await requireOrganizer(slug);
-  const [messages, meetups] = await Promise.all([
+  const [messages, meetings, topQs] = await Promise.all([
     db.message.count({ where: { eventId: event.id } }),
-    db.meetupRequest.count({ where: { eventId: event.id, status: "ACCEPTED" } }),
+    db.meeting.findMany({ where: { eventId: event.id, status: "CONFIRMED" }, select: { requesterId: true, otherId: true } }),
+    getQuestions(event.id, "STAGE").then((q) => q.slice(0, 4)),
   ]);
+  const guests = attendees.filter((a) => a.userId !== event.organizerId);
+  const metBy = meetings.reduce<Record<string, number>>((m, x) => { m[x.requesterId] = (m[x.requesterId] ?? 0) + 1; m[x.otherId] = (m[x.otherId] ?? 0) + 1; return m; }, {});
+  const withGoal = guests.filter((a) => a.goalTarget);
+  const goalHit = withGoal.filter((a) => (metBy[a.userId] ?? 0) >= (a.goalTarget ?? 0)).length;
+  const answered = guests.filter((a) => a.outcome && a.outcome !== "SKIPPED");
+  const outcome = (o: string) => answered.filter((a) => a.outcome === o).length;
+  const notes = answered.filter((a) => a.outcomeNote).slice(0, 4).map((a) => ({ name: a.user.name, outcome: a.outcome!, note: a.outcomeNote! }));
+  const soRows = SO_CATEGORIES.map((c) => ({
+    id: c.id, label: c.seek,
+    seek: guests.filter((a) => parseSO(a.seeking ?? a.user.seeking).some((x) => x.c === c.id)).length,
+    offer: guests.filter((a) => parseSO(a.offering ?? a.user.offering).some((x) => x.c === c.id)).length,
+  }));
+  const joinQs = parseJoinQuestions(event.questions);
+  const answerSummaries = joinQs.map((q) => {
+    const all = guests.map((a) => parseAnswers(a.answers)[q.id]).filter((x) => x && (!Array.isArray(x) || x.length));
+    const counts = q.type === "text" ? [] : q.options.map((o) => ({ label: o, value: all.filter((x) => (Array.isArray(x) ? x.includes(o) : x === o)).length })).filter((x) => x.value);
+    const recent = q.type === "text" ? guests.filter((a) => parseAnswers(a.answers)[q.id]).slice(0, 4).map((a) => ({ name: a.user.name, text: answerText(parseAnswers(a.answers)[q.id]) })) : [];
+    return { q, n: all.length, counts, recent };
+  });
   const checkedIn = attendees.filter((a) => a.checkedInAt).length;
   const statusCounts = ["HIRING", "OPEN_TO_WORK", "RAISING", "INVESTING", "NETWORKING"].map((s) => ({ label: s === "OPEN_TO_WORK" ? "Open to work" : s[0] + s.slice(1).toLowerCase(), value: attendees.filter((a) => a.user.status === s).length }));
   const count = (list: string[]) => Object.entries(list.reduce<Record<string, number>>((m, r) => ((m[r] = (m[r] ?? 0) + 1), m), {})).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([label, value]) => ({ label, value }));
@@ -44,8 +66,8 @@ export default async function DashboardOverview({ params }: { params: Promise<{ 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="Going" value={attendees.length} hint={event.capacity ? `of ${event.capacity} spots` : "no capacity limit"} fill="ink" />
         <Stat label="Checked in" value={checkedIn} hint={attendees.length ? `${Math.round((checkedIn / attendees.length) * 100)}% of guests` : undefined} fill="accent" />
-        <Stat label="Messages sent" value={messages} hint="between guests, in this event" fill="gold" />
-        <Stat label="Meetups confirmed" value={meetups} hint="in-person, at the venue" fill="emerald" />
+        <Stat label="Meetings confirmed" value={meetings.length} hint={`both sides tapped \u201cwe met\u201d · ${messages} messages`} fill="gold" />
+        <Stat label="Hit their goal" value={withGoal.length ? `${Math.round((goalHit / withGoal.length) * 100)}%` : "—"} hint={withGoal.length ? `${goalHit} of ${withGoal.length} guests with a goal` : "guests set a goal when they join"} fill="emerald" />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
@@ -60,6 +82,23 @@ export default async function DashboardOverview({ params }: { params: Promise<{ 
             <Card className="p-5"><SectionTitle>What guests want</SectionTitle><BreakdownBars data={goals} total={attendees.length} empty="Guests pick goals when they join." tone="gold" /></Card>
             <Card className="p-5"><SectionTitle>Industries</SectionTitle><BreakdownBars data={industries} total={attendees.length} tone="ink" /></Card>
           </div>
+          <Card className="p-5"><SectionTitle sub="What guests are seeking vs what they can offer. Gaps are who to invite next.">Supply &amp; demand</SectionTitle><SupplyDemand rows={soRows} /></Card>
+          {event.endsAt < now && <Card className="p-5"><SectionTitle sub="Asked the morning after: did you get what you came for?">Results</SectionTitle><Results yes={outcome("YES")} partly={outcome("PARTLY")} no={outcome("NO")} responded={answered.length} guests={guests.length} goalHit={goalHit} withGoal={withGoal.length} notes={notes} /></Card>}
+          {joinQs.length > 0 && (
+            <Card className="p-5">
+              <SectionTitle sub="From your join questions" action={<a href={`/dashboard/${slug}/guests.csv`} className="inline-flex items-center gap-1 text-[13px] font-medium text-accent hover:underline"><Download size={13} /> CSV</a>}>Guest answers</SectionTitle>
+              <div className="grid gap-6 md:grid-cols-2">
+                {answerSummaries.map(({ q, n, counts, recent }) => (
+                  <div key={q.id}>
+                    <div className="mb-2 text-[14px] font-bold">{q.label} <span className="font-normal text-tertiary">· {n} answers{q.public ? " · public" : ""}</span></div>
+                    {q.type === "text" ? (
+                      recent.length ? <ul className="space-y-1.5">{recent.map((r, i) => <li key={i} className="rounded-xl bg-sunken px-3 py-2 text-[13px]">{r.text} <span className="text-tertiary">— {r.name}</span></li>)}</ul> : <p className="text-[13px] text-secondary">No answers yet.</p>
+                    ) : <BreakdownBars data={counts} total={n} empty="No answers yet." tone="ink" />}
+                  </div>
+                ))}
+              </div>
+            </Card>
+          )}
           <Card className="p-5"><SectionTitle sub="Good material for a session or a table topic">Top interests</SectionTitle><BreakdownBars data={interests} total={attendees.length} /></Card>
         </div>
         <div className="space-y-6">
@@ -76,6 +115,13 @@ export default async function DashboardOverview({ params }: { params: Promise<{ 
                 <li key={a.id}><Link href={`/u/${a.userId}?event=${slug}`} className="-mx-2 flex items-center gap-2.5 rounded-xl p-2 hover:bg-sunken"><Avatar name={a.user.name} src={a.user.image} size={34} /><div className="min-w-0 flex-1"><div className="truncate text-[14px] font-medium">{a.user.name}</div><div className="truncate text-[12px] text-secondary">{a.user.headline || a.user.title}</div></div><div className="flex flex-col items-end gap-0.5"><StatusBadge status={a.user.status} size="xs" /><span className="text-[11px] text-tertiary">{relativeTime(a.joinedAt)}</span></div></Link></li>
               ))}
               {attendees.length === 0 && <li className="text-[14px] text-secondary">No guests yet — share the link.</li>}
+            </ul>
+          </Card>
+          <Card className="p-5">
+            <div className="flex items-center justify-between"><h3 className="text-[15px] font-semibold">Top questions</h3><Link href={`/dashboard/${slug}/questions`} className="text-[13px] font-medium text-accent hover:underline">Moderate</Link></div>
+            <ul className="mt-3 space-y-2">
+              {topQs.map((q) => <li key={q.id} className="flex items-start gap-2.5 text-[14px]"><span className="numeral flex w-8 shrink-0 items-center gap-0.5 text-[14px] text-accent"><ArrowBigUp size={14} />{q.votes}</span><span className={q.answeredAt ? "text-tertiary line-through" : ""}>{q.body}</span></li>)}
+              {topQs.length === 0 && <li className="text-[14px] text-secondary">None yet. Guests can add one when they join.</li>}
             </ul>
           </Card>
           <div className="relative overflow-hidden rounded-[22px] bg-[#121110] p-6 text-white">

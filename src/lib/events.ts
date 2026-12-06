@@ -24,7 +24,7 @@ export const getEventContext = cache(async (slug: string) => {
 
 export const attendeeSelect = {
   id: true, name: true, image: true, headline: true, title: true, company: true, bio: true, city: true, industry: true,
-  status: true, interests: true, skills: true, roles: true, lookingFor: true, linkedin: true, website: true, twitter: true,
+  status: true, interests: true, skills: true, roles: true, lookingFor: true, seeking: true, offering: true, linkedin: true, website: true, twitter: true,
 } as const;
 
 export const getAttendees = cache(async (eventId: string) => {

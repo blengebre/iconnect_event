@@ -8,6 +8,7 @@ import { Card, EmptyState, SectionTitle } from "@/components/ui/card";
 import { MeetupActions } from "@/components/meetup-actions";
 import { Handshake, MapPin, Clock } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { MeetupFollowup } from "@/components/prompts";
 
 export const metadata = { title: "Meetups" };
 
@@ -22,6 +23,8 @@ export default async function MeetupsPage() {
     include: { from: { select: { id: true, name: true, image: true, headline: true } }, to: { select: { id: true, name: true, image: true, headline: true } }, event: { select: { slug: true, title: true } } },
     orderBy: { proposedAt: "asc" },
   });
+  const nowTs = new Date();
+  const followupAfter = new Date(nowTs.getTime() - 15 * 60e3);
   const incoming = all.filter((m) => m.toId === user.id && m.status === "PENDING");
   const upcoming = all.filter((m) => m.status === "ACCEPTED" && m.proposedAt >= hourAgo());
   const rest = all.filter((m) => !incoming.includes(m) && !upcoming.includes(m)).reverse();
@@ -40,6 +43,7 @@ export default async function MeetupsPage() {
             <Link href={`/e/${m.event.slug}`} className="hover:underline">{m.event.title}</Link>
           </div>
           {m.note && <p className="mt-1 text-[14px] text-fg/90">&ldquo;{m.note}&rdquo;</p>}
+          {m.status === "ACCEPTED" && m.proposedAt < followupAfter && (mine ? m.fromMet : m.toMet) == null && <div className="mt-2 rounded-2xl bg-gold-tint px-3 py-2"><MeetupFollowup meetupId={m.id} name={other.name} spot={m.spot} /></div>}
         </div>
         <MeetupActions id={m.id} status={m.status} mine={mine} otherId={other.id} />
       </Card>

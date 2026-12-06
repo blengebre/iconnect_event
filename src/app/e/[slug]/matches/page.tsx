@@ -11,6 +11,10 @@ import { Button } from "@/components/ui/button";
 import { parseList } from "@/lib/utils";
 import { MatchActions } from "@/components/event/match-actions";
 import { Sparkles, UserRoundPen } from "lucide-react";
+import { meetingStates, NO_MEETING } from "@/lib/meetings";
+import { MetButton } from "@/components/met-button";
+import { GoalTracker } from "@/components/goal-tracker";
+import { SO_ANSWERS, parseSO } from "@/lib/constants";
 
 export const metadata = { title: "People to meet" };
 
@@ -26,7 +30,12 @@ export default async function MatchesPage({ params }: { params: Promise<{ slug: 
   const others = attendees.filter((a) => a.userId !== user.id).map((a) => toMatchProfile(a.user, a));
   const ranked = rankMatches(me, others).slice(0, 12);
   const byId = new Map(attendees.map((a) => [a.userId, a]));
-  const profileThin = !user.lookingFor || parseList(user.lookingFor).length === 0 || parseList(user.interests).length === 0;
+  const met = await meetingStates(user.id, event.id);
+  const metCount = [...met.values()].filter((m) => m.state === "met").length;
+  const waiting = [...met.values()].filter((m) => m.state === "waiting").length;
+  const helpfulOffers = [...new Set(me.seeking.flatMap((s) => SO_ANSWERS[s.c] ?? [s.c]))];
+  const seeksICanAnswer = Object.entries(SO_ANSWERS).filter(([, offers]) => me.offering.some((o) => offers.includes(o.c))).map(([seek]) => seek);
+  const profileThin = (!me.seeking.length && !me.offering.length) || parseList(user.interests).length === 0;
 
   // Optional AI polish for the top 3 icebreakers (deterministic fallback otherwise).
   const aiLines = aiEnabled() ? await Promise.all(ranked.slice(0, 3).map((m) => aiIcebreaker(me, others.find((o) => o.id === m.userId)!, event.title))) : [];
@@ -41,10 +50,11 @@ export default async function MatchesPage({ params }: { params: Promise<{ slug: 
         </div>
         <Link href="/me" className="inline-flex items-center gap-1.5 text-[14px] font-medium text-accent hover:underline"><UserRoundPen size={15} /> Improve my matches</Link>
       </div>
+      {!ctx.isOrganizer && <div className="mb-5"><GoalTracker slug={slug} met={metCount} target={attendance?.goalTarget ?? null} intent={attendance?.intent} live={false} pending={waiting} /></div>}
       {profileThin && (
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-yellow/30 bg-yellow-tint p-4 text-[14px]">
-          <span>Add who you want to meet for better matches.</span>
-          <Button href="/me" size="sm" variant="secondary">Complete profile</Button>
+          <span>Say what you&apos;re seeking and offering — it&apos;s the biggest boost to your matches.</span>
+          <Button href={ctx.isOrganizer ? "/me" : `/e/${slug}/join?edit=1`} size="sm" variant="secondary">Add it now</Button>
         </div>
       )}
       {ranked.length === 0 ? (
@@ -56,7 +66,9 @@ export default async function MatchesPage({ params }: { params: Promise<{ slug: 
             const icebreaker = aiLines[i] || m.icebreaker;
             return (
               <PersonCard key={m.userId} person={a.user} match={m} checkedIn={Boolean(a.checkedInAt)} highlightInterests={parseList(user.interests)}
-                footer={<MatchActions userId={a.userId} slug={slug} icebreaker={icebreaker} name={a.user.name} />} />
+                so={{ seeking: parseSO(a.seeking ?? a.user.seeking), offering: parseSO(a.offering ?? a.user.offering), highlightOffer: helpfulOffers, highlightSeek: seeksICanAnswer }}
+                footer={<MatchActions userId={a.userId} slug={slug} icebreaker={icebreaker} name={a.user.name}
+                  met={<MetButton otherId={a.userId} otherName={a.user.name} eventId={event.id} initial={met.get(a.userId) ?? NO_MEETING} />} />} />
             );
           })}
         </div>

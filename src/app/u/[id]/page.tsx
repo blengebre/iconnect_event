@@ -14,6 +14,12 @@ import { MapPin, Building2, Globe, Link2, MessageCircle, Handshake, Pencil, Cale
 import { ConnectionControls } from "@/components/connection-controls";
 import { MeetupButton } from "@/components/meetup-button";
 import { rankMatches, toMatchProfile } from "@/lib/matching";
+import { SO_ANSWERS, answerText, parseAnswers, parseJoinQuestions } from "@/lib/constants";
+import { SeekOfferView } from "@/components/so/seek-offer-view";
+import { getUserStats, earnedBadges, giverScore, profileStrength } from "@/lib/gamification";
+import { BadgeShelf, StrengthMeter } from "@/components/badges";
+import { meetingStates, NO_MEETING } from "@/lib/meetings";
+import { MetButton } from "@/components/met-button";
 
 export default async function ProfilePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ event?: string }> }) {
   const { id } = await params;
@@ -40,7 +46,19 @@ export default async function ProfilePage({ params, searchParams }: { params: Pr
     db.attendance.findUnique({ where: { userId_eventId: { userId: viewer.id, eventId: activeEvent.id } } }),
     db.attendance.findUnique({ where: { userId_eventId: { userId: person.id, eventId: activeEvent.id } } }),
   ]) : [null, null];
-  const match = !isSelf ? rankMatches(toMatchProfile(viewer, myAtt), [toMatchProfile(person, theirAtt)])[0] : null;
+  const meProfile = toMatchProfile(viewer, myAtt), themProfile = toMatchProfile(person, theirAtt);
+  const match = !isSelf ? rankMatches(meProfile, [themProfile])[0] : null;
+  const [stats, metMap] = await Promise.all([getUserStats(person.id), !isSelf && activeEvent ? meetingStates(viewer.id, activeEvent.id) : null]);
+  const badges = earnedBadges(stats);
+  const earned = badges.filter((b) => b.earned);
+  const strength = profileStrength(person);
+  const giver = giverScore(stats);
+  // What they offer that answers what I seek, and what they seek that I can offer.
+  const highlightOffer = isSelf ? [] : [...new Set(meProfile.seeking.flatMap((x) => SO_ANSWERS[x.c] ?? [x.c]))];
+  const highlightSeek = isSelf ? [] : Object.entries(SO_ANSWERS).filter(([, offers]) => meProfile.offering.some((o) => offers.includes(o.c))).map(([k]) => k);
+  const publicAnswers = activeEvent && theirAtt ? (await db.event.findUnique({ where: { id: activeEvent.id }, select: { questions: true } }).then((e) => parseJoinQuestions(e?.questions).filter((q) => q.public)))
+    .map((q) => ({ label: q.label, answer: answerText(parseAnswers(theirAtt.answers)[q.id]) })).filter((x) => x.answer) : [];
+  const usingEventSO = Boolean(theirAtt?.seeking || theirAtt?.offering);
 
   const interests = parseList(person.interests), skills = parseList(person.skills), roles = parseList(person.roles), lookingFor = parseList(person.lookingFor);
   const canSeeContact = isSelf || Boolean(connection);
@@ -82,11 +100,17 @@ export default async function ProfilePage({ params, searchParams }: { params: Pr
                 {person.twitter && <span className="inline-flex items-center gap-1 text-secondary"><AtSign size={14} /> {person.twitter.replace(/^@/, "")}</span>}
                 {canSeeContact && person.phone && <span className="inline-flex items-center gap-1 text-secondary"><Phone size={14} /> {person.phone}</span>}
               </div>
+              {!isSelf && activeEvent && (
+                <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl bg-sunken p-3">
+                  <MetButton otherId={person.id} otherName={person.name} eventId={activeEvent.id} initial={metMap?.get(person.id) ?? NO_MEETING} />
+                  <span className="text-[12px] text-tertiary">Met at {activeEvent.title}? They confirm with one tap — it counts toward both your goals.</span>
+                </div>
+              )}
             </div>
           </div>
         </Card>
 
-        <div className="mt-6 grid gap-6 md:grid-cols-[1fr_300px]">
+        <div className="mt-6 grid gap-6 md:grid-cols-[1fr_320px]">
           <div className="space-y-6">
             {match && match.reasons.length > 0 && (
               <Card className="border-accent/20 bg-accent-tint p-5">
@@ -95,8 +119,21 @@ export default async function ProfilePage({ params, searchParams }: { params: Pr
                 {activeEvent && <p className="mt-3 text-[12px] text-secondary">Based on your profiles at {activeEvent.title}</p>}
               </Card>
             )}
-            {theirAtt?.intent && activeEvent && (
-              <Card className="p-5"><h2 className="text-[13px] font-semibold uppercase tracking-wide text-tertiary">At {activeEvent.title}</h2><p className="mt-2 text-[16px]">&ldquo;{theirAtt.intent}&rdquo;</p></Card>
+            {(themProfile.seeking.length > 0 || themProfile.offering.length > 0) && (
+              <section>
+                <div className="mb-2 flex items-baseline justify-between"><h2 className="font-display text-[22px] font-extrabold tracking-[-0.03em]">Seeking &amp; offering</h2>{usingEventSO && activeEvent && <span className="text-[12px] text-tertiary">At {activeEvent.title}</span>}</div>
+                <SeekOfferView seeking={themProfile.seeking} offering={themProfile.offering} highlightOffer={highlightOffer} highlightSeek={highlightSeek} />
+              </section>
+            )}
+            {isSelf && !themProfile.seeking.length && !themProfile.offering.length && (
+              <Card className="border-dashed p-5 text-[14px] text-secondary">Add what you&apos;re seeking and offering — it&apos;s how people find you. <Link href="/me" className="font-semibold text-accent">Add it</Link></Card>
+            )}
+            {(theirAtt?.intent || publicAnswers.length > 0) && activeEvent && (
+              <Card className="p-5">
+                <h2 className="text-[13px] font-semibold uppercase tracking-wide text-tertiary">At {activeEvent.title}</h2>
+                {theirAtt?.intent && <p className="mt-2 text-[16px]">&ldquo;{theirAtt.intent}&rdquo;</p>}
+                {publicAnswers.length > 0 && <dl className="mt-3 space-y-2">{publicAnswers.map((a) => <div key={a.label}><dt className="text-[12px] text-tertiary">{a.label}</dt><dd className="text-[14px] font-medium">{a.answer}</dd></div>)}</dl>}
+              </Card>
             )}
             {person.bio && <Card className="p-5"><h2 className="text-[13px] font-semibold uppercase tracking-wide text-tertiary">About</h2><p className="mt-2 whitespace-pre-line text-[15px] leading-relaxed">{person.bio}</p></Card>}
             {lookingFor.length > 0 && <Card className="p-5"><h2 className="text-[13px] font-semibold uppercase tracking-wide text-tertiary">Looking to meet</h2><div className="mt-2 flex flex-wrap gap-1.5">{lookingFor.map((l) => <Badge key={l} tone="accent" size="md">{lookingForLabel(l)}</Badge>)}</div></Card>}
@@ -109,6 +146,18 @@ export default async function ProfilePage({ params, searchParams }: { params: Pr
             {interests.length > 0 && <Card className="p-5"><h2 className="text-[13px] font-semibold uppercase tracking-wide text-tertiary">Interests</h2><div className="mt-2 flex flex-wrap gap-1.5">{interests.map((i) => <Badge key={i} size="md" tone={parseList(viewer.interests).includes(i) && !isSelf ? "accent" : "neutral"}>{i}</Badge>)}</div>{!isSelf && interests.some((i) => parseList(viewer.interests).includes(i)) && <p className="mt-2 text-[12px] text-tertiary">Highlighted = shared with you</p>}</Card>}
           </div>
           <div className="space-y-6">
+            <Card className="overflow-hidden">
+              <div className="grid grid-cols-3 divide-x divide-separator border-b border-separator text-center">
+                {[["Giver score", giver], ["Met", stats.meetings], ["Kudos", stats.kudosReceived]].map(([l, v]) => (
+                  <div key={l as string} className="px-2 py-4"><div className="numeral text-[26px] leading-none">{v}</div><div className="mt-1 text-[11px] font-semibold uppercase tracking-wide text-tertiary">{l}</div></div>
+                ))}
+              </div>
+              <div className="p-5">
+                <h2 className="mb-3 text-[13px] font-semibold uppercase tracking-wide text-tertiary">Badges · {earned.length}/{badges.length}</h2>
+                {isSelf ? <BadgeShelf badges={badges} /> : earned.length ? <BadgeShelf badges={badges} showLocked={false} /> : <p className="text-[13px] text-secondary">No badges yet.</p>}
+                {isSelf && <div className="mt-5 border-t border-separator pt-4"><StrengthMeter {...strength} /></div>}
+              </div>
+            </Card>
             <Card className="p-5">
               <h2 className="flex items-center gap-1.5 text-[13px] font-semibold uppercase tracking-wide text-tertiary"><CalendarDays size={13} /> {isSelf ? "Your events" : "Events in common"}</h2>
               <ul className="mt-2 space-y-2">

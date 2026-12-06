@@ -9,11 +9,16 @@ import { Avatar } from "@/components/ui/avatar";
 import { StatusBadge } from "@/components/ui/badge";
 import { upcomingEventsWhere } from "@/lib/events";
 import { CalendarDays, MessageCircle, Handshake, ArrowRight, Search } from "lucide-react";
-import { relativeTime, truncate, firstName, parseList } from "@/lib/utils";
+import { relativeTime, truncate, firstName } from "@/lib/utils";
 import { CITIES, STATUSES } from "@/lib/constants";
 import { StatusSwitcher } from "@/components/status-switcher";
 import { FlashToast } from "@/components/event/toasts";
 import { Suspense } from "react";
+import { getPrompts } from "@/lib/prompts";
+import { getUserStats, earnedBadges, giverScore, profileStrength } from "@/lib/gamification";
+import { MetButton, KudosPicker } from "@/components/met-button";
+import { OutcomePrompt, MeetupFollowup } from "@/components/prompts";
+import { StrengthMeter } from "@/components/badges";
 
 export const metadata = { title: "Home" };
 
@@ -26,6 +31,10 @@ export default async function HomePage() {
     db.meetupRequest.findMany({ where: { OR: [{ toId: user.id, status: "PENDING" }, { fromId: user.id, status: "ACCEPTED", proposedAt: { gte: new Date() } }, { toId: user.id, status: "ACCEPTED", proposedAt: { gte: new Date() } }] }, orderBy: { proposedAt: "asc" }, take: 4, include: { from: { select: { id: true, name: true, image: true } }, to: { select: { id: true, name: true, image: true } }, event: { select: { slug: true, title: true } } } }),
     db.event.findMany({ where: { ...upcomingEventsWhere(), attendances: { none: { userId: user.id } } }, orderBy: { startsAt: "asc" }, take: 6, include: { _count: { select: { attendances: true } }, attendances: { take: 4, include: { user: { select: { name: true, image: true } } } } } }),
   ]);
+  const [prompts, stats] = await Promise.all([getPrompts(user.id), getUserStats(user.id)]);
+  const badges = earnedBadges(stats).filter((b) => b.earned);
+  const strength = profileStrength(user);
+  const todo = prompts.confirmations.length + prompts.meetups.length + prompts.thank.length;
   const pastCount = await db.attendance.count({ where: { userId: user.id, event: { endsAt: { lt: new Date() } } } });
   const hour = new Date().getHours();
   const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
@@ -61,6 +70,42 @@ export default async function HomePage() {
 
         <div className="mt-8 grid gap-8 xl:grid-cols-[minmax(0,1fr)_320px]">
           <div className="space-y-8">
+            {prompts.outcomes.map((a) => (
+              <OutcomePrompt key={a.id} eventId={a.event.id} eventTitle={a.event.title} goal={a.intent} />
+            ))}
+            {todo > 0 && (
+              <section>
+                <SectionTitle sub="One tap each — confirmed meetings count toward your goals and badges.">Who you met</SectionTitle>
+                <Card className="divide-y divide-separator">
+                  {prompts.confirmations.map((m) => (
+                    <div key={m.id} className="flex flex-wrap items-center gap-3 p-4">
+                      <Avatar name={m.requester.name} src={m.requester.image} size={40} />
+                      <div className="min-w-0 flex-1">
+                        <div className="text-[15px] font-semibold"><Link href={`/u/${m.requester.id}`} className="hover:underline">{m.requester.name}</Link> says you met</div>
+                        <div className="truncate text-[13px] text-secondary">{m.event?.title ?? "At an event"} · {relativeTime(m.createdAt)}</div>
+                      </div>
+                      {m.eventId && <MetButton otherId={m.requester.id} otherName={m.requester.name} eventId={m.eventId} initial={{ meetingId: m.id, state: "confirm", kudos: null }} />}
+                    </div>
+                  ))}
+                  {prompts.thank.map((m) => (
+                    <div key={m.id} className="flex flex-wrap items-center gap-3 p-4">
+                      <Avatar name={m.person.name} src={m.person.image} size={40} />
+                      <div className="min-w-0 flex-1">
+                        <div className="text-[15px] font-semibold">You met <Link href={`/u/${m.person.id}`} className="hover:underline">{m.person.name}</Link> — say thanks?</div>
+                        <div className="truncate text-[13px] text-secondary">{m.event?.title ?? "At an event"} · kudos raise their giver score</div>
+                      </div>
+                      <KudosPicker meetingId={m.id} name={firstName(m.person.name)} given={null} />
+                    </div>
+                  ))}
+                  {prompts.meetups.map((m) => (
+                    <div key={m.id} className="flex flex-wrap items-center gap-3 p-4">
+                      <Avatar name={m.other.name} src={m.other.image} size={40} />
+                      <div className="min-w-0 flex-1"><MeetupFollowup meetupId={m.id} name={m.other.name} spot={m.spot} /><div className="text-[13px] text-secondary">{m.event.title} · {relativeTime(m.proposedAt)}</div></div>
+                    </div>
+                  ))}
+                </Card>
+              </section>
+            )}
             <section>
               <SectionTitle sub={myEvents.length ? "Here are the gatherings you’re joined to." : "Nothing on the calendar yet"} action={pastCount > 0 ? <span className="text-[13px] font-medium text-secondary">{pastCount} past</span> : undefined}>Your upcoming events</SectionTitle>
 
@@ -121,16 +166,27 @@ export default async function HomePage() {
               </Card>
             )}
 
-            <Card className="p-4">
-              <div className="flex items-center gap-3">
+            <Card className="overflow-hidden">
+              <div className="flex items-center gap-3 p-4">
                 <Avatar name={user.name} src={user.image} size={44} />
                 <div className="min-w-0">
                   <div className="truncate text-[15px] font-semibold text-fg">{user.name}</div>
                   <div className="mt-1"><StatusBadge status={user.status} size="xs" showNetworking /></div>
                 </div>
               </div>
-              <p className="mt-3 text-[13px] leading-5 text-secondary">{parseList(user.lookingFor).length ? `Looking to meet ${parseList(user.lookingFor).length} kinds of people.` : "Tell us who you want to meet to get better matches."}</p>
-              <Button href="/me" variant="secondary" size="sm" className="mt-3 w-full justify-center">Edit profile</Button>
+              <div className="grid grid-cols-3 divide-x divide-separator border-y border-separator text-center">
+                {[["Giver score", giverScore(stats)], ["Met", stats.meetings], ["Badges", badges.length]].map(([l, v]) => (
+                  <div key={l as string} className="px-1 py-3"><div className="numeral text-[22px] leading-none">{v}</div><div className="mt-1 text-[10px] font-semibold uppercase tracking-wide text-tertiary">{l}</div></div>
+                ))}
+              </div>
+              <div className="p-4">
+                {badges.length > 0 && <div className="mb-3 flex flex-wrap gap-1.5">{badges.map((b) => <span key={b.id} title={b.hint} className="rounded-full bg-sunken px-2 py-1 text-[12px] font-semibold">{b.emoji} {b.label}</span>)}</div>}
+                <StrengthMeter {...strength} />
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  <Button href="/me" variant="secondary" size="sm" className="justify-center">Edit profile</Button>
+                  <Button href={`/u/${user.id}`} variant="outline" size="sm" className="justify-center">Badges</Button>
+                </div>
+              </div>
             </Card>
           </aside>
         </div>
