@@ -19,7 +19,7 @@ node --env-file=.env.production.local --import tsx prisma/seed.ts
 vercel --prod
 ```
 
-Every Vercel build (production and preview) runs `prisma db push` against that environment's database before building, so additive model changes apply on deploy. Changes that would drop data fail the build instead; apply those by hand after review. Set `SKIP_DB_PUSH=1` in the project's environment variables to turn the automatic push off. To return to local SQLite development, run `npx prisma generate`. Keep production credentials in the ignored `.env.production.local`; never commit databases or environment files.
+When the server starts, `src/instrumentation.ts` checks the PostgreSQL schema and adds any missing tables, columns, indexes and foreign keys (`src/lib/ensure-schema.ts`), using the same `DATABASE_URL` the app uses. It never drops or changes anything: apply destructive changes by hand after review. The statements are generated from the Prisma schema by `scripts/schema-sql.mjs`, which the Vercel build runs; after changing models locally, run `node scripts/prepare-vercel.mjs` to regenerate `src/lib/schema-sql.generated.ts`, then `npx prisma generate` to switch back to SQLite. Set `SKIP_SCHEMA_ENSURE=1` to turn the check off. To return to local SQLite development, run `npx prisma generate`. Keep production credentials in the ignored `.env.production.local`; never commit databases or environment files.
 
 The published demo includes the sample accounts below. Configure Resend and `EMAIL_FROM` to enable new email registrations and password resets in production. Development codes are never returned in production. Google sign-in requires its own credentials and production callback URL.
 
