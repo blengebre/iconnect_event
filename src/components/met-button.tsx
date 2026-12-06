@@ -1,5 +1,6 @@
 "use client";
 import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Handshake, Check, Hourglass, X } from "lucide-react";
 import { markMet, respondMeeting, giveKudos } from "@/actions/network";
@@ -8,8 +9,11 @@ import { cn, firstName } from "@/lib/utils";
 import type { MetState } from "@/lib/meetings";
 
 /** "I met them" → other person confirms with one tap → kudos. */
-export function MetButton({ otherId, otherName, eventId, initial, size = "sm" }: { otherId: string; otherName: string; eventId: string; initial: MetState; size?: "sm" | "md" }) {
-  const [st, setSt] = useState(initial);
+export function MetButton({ otherId, otherName, eventId, initial, size = "sm", refresh }: { otherId: string; otherName: string; eventId: string; initial: MetState; size?: "sm" | "md"; refresh?: boolean }) {
+  const [st, setSt0] = useState(initial);
+  const router = useRouter();
+  // `refresh` re-renders the server parts of the page (progress counters) after a change.
+  const setSt = (next: MetState) => { setSt0(next); if (refresh && next.state !== st.state) router.refresh(); };
   const [pending, start] = useTransition();
   const o = firstName(otherName);
   const base = cn("inline-flex items-center justify-center gap-1.5 rounded-full font-semibold transition active:scale-[0.98] disabled:opacity-60", size === "sm" ? "h-9 px-4 text-[13px]" : "h-11 px-5 text-[15px]");

@@ -8,13 +8,13 @@ datasource db {
 }
 
 model User {
-  id            String    @id @default(cuid())
-  email         String    @unique
+  id            String   @id @default(cuid())
+  email         String   @unique
   name          String
   passwordHash  String?
-  googleId      String?   @unique
-  linkedinId    String?   @unique
-  emailVerified Boolean   @default(false)
+  googleId      String?  @unique
+  linkedinId    String?  @unique
+  emailVerified Boolean  @default(false)
   image         String?
   headline      String?
   company       String?
@@ -22,37 +22,39 @@ model User {
   bio           String?
   city          String?
   industry      String?
-  interests     String    @default("[]")
-  skills        String    @default("[]")
-  roles         String    @default("[]")
-  lookingFor    String    @default("[]")
-  seeking       String    @default("[]")
-  offering      String    @default("[]")
-  status        String    @default("NETWORKING")
+  interests     String   @default("[]")
+  skills        String   @default("[]")
+  roles         String   @default("[]")
+  lookingFor    String   @default("[]")
+  seeking       String   @default("[]")
+  offering      String   @default("[]")
+  status        String   @default("NETWORKING")
   linkedin      String?
   website       String?
   twitter       String?
   phone         String?
-  onboarded     Boolean   @default(false)
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  onboarded     Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
-  sessions        Session[]
-  eventsOrganized Event[]         @relation("Organizer")
-  attendances     Attendance[]
-  sentMessages    Message[]       @relation("Sender")
-  receivedMessages Message[]      @relation("Recipient")
-  meetupsSent     MeetupRequest[] @relation("MeetupFrom")
-  meetupsReceived MeetupRequest[] @relation("MeetupTo")
-  connections     Connection[]    @relation("ConnOwner")
-  connectedBy     Connection[]    @relation("ConnTarget")
-  questions       EventQuestion[]
-  questionVotes   QuestionVote[]
-  questionHelps   QuestionHelper[]
-  meetingsStarted Meeting[]       @relation("MeetingRequester")
-  meetingsWith    Meeting[]       @relation("MeetingOther")
-  kudosGiven      Kudos[]         @relation("KudosFrom")
-  kudosReceived   Kudos[]         @relation("KudosTo")
+  sessions         Session[]
+  eventsOrganized  Event[]          @relation("Organizer")
+  attendances      Attendance[]
+  sentMessages     Message[]        @relation("Sender")
+  receivedMessages Message[]        @relation("Recipient")
+  meetupsSent      MeetupRequest[]  @relation("MeetupFrom")
+  meetupsReceived  MeetupRequest[]  @relation("MeetupTo")
+  connections      Connection[]     @relation("ConnOwner")
+  connectedBy      Connection[]     @relation("ConnTarget")
+  questions        EventQuestion[]
+  questionVotes    QuestionVote[]
+  questionHelps    QuestionHelper[]
+  meetingsStarted  Meeting[]        @relation("MeetingRequester")
+  meetingsWith     Meeting[]        @relation("MeetingOther")
+  kudosGiven       Kudos[]          @relation("KudosFrom")
+  picks            MeetPick[]       @relation("PickOwner")
+  pickedBy         MeetPick[]       @relation("PickTarget")
+  kudosReceived    Kudos[]          @relation("KudosTo")
 }
 
 model VerificationCode {
@@ -100,14 +102,15 @@ model Event {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  attendances   Attendance[]
-  messages      Message[]
-  meetups       MeetupRequest[]
-  announcements Announcement[]
-  agenda        AgendaItem[]
-  connections   Connection[]
+  attendances    Attendance[]
+  messages       Message[]
+  meetups        MeetupRequest[]
+  announcements  Announcement[]
+  agenda         AgendaItem[]
+  connections    Connection[]
   eventQuestions EventQuestion[]
-  meetings      Meeting[]
+  meetings       Meeting[]
+  meetPicks      MeetPick[]
 }
 
 model Attendance {
@@ -136,15 +139,15 @@ model Attendance {
 }
 
 model Message {
-  id          String   @id @default(cuid())
+  id          String    @id @default(cuid())
   senderId    String
-  sender      User     @relation("Sender", fields: [senderId], references: [id], onDelete: Cascade)
+  sender      User      @relation("Sender", fields: [senderId], references: [id], onDelete: Cascade)
   recipientId String
-  recipient   User     @relation("Recipient", fields: [recipientId], references: [id], onDelete: Cascade)
+  recipient   User      @relation("Recipient", fields: [recipientId], references: [id], onDelete: Cascade)
   eventId     String?
-  event       Event?   @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  event       Event?    @relation(fields: [eventId], references: [id], onDelete: SetNull)
   body        String
-  createdAt   DateTime @default(now())
+  createdAt   DateTime  @default(now())
   readAt      DateTime?
 
   @@index([senderId, recipientId])
@@ -184,9 +187,9 @@ model Announcement {
 }
 
 model AgendaItem {
-  id        String   @id @default(cuid())
+  id        String          @id @default(cuid())
   eventId   String
-  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  event     Event           @relation(fields: [eventId], references: [id], onDelete: Cascade)
   title     String
   speaker   String?
   location  String?
@@ -289,4 +292,22 @@ model Kudos {
 
   @@unique([meetingId, fromId])
   @@index([toId])
+}
+
+/// "Your 5 to meet": a short, stable list of people picked for one guest at one event.
+/// Picks are made once and kept; a swapped pick is SKIPPED and the next best fills its place.
+model MeetPick {
+  id        String   @id @default(cuid())
+  eventId   String
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation("PickOwner", fields: [userId], references: [id], onDelete: Cascade)
+  targetId  String
+  target    User     @relation("PickTarget", fields: [targetId], references: [id], onDelete: Cascade)
+  rank      Int
+  status    String   @default("ACTIVE")
+  createdAt DateTime @default(now())
+
+  @@unique([eventId, userId, targetId])
+  @@index([eventId, targetId])
 }

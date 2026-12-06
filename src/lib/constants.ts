@@ -198,3 +198,6 @@ export const OUTCOMES = [
   { id: "PARTLY", label: "Partly", hint: "Some of it" },
   { id: "NO", label: "Not this time", hint: "Didn't happen" },
 ] as const;
+
+/** "Your 5 to meet": how many people each guest gets picked for them. */
+export const FIVE = 5;
