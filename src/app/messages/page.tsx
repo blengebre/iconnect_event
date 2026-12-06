@@ -31,7 +31,7 @@ export default async function MessagesPage() {
   return (
     <Shell>
       <div className="mx-auto max-w-2xl">
-        <h1 className="mb-6 text-[32px] font-semibold tracking-tight">Messages</h1>
+        <h1 className="mb-6 font-display text-[40px] font-extrabold tracking-[-0.04em]">Messages</h1>
         {list.length === 0 ? (
           <EmptyState icon={<MessageCircle size={22} />} title="No conversations yet" body="Join an event and say hello to someone from the guest list." action={<Button href="/explore">Explore events</Button>} />
         ) : (

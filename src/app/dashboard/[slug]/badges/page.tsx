@@ -21,7 +21,7 @@ export default async function DashboardBadges({ params }: { params: Promise<{ sl
     <div>
       <div className="no-print mb-5 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-[22px] font-semibold tracking-tight">Name badges</h2>
+          <h2 className="font-display text-[26px] font-extrabold tracking-[-0.04em]">Name badges</h2>
           <p className="text-[14px] text-secondary">{sorted.length} badges · 90 × 55 mm · {PER_PAGE} per A4 sheet. Each badge carries the guest&apos;s check-in QR, so scanning a badge checks them in.</p>
         </div>
         <PrintButton label="Print badges" variant="primary" size="md" />

@@ -32,7 +32,7 @@ export default async function CheckinPage({ params }: { params: Promise<{ code: 
         <div className="mb-4 flex items-center gap-2 text-[13px] font-medium text-secondary"><ScanLine size={15} /> Check-in · {att.event.title}</div>
         <Card className="p-6 text-center">
           <Avatar name={att.user.name} src={att.user.image} size={96} className="mx-auto" />
-          <h1 className="mt-4 text-[26px] font-semibold tracking-tight">{att.user.name}</h1>
+          <h1 className="mt-4 font-display text-[30px] font-extrabold tracking-[-0.04em]">{att.user.name}</h1>
           <p className="text-[15px] text-secondary">{att.user.headline || [att.user.title, att.user.company].filter(Boolean).join(" · ")}</p>
           <div className="mt-3 flex flex-wrap justify-center gap-1.5"><StatusBadge status={att.user.status} />{parseList(att.user.roles).slice(0, 3).map((r) => <Badge key={r}>{r}</Badge>)}</div>
           {att.intent && <p className="mt-4 rounded-2xl bg-sunken p-3 text-[14px] text-secondary">&ldquo;{att.intent}&rdquo;</p>}

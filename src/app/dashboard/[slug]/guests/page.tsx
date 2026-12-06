@@ -15,7 +15,7 @@ export default async function DashboardGuests({ params }: { params: Promise<{ sl
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div><h2 className="text-[22px] font-semibold tracking-tight">Guests</h2><p className="text-[14px] text-secondary">{rows.length} going · {rows.filter((r) => r.checkedInAt).length} checked in</p></div>
+        <div><h2 className="font-display text-[26px] font-extrabold tracking-[-0.04em]">Guests</h2><p className="text-[14px] text-secondary">{rows.length} going · {rows.filter((r) => r.checkedInAt).length} checked in</p></div>
         <a href={`/dashboard/${slug}/guests.csv`} download><Button variant="secondary" size="sm"><Download size={14} /> Export CSV</Button></a>
       </div>
       <GuestTable rows={rows} slug={slug} />

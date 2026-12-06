@@ -67,7 +67,7 @@ export default async function ProfilePage({ params, searchParams }: { params: Pr
             </div>
             <div className="mt-4">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-[28px] font-semibold tracking-tight">{person.name}</h1>
+                <h1 className="font-display text-[36px] font-extrabold tracking-[-0.04em]">{person.name}</h1>
                 <StatusBadge status={person.status} />
               </div>
               {person.headline && <p className="mt-1 text-[17px] text-fg/90">{person.headline}</p>}

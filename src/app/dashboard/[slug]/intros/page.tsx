@@ -15,7 +15,7 @@ export default async function DashboardIntros({ params }: { params: Promise<{ sl
   const byId = new Map(attendees.map((a) => [a.userId, a]));
   return (
     <div>
-      <h2 className="flex items-center gap-2 text-[22px] font-semibold tracking-tight"><Sparkles size={20} className="text-accent" /> Best introductions</h2>
+      <h2 className="flex items-center gap-2 font-display text-[26px] font-extrabold tracking-[-0.04em]"><Sparkles size={20} className="text-accent" /> Best introductions</h2>
       <p className="mb-5 text-[14px] text-secondary">The strongest pairs in the room. One tap sends both a note.</p>
       {pairs.length === 0 ? <EmptyState icon={<ArrowLeftRight size={22} />} title="Not enough guests yet" body="Appears once a few guests have joined." /> : (
         <div className="grid gap-3 md:grid-cols-2">

@@ -27,9 +27,11 @@ export default async function DashboardOverview({ params }: { params: Promise<{ 
   const goals = count(attendees.flatMap((a) => parseList(a.goals).map((g) => EVENT_GOALS.find((x) => x.id === g)?.label ?? g)));
   const interests = count(attendees.flatMap((a) => parseList(a.user.interests)));
 
-  // Joins per day (last 14 days up to event start, or up to now)
+  // Joins per day: the 14 days up to event start, or up to now if the event is still ahead.
   const days: Array<{ label: string; value: number; iso: string }> = [];
-  const end = new Date(); end.setHours(0, 0, 0, 0);
+  const now = new Date();
+  const started = event.startsAt < now;
+  const end = new Date(started ? event.startsAt : now); end.setHours(0, 0, 0, 0);
   for (let i = 13; i >= 0; i--) {
     const d = new Date(end.getTime() - i * 864e5);
     const next = new Date(d.getTime() + 864e5);
@@ -40,23 +42,23 @@ export default async function DashboardOverview({ params }: { params: Promise<{ 
   return (
     <div className="space-y-8">
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Going" value={attendees.length} hint={event.capacity ? `of ${event.capacity} spots` : "no capacity limit"} />
-        <Stat label="Checked in" value={checkedIn} hint={attendees.length ? `${Math.round((checkedIn / attendees.length) * 100)}% of guests` : undefined} tone="accent" />
-        <Stat label="Messages sent" value={messages} hint="between guests, in this event" />
-        <Stat label="Meetups confirmed" value={meetups} hint="in-person, at the venue" />
+        <Stat label="Going" value={attendees.length} hint={event.capacity ? `of ${event.capacity} spots` : "no capacity limit"} fill="ink" />
+        <Stat label="Checked in" value={checkedIn} hint={attendees.length ? `${Math.round((checkedIn / attendees.length) * 100)}% of guests` : undefined} fill="accent" />
+        <Stat label="Messages sent" value={messages} hint="between guests, in this event" fill="gold" />
+        <Stat label="Meetups confirmed" value={meetups} hint="in-person, at the venue" fill="emerald" />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
         <div className="space-y-6">
           <Card className="p-5">
-            <SectionTitle sub="New guests per day, last two weeks">Joins</SectionTitle>
+            <SectionTitle sub={started ? "New guests per day, two weeks before the event" : "New guests per day, last two weeks"}>Joins</SectionTitle>
             <JoinsChart data={days} />
           </Card>
           <div className="grid gap-6 md:grid-cols-2">
             <Card className="p-5"><SectionTitle>Who&apos;s in the room</SectionTitle><BreakdownBars data={statusCounts.filter((s) => s.value)} total={attendees.length} /></Card>
-            <Card className="p-5"><SectionTitle>Roles</SectionTitle><BreakdownBars data={roles} total={attendees.length} /></Card>
-            <Card className="p-5"><SectionTitle>What guests want</SectionTitle><BreakdownBars data={goals} total={attendees.length} empty="Guests pick goals when they join." /></Card>
-            <Card className="p-5"><SectionTitle>Industries</SectionTitle><BreakdownBars data={industries} total={attendees.length} /></Card>
+            <Card className="p-5"><SectionTitle>Roles</SectionTitle><BreakdownBars data={roles} total={attendees.length} tone="emerald" /></Card>
+            <Card className="p-5"><SectionTitle>What guests want</SectionTitle><BreakdownBars data={goals} total={attendees.length} empty="Guests pick goals when they join." tone="gold" /></Card>
+            <Card className="p-5"><SectionTitle>Industries</SectionTitle><BreakdownBars data={industries} total={attendees.length} tone="ink" /></Card>
           </div>
           <Card className="p-5"><SectionTitle sub="Good material for a session or a table topic">Top interests</SectionTitle><BreakdownBars data={interests} total={attendees.length} /></Card>
         </div>
@@ -76,11 +78,12 @@ export default async function DashboardOverview({ params }: { params: Promise<{ 
               {attendees.length === 0 && <li className="text-[14px] text-secondary">No guests yet — share the link.</li>}
             </ul>
           </Card>
-          <Card className="border-accent/20 bg-accent-tint p-5">
-            <h3 className="flex items-center gap-1.5 text-[15px] font-semibold text-accent"><Sparkles size={16} /> Play matchmaker</h3>
-            <p className="mt-1 text-[13px] text-secondary">See the strongest pairs in the room and introduce them yourself.</p>
-            <Button href={`/dashboard/${slug}/intros`} size="sm" className="mt-3">Best introductions</Button>
-          </Card>
+          <div className="relative overflow-hidden rounded-[22px] bg-[#121110] p-6 text-white">
+            <span className="absolute -right-8 -top-8 h-28 w-28 rounded-full bg-gold" aria-hidden />
+            <h3 className="relative flex items-center gap-1.5 font-display text-[22px] font-extrabold tracking-[-0.04em]"><Sparkles size={18} className="text-gold" /> Play matchmaker</h3>
+            <p className="relative mt-2 max-w-[240px] text-[14px] text-white/70">See the strongest pairs in the room and introduce them yourself.</p>
+            <Button href={`/dashboard/${slug}/intros`} size="sm" variant="white" className="relative mt-4">Best introductions</Button>
+          </div>
         </div>
       </div>
     </div>

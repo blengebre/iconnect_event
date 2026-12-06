@@ -8,9 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/avatar";
 import { StatusBadge } from "@/components/ui/badge";
 import { upcomingEventsWhere } from "@/lib/events";
-import { CalendarDays, MessageCircle, Handshake, ArrowRight, Search, MapPin, Plus, ChevronDown } from "lucide-react";
+import { CalendarDays, MessageCircle, Handshake, ArrowRight, Search } from "lucide-react";
 import { relativeTime, truncate, firstName, parseList } from "@/lib/utils";
-import { STATUSES } from "@/lib/constants";
+import { CITIES, STATUSES } from "@/lib/constants";
 import { StatusSwitcher } from "@/components/status-switcher";
 import { FlashToast } from "@/components/event/toasts";
 import { Suspense } from "react";
@@ -35,44 +35,37 @@ export default async function HomePage() {
       <Suspense><FlashToast /></Suspense>
 
       <div className="mx-auto max-w-[1200px]">
-        <section className="relative overflow-hidden rounded-[28px] border border-[#d9cdb9] bg-[#efe8df] shadow-[0_10px_30px_rgba(37,26,19,0.04)]">
-          <div className="relative px-5 py-7 sm:px-8 sm:py-8 lg:px-10">
-            <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-              <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#705f53]">Community hub</p>
-                <h1 className="mt-3 text-[42px] font-medium leading-[0.96] tracking-[-0.05em] text-[#1d1714] sm:text-[52px] lg:text-[60px]">{greeting}, {firstName(user.name)}</h1>
-                <div className="mt-3 flex flex-wrap items-center gap-2 text-[15px] text-[#4d443d]">
-                  <span>Right now you&apos;re</span>
-                  <StatusSwitcher current={user.status} options={STATUSES.map((s) => ({ id: s.id, label: s.label }))} />
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2 self-start lg:self-end">
-                <Button href="/events/new" size="md" className="bg-[#677d62] hover:bg-[#536b50] text-white shadow-[0_10px_18px_rgba(103,125,98,0.18)]"><Plus size={16} /> Host an event</Button>
-              </div>
+        <section className="relative overflow-hidden rounded-[32px] bg-[#121110] text-white dark:ring-1 dark:ring-white/10">
+          <div className="absolute -right-20 -top-24 h-36 w-36 rounded-full bg-accent sm:-right-16 sm:-top-20 sm:h-64 sm:w-64" aria-hidden />
+          <div className="absolute right-40 top-24 h-24 w-24 rounded-full bg-gold max-lg:hidden" aria-hidden />
+          <div className="absolute -bottom-16 right-10 h-40 w-40 rounded-full bg-emerald max-sm:hidden" aria-hidden />
+          <div className="relative px-6 py-8 sm:px-9 sm:py-10 lg:px-11">
+            <p className="eyebrow text-gold">Your community</p>
+            <h1 className="mt-3 max-w-[640px] text-[44px] font-extrabold leading-[0.92] tracking-[-0.05em] sm:text-[58px] lg:text-[68px]">{greeting},<br />{firstName(user.name)}.</h1>
+            <div className="mt-4 flex flex-wrap items-center gap-2 text-[15px] text-white/75">
+              <span>Right now you&apos;re</span>
+              <StatusSwitcher current={user.status} options={STATUSES.map((s) => ({ id: s.id, label: s.label }))} />
             </div>
 
-            <div className="mt-7 flex flex-col gap-3 lg:flex-row lg:items-center">
-              <label className="flex flex-1 items-center gap-2 rounded-[14px] border border-[#d9cdb9] bg-[#fbf9f5]/85 px-3.5 py-3 shadow-[0_1px_0_rgba(23,18,15,0.02)] backdrop-blur-sm">
-                <Search size={16} className="text-[#6e645e]" />
-                <input aria-label="Search events or people" placeholder="Search events, people, topics" className="w-full border-0 bg-transparent text-[14px] text-[#1d1714] outline-none placeholder:text-[#7d7268]" />
-              </label>
-
-              <button type="button" className="flex items-center justify-between gap-2 rounded-[14px] border border-[#d9cdb9] bg-[#fbf9f5]/85 px-3.5 py-3 text-[14px] font-medium text-[#3f382f] shadow-[0_1px_0_rgba(23,18,15,0.02)] transition hover:bg-[#f3eee7]">
-                <span className="inline-flex items-center gap-2"><MapPin size={15} className="text-[#6e645e]" /> Addis Ababa</span>
-                <ChevronDown size={15} className="text-[#6e645e]" />
-              </button>
-            </div>
+            <form action="/explore" className="mt-8 flex max-w-[680px] items-center gap-2 rounded-full bg-white py-1.5 pl-5 pr-1.5 text-[#121110] shadow-lg">
+              <Search size={18} className="shrink-0 text-[#8e8a83]" />
+              <input name="q" aria-label="Search events" placeholder="Search events, venues, topics" className="h-10 w-full border-0 bg-transparent text-[15px] outline-none placeholder:text-[#8e8a83]" />
+              <select name="city" aria-label="City" defaultValue={user.city ?? ""} className="hidden h-10 min-w-[150px] rounded-full border-0 bg-[#ecebe5] px-4 text-[14px] font-semibold outline-none sm:block">
+                <option value="">Anywhere</option>
+                {CITIES.map((c) => <option key={c} value={c}>{c}</option>)}
+              </select>
+              <button className="focus-ring h-10 shrink-0 rounded-full bg-accent px-5 text-[14px] font-semibold text-white hover:bg-accent-hover">Search</button>
+            </form>
           </div>
         </section>
 
         <div className="mt-8 grid gap-8 xl:grid-cols-[minmax(0,1fr)_320px]">
           <div className="space-y-8">
             <section>
-              <SectionTitle sub={myEvents.length ? "Here are the gatherings you’re joined to." : "Nothing on the calendar yet"} action={pastCount > 0 ? <span className="text-[13px] font-medium text-[#726862]">{pastCount} past</span> : undefined}>Your upcoming events</SectionTitle>
+              <SectionTitle sub={myEvents.length ? "Here are the gatherings you’re joined to." : "Nothing on the calendar yet"} action={pastCount > 0 ? <span className="text-[13px] font-medium text-secondary">{pastCount} past</span> : undefined}>Your upcoming events</SectionTitle>
 
               {myEvents.length === 0 ? (
-                <div className="rounded-[22px] border border-[#d9cdb9] bg-[#f3eee7] p-8 shadow-[0_1px_0_rgba(23,18,15,0.02)]">
+                <div>
                   <EmptyState
                     icon={<CalendarDays size={22} />}
                     title="No upcoming events yet"
@@ -87,7 +80,7 @@ export default async function HomePage() {
 
             {discover.length > 0 && (
               <section>
-                <SectionTitle action={<Link href="/explore" className="text-[14px] font-medium text-[#5d725d] hover:underline">See all</Link>}>Happening soon</SectionTitle>
+                <SectionTitle action={<Link href="/explore" className="text-[14px] font-medium text-accent hover:underline">See all</Link>}>Happening soon</SectionTitle>
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{discover.slice(0, 3).map((e) => <EventCard key={e.id} event={e} size="sm" />)}</div>
               </section>
             )}
@@ -96,24 +89,24 @@ export default async function HomePage() {
           <aside className="space-y-4 pt-1">
             <Card className="p-4">
               <div className="mb-3 flex items-center justify-between gap-3">
-                <h3 className="flex items-center gap-2 text-[15px] font-semibold text-[#1d1714]"><MessageCircle size={16} className="text-[#5d725d]" /> Unread</h3>
-                <Link href="/messages" className="text-[13px] font-medium text-[#5d725d] hover:underline">All</Link>
+                <h3 className="flex items-center gap-2 text-[15px] font-semibold text-fg"><MessageCircle size={16} className="text-accent" /> Unread</h3>
+                <Link href="/messages" className="text-[13px] font-medium text-accent hover:underline">All</Link>
               </div>
-              {unread.length === 0 ? <p className="text-[14px] text-[#5d544d]">You&apos;re all caught up.</p> : (
+              {unread.length === 0 ? <p className="text-[14px] text-secondary">You&apos;re all caught up.</p> : (
                 <ul className="space-y-2">{unread.map((m) => (
-                  <li key={m.id}><Link href={`/messages/${m.sender.id}`} className="-mx-2 flex items-center gap-2.5 rounded-[12px] p-2 transition hover:bg-[#efe8df]"><Avatar name={m.sender.name} src={m.sender.image} size={34} /><div className="min-w-0 flex-1"><div className="truncate text-[14px] font-medium text-[#1d1714]">{m.sender.name}</div><div className="truncate text-[13px] text-[#5d544d]">{truncate(m.body, 48)}</div></div><span className="shrink-0 text-[11px] text-[#857a72]">{relativeTime(m.createdAt)}</span></Link></li>
+                  <li key={m.id}><Link href={`/messages/${m.sender.id}`} className="-mx-2 flex items-center gap-2.5 rounded-[12px] p-2 transition hover:bg-sunken"><Avatar name={m.sender.name} src={m.sender.image} size={34} /><div className="min-w-0 flex-1"><div className="truncate text-[14px] font-medium text-fg">{m.sender.name}</div><div className="truncate text-[13px] text-secondary">{truncate(m.body, 48)}</div></div><span className="shrink-0 text-[11px] text-tertiary">{relativeTime(m.createdAt)}</span></Link></li>
                 ))}</ul>
               )}
             </Card>
 
             <Card className="p-4">
               <div className="mb-3 flex items-center justify-between gap-3">
-                <h3 className="flex items-center gap-2 text-[15px] font-semibold text-[#1d1714]"><Handshake size={16} className="text-[#5d725d]" /> Meetups</h3>
-                <Link href="/meetups" className="text-[13px] font-medium text-[#5d725d] hover:underline">All</Link>
+                <h3 className="flex items-center gap-2 text-[15px] font-semibold text-fg"><Handshake size={16} className="text-accent" /> Meetups</h3>
+                <Link href="/meetups" className="text-[13px] font-medium text-accent hover:underline">All</Link>
               </div>
-              {meetups.length === 0 ? <p className="text-[14px] text-[#5d544d]">No meetups planned. Propose one from someone&apos;s profile.</p> : (
+              {meetups.length === 0 ? <p className="text-[14px] text-secondary">No meetups planned. Propose one from someone&apos;s profile.</p> : (
                 <ul className="space-y-2">{meetups.map((m) => { const other = m.fromId === user.id ? m.to : m.from; return (
-                  <li key={m.id}><Link href="/meetups" className="-mx-2 flex items-center gap-2.5 rounded-[12px] p-2 transition hover:bg-[#efe8df]"><Avatar name={other.name} src={other.image} size={34} /><div className="min-w-0 flex-1"><div className="truncate text-[14px] font-medium text-[#1d1714]">{other.name} <span className="text-[11px] font-normal text-[#7a6f66]">{m.status === "PENDING" ? "wants to meet" : "confirmed"}</span></div><div className="truncate text-[13px] text-[#5d544d]">{m.spot} · {m.proposedAt.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}</div></div></Link></li>
+                  <li key={m.id}><Link href="/meetups" className="-mx-2 flex items-center gap-2.5 rounded-[12px] p-2 transition hover:bg-sunken"><Avatar name={other.name} src={other.image} size={34} /><div className="min-w-0 flex-1"><div className="truncate text-[14px] font-medium text-fg">{other.name} <span className="text-[11px] font-normal text-secondary">{m.status === "PENDING" ? "wants to meet" : "confirmed"}</span></div><div className="truncate text-[13px] text-secondary">{m.spot} · {m.proposedAt.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}</div></div></Link></li>
                 ); })}</ul>
               )}
             </Card>
@@ -121,10 +114,10 @@ export default async function HomePage() {
             {hosting.length > 0 && (
               <Card className="p-4">
                 <div className="mb-3 flex items-center justify-between gap-3">
-                  <h3 className="text-[15px] font-semibold text-[#1d1714]">You&apos;re hosting</h3>
-                  <Link href="/me/events" className="text-[13px] font-medium text-[#5d725d] hover:underline">All</Link>
+                  <h3 className="text-[15px] font-semibold text-fg">You&apos;re hosting</h3>
+                  <Link href="/me/events" className="text-[13px] font-medium text-accent hover:underline">All</Link>
                 </div>
-                <ul className="space-y-2">{hosting.map((e) => <li key={e.id}><Link href={`/dashboard/${e.slug}`} className="-mx-2 block rounded-[12px] p-2 transition hover:bg-[#efe8df]"><div className="truncate text-[14px] font-medium text-[#1d1714]">{e.title}</div><div className="text-[13px] text-[#5d544d]">{e._count.attendances} going · {e.startsAt.toLocaleDateString("en-US", { month: "short", day: "numeric" })}</div></Link></li>)}</ul>
+                <ul className="space-y-2">{hosting.map((e) => <li key={e.id}><Link href={`/dashboard/${e.slug}`} className="-mx-2 block rounded-[12px] p-2 transition hover:bg-sunken"><div className="truncate text-[14px] font-medium text-fg">{e.title}</div><div className="text-[13px] text-secondary">{e._count.attendances} going · {e.startsAt.toLocaleDateString("en-US", { month: "short", day: "numeric" })}</div></Link></li>)}</ul>
               </Card>
             )}
 
@@ -132,11 +125,11 @@ export default async function HomePage() {
               <div className="flex items-center gap-3">
                 <Avatar name={user.name} src={user.image} size={44} />
                 <div className="min-w-0">
-                  <div className="truncate text-[15px] font-semibold text-[#1d1714]">{user.name}</div>
+                  <div className="truncate text-[15px] font-semibold text-fg">{user.name}</div>
                   <div className="mt-1"><StatusBadge status={user.status} size="xs" showNetworking /></div>
                 </div>
               </div>
-              <p className="mt-3 text-[13px] leading-5 text-[#5d544d]">{parseList(user.lookingFor).length ? `Looking to meet ${parseList(user.lookingFor).length} kinds of people.` : "Tell us who you want to meet to get better matches."}</p>
+              <p className="mt-3 text-[13px] leading-5 text-secondary">{parseList(user.lookingFor).length ? `Looking to meet ${parseList(user.lookingFor).length} kinds of people.` : "Tell us who you want to meet to get better matches."}</p>
               <Button href="/me" variant="secondary" size="sm" className="mt-3 w-full justify-center">Edit profile</Button>
             </Card>
           </aside>

@@ -3,65 +3,75 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  /* Warm paper neutrals, one muted olive accent. */
-  --bg: #f7f3ec;
-  --bg-elevated: #fffdf9;
-  --bg-sunken: #efe9df;
-  --fg: #1c1714;
-  --fg-secondary: #6b625a;
-  --fg-tertiary: #a39a90;
-  --separator: rgba(60, 40, 20, 0.1);
-  --separator-strong: rgba(60, 40, 20, 0.18);
-  --accent: #677d62;
-  --accent-hover: #4f6450;
-  --accent-tint: #edf2e9;
-  --accent-fg: #182118;
-  --blue: #0071e3;
-  --blue-tint: #e5f0fd;
-  --green: #1a8a4a;
-  --green-tint: #e4f5ea;
-  --orange: #c9600b;
-  --orange-tint: #fdeee0;
-  --purple: #6f3ec7;
-  --purple-tint: #efe8fb;
+  /* Crisp warm white, one loud berbere accent, gold + emerald supporting. */
+  --bg: #f6f5f1;
+  --bg-elevated: #ffffff;
+  --bg-sunken: #ecebe5;
+  --fg: #121110;
+  --fg-secondary: #56534e;
+  --fg-tertiary: #8e8a83;
+  --separator: rgba(18, 17, 16, 0.08);
+  --separator-strong: rgba(18, 17, 16, 0.16);
+  --accent: #d93a24;
+  --accent-hover: #b92c18;
+  --accent-tint: #fde8e2;
+  --accent-fg: #7a1a0c;
+  --gold: #f4b324;
+  --gold-tint: #fdf1d3;
+  --emerald: #0b7d56;
+  --emerald-tint: #dcf3e9;
+  --ink: #121110;
+  --blue: #1f63e0;
+  --blue-tint: #e3ecfd;
+  --green: #0b7d56;
+  --green-tint: #dcf3e9;
+  --orange: #c4560a;
+  --orange-tint: #fdeadb;
+  --purple: #6a35d0;
+  --purple-tint: #eee6fc;
   --red: #d0342c;
-  --red-tint: #fbe9e7;
-  --yellow: #b7791f;
-  --yellow-tint: #fdf3dc;
-  --shadow-sm: 0 1px 2px rgba(60, 30, 10, 0.05);
-  --shadow-md: 0 6px 20px rgba(60, 30, 10, 0.08), 0 1px 3px rgba(60, 30, 10, 0.05);
-  --shadow-lg: 0 24px 60px rgba(60, 30, 10, 0.16), 0 4px 12px rgba(60, 30, 10, 0.06);
+  --red-tint: #fbe7e5;
+  --yellow: #a66d00;
+  --yellow-tint: #fdf1d3;
+  --shadow-sm: 0 1px 2px rgba(18, 17, 16, 0.06);
+  --shadow-md: 0 8px 24px rgba(18, 17, 16, 0.08), 0 1px 3px rgba(18, 17, 16, 0.06);
+  --shadow-lg: 0 28px 64px rgba(18, 17, 16, 0.18), 0 4px 12px rgba(18, 17, 16, 0.08);
   color-scheme: light;
 }
 
 .dark {
-  --bg: #0b0b0c;
-  --bg-elevated: #141517;
-  --bg-sunken: #070809;
+  --bg: #0c0c0d;
+  --bg-elevated: #161617;
+  --bg-sunken: #070708;
   --fg: #ffffff;
-  --fg-secondary: #dfe3e8;
-  --fg-tertiary: #9aa1ab;
-  --separator: rgba(255, 255, 255, 0.12);
+  --fg-secondary: #cbcac6;
+  --fg-tertiary: #8c8a85;
+  --separator: rgba(255, 255, 255, 0.1);
   --separator-strong: rgba(255, 255, 255, 0.2);
-  --accent: #8ea384;
-  --accent-hover: #a4b59a;
-  --accent-tint: rgba(142, 163, 132, 0.18);
-  --accent-fg: #ecf4e9;
-  --blue: #409cff;
-  --blue-tint: rgba(64, 156, 255, 0.18);
-  --green: #30d158;
-  --green-tint: rgba(48, 209, 88, 0.16);
-  --orange: #ff9f0a;
-  --orange-tint: rgba(255, 159, 10, 0.16);
-  --purple: #bf5af2;
-  --purple-tint: rgba(191, 90, 242, 0.18);
-  --red: #ff453a;
-  --red-tint: rgba(255, 69, 58, 0.16);
-  --yellow: #ffd60a;
-  --yellow-tint: rgba(255, 214, 10, 0.16);
+  --accent: #ff5a3d;
+  --accent-hover: #ff7a61;
+  --accent-tint: rgba(255, 90, 61, 0.16);
+  --accent-fg: #ffd8cf;
+  --gold: #ffc53d;
+  --gold-tint: rgba(255, 197, 61, 0.16);
+  --emerald: #2fd08f;
+  --emerald-tint: rgba(47, 208, 143, 0.15);
+  --ink: #121110;
+  --blue: #5b9bff;
+  --blue-tint: rgba(91, 155, 255, 0.16);
+  --green: #2fd08f;
+  --green-tint: rgba(47, 208, 143, 0.15);
+  --orange: #ff9f45;
+  --orange-tint: rgba(255, 159, 69, 0.16);
+  --purple: #b88cff;
+  --purple-tint: rgba(184, 140, 255, 0.16);
+  --red: #ff5a52;
+  --red-tint: rgba(255, 90, 82, 0.16);
+  --yellow: #ffc53d;
+  --yellow-tint: rgba(255, 197, 61, 0.16);
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.5);
-  --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.7);
+  --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.7);
   color-scheme: dark;
 }
 
@@ -78,6 +88,11 @@
   --color-accent-hover: var(--accent-hover);
   --color-accent-tint: var(--accent-tint);
   --color-accent-fg: var(--accent-fg);
+  --color-gold: var(--gold);
+  --color-gold-tint: var(--gold-tint);
+  --color-emerald: var(--emerald);
+  --color-emerald-tint: var(--emerald-tint);
+  --color-ink: var(--ink);
   --color-blue: var(--blue);
   --color-blue-tint: var(--blue-tint);
   --color-green: var(--green);
@@ -91,18 +106,19 @@
   --color-yellow: var(--yellow);
   --color-yellow-tint: var(--yellow-tint);
   --font-sans: var(--font-sans-face), "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --font-display: var(--font-display-face), Georgia, "Times New Roman", serif;
+  --font-display: var(--font-display-face), var(--font-sans-face), "Helvetica Neue", Arial, sans-serif;
   --shadow-sm: var(--shadow-sm);
   --shadow-md: var(--shadow-md);
   --shadow-lg: var(--shadow-lg);
-  --radius-xl: 12px;
-  --radius-2xl: 16px;
-  --radius-3xl: 20px;
-  --radius-4xl: 28px;
+  --radius-xl: 14px;
+  --radius-2xl: 18px;
+  --radius-3xl: 24px;
+  --radius-4xl: 32px;
 }
 
-* {
-  border-color: var(--separator);
+/* Default border colour lives in the base layer so border-* utilities can override it. */
+@layer base {
+  *, ::before, ::after { border-color: var(--separator); }
 }
 
 /* Grid and flex children default to min-width:auto, which lets truncated text
@@ -124,14 +140,14 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* Editorial headings: a soft serif with optical sizing, body stays in the grotesque. */
+/* Loud grotesque headlines; body stays in Instrument Sans. */
 h1, h2, .font-display {
   font-family: var(--font-display);
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  font-variation-settings: "SOFT" 60, "opsz" 72;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  font-optical-sizing: auto;
 }
-h3 { letter-spacing: -0.01em; }
+h3 { letter-spacing: -0.015em; }
 
 ::selection {
   background: var(--accent-tint);
@@ -154,10 +170,23 @@ h3 { letter-spacing: -0.01em; }
 /* Big numerals for editorial lists */
 .numeral {
   font-family: var(--font-display);
-  font-variation-settings: "SOFT" 100, "opsz" 144;
-  font-weight: 400;
+  font-weight: 800;
   line-height: 0.9;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.05em;
+}
+
+/* Tricolour rule: emerald, gold, berbere. */
+.tricolor {
+  background: linear-gradient(90deg, var(--emerald) 0 33.33%, var(--gold) 33.33% 66.66%, var(--accent) 66.66% 100%);
+}
+
+/* Bold eyebrow label */
+.eyebrow {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 
 /* Focus ring */
@@ -170,8 +199,8 @@ h3 { letter-spacing: -0.01em; }
 .input {
   width: 100%;
   background: var(--bg-elevated);
-  border: 1px solid var(--separator-strong);
-  border-radius: 10px;
+  border: 1.5px solid var(--separator-strong);
+  border-radius: 14px;
   padding: 0.7rem 0.9rem;
   font-size: 1rem;
   line-height: 1.4;
@@ -230,7 +259,7 @@ textarea.input { resize: vertical; min-height: 96px; }
   --ink-2: #6b625a;
   --ink-3: #a39a90;
   --rule: rgba(28, 23, 20, 0.18);
-  --terra: #c4451c;
+  --terra: #d93a24;
   background: var(--paper);
   color: var(--ink);
   -webkit-print-color-adjust: exact;
@@ -280,7 +309,7 @@ textarea.input { resize: vertical; min-height: 96px; }
 
 /* Cover gradient overlays */
 .cover-shade {
-  background: linear-gradient(180deg, rgba(0,0,0,0) 30%, rgba(0,0,0,0.55) 100%);
+  background: linear-gradient(180deg, rgba(0,0,0,0) 25%, rgba(0,0,0,0.7) 100%);
 }
 
 /* Prose */

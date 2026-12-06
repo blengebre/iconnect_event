@@ -32,7 +32,7 @@ export function Modal({ open, onClose, title, children, className }: { open: boo
             className={cn("relative w-full max-h-[92dvh] overflow-y-auto rounded-t-[28px] bg-elevated p-6 shadow-lg sm:m-4 sm:max-w-lg sm:rounded-[28px]", className)}
           >
             <div className="mb-4 flex items-center justify-between">
-              {title ? <h2 className="text-[20px] font-semibold tracking-tight">{title}</h2> : <span />}
+              {title ? <h2 className="font-display text-[24px] font-extrabold tracking-[-0.04em]">{title}</h2> : <span />}
               <button onClick={onClose} aria-label="Close" className="focus-ring rounded-full bg-sunken p-1.5 text-secondary hover:text-fg"><X size={18} /></button>
             </div>
             {children}

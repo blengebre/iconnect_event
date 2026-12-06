@@ -12,7 +12,7 @@ export default async function DashboardAnnouncements({ params }: { params: Promi
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
       <div>
-        <h2 className="text-[22px] font-semibold tracking-tight">Announcements</h2>
+        <h2 className="font-display text-[26px] font-extrabold tracking-[-0.04em]">Announcements</h2>
         <p className="mb-4 text-[14px] text-secondary">Shown at the top of the event page for all {attendees.length} guests. Pinned ones stay first.</p>
         {list.length === 0 ? <p className="rounded-3xl border border-dashed border-separator-strong p-8 text-center text-[14px] text-secondary">Nothing posted yet.</p> : (
           <div className="space-y-2">{list.map((a) => <Card key={a.id} className="flex items-start gap-3 p-4"><div className="min-w-0 flex-1"><p className="whitespace-pre-wrap text-[15px]">{a.body}</p><div className="mt-1 flex items-center gap-2 text-[12px] text-tertiary">{a.pinned && <span className="inline-flex items-center gap-1 text-accent"><Pin size={11} /> Pinned</span>}{relativeTime(a.createdAt)}</div></div><DeleteAnnouncement id={a.id} /></Card>)}</div>

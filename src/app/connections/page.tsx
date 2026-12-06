@@ -26,7 +26,7 @@ export default async function ConnectionsPage() {
   return (
     <Shell>
       <div className="space-y-10">
-        <div><h1 className="text-[32px] font-semibold tracking-tight">People</h1><p className="mt-1 text-[15px] text-secondary">Everyone you&apos;ve shared an event with, and the ones you saved.</p></div>
+        <div><h1 className="font-display text-[40px] font-extrabold tracking-[-0.04em]">People</h1><p className="mt-1 text-[15px] text-secondary">Everyone you&apos;ve shared an event with, and the ones you saved.</p></div>
         <section>
           <SectionTitle sub="With your private notes">Saved</SectionTitle>
           {saved.length === 0 ? (
