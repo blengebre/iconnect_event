@@ -28,7 +28,7 @@ export function ChipGroup({ options, value, onChange, max, name, className }: {
             aria-pressed={on}
             className={cn(
               "focus-ring inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-[14px] font-medium transition-all duration-150 active:scale-[0.97]",
-              on ? "border-accent bg-accent-tint text-accent" : "border-separator-strong bg-elevated text-fg hover:bg-sunken",
+              on ? "border-fg bg-fg text-bg" : "border-separator-strong bg-elevated text-fg hover:border-fg",
             )}
           >
             {on && <Check size={14} />}

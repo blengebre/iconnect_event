@@ -21,10 +21,10 @@ export function EventSubHeader({ event, isOrganizer, active, pendingIntro }: { e
         <div className="absolute inset-x-0 bottom-0 mx-auto flex max-w-6xl items-end justify-between gap-4 px-4 pb-4 sm:px-6">
           <div className="min-w-0 text-white">
             <div className="mb-1 flex items-center gap-2 text-[12px] font-medium text-white/85">
-              <span className="inline-flex items-center gap-1.5"><CategoryIcon id={event.category} size={12} /> {categoryLabel(event.category)}</span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 font-bold uppercase tracking-[0.06em] backdrop-blur-sm"><CategoryIcon id={event.category} size={12} /> {categoryLabel(event.category)}</span>
               {phase === "live" && <Badge tone="red" className="live-dot bg-white text-red">Live</Badge>}
             </div>
-            <Link href={`/e/${event.slug}`} className="block truncate text-[24px] font-semibold tracking-tight sm:text-[28px]">{event.title}</Link>
+            <Link href={`/e/${event.slug}`} className="block truncate font-display text-[28px] font-extrabold tracking-[-0.04em] sm:text-[36px]">{event.title}</Link>
             <div className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5 text-[13px] text-white/85">
               <span className="inline-flex items-center gap-1"><CalendarDays size={13} /> {formatEventDate(event.startsAt, event.endsAt)}</span>
               <span className="inline-flex items-center gap-1"><MapPin size={13} /> {event.venue}, {event.city}</span>
@@ -38,7 +38,7 @@ export function EventSubHeader({ event, isOrganizer, active, pendingIntro }: { e
           )}
         </div>
       </div>
-      <div className="chrome sticky top-14 z-30 border-b border-separator">
+      <div className="chrome sticky top-[68px] z-30 border-b border-separator">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <EventTabs slug={event.slug} active={active} guests={event._count.attendances} pendingIntro={pendingIntro} />
         </div>

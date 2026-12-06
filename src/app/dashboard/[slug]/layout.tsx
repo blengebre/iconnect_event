@@ -21,7 +21,7 @@ export default async function DashboardLayout({ children, params }: { children: 
         <div className="relative h-16 w-24 shrink-0 overflow-hidden rounded-2xl"><Image src={event.coverImage} alt="" fill sizes="120px" className="object-cover" /></div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2"><span className="text-[12px] font-medium uppercase tracking-wide text-tertiary">Organizer dashboard</span>{phase === "live" && <Badge tone="red" size="xs" className="live-dot">Live</Badge>}{!event.isPublished && <Badge size="xs">Unlisted</Badge>}</div>
-          <h1 className="truncate text-[26px] font-semibold tracking-tight">{event.title}</h1>
+          <h1 className="truncate font-display text-[30px] font-extrabold tracking-[-0.04em]">{event.title}</h1>
           <div className="text-[13px] text-secondary">{formatEventDate(event.startsAt, event.endsAt)} · {event.venue}</div>
         </div>
         <div className="flex flex-wrap gap-2">

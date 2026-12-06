@@ -14,12 +14,14 @@ export async function Shell({ children, wide = false, footer = true }: { childre
     ]);
   }
   return (
-    <div className="flex min-h-dvh flex-col bg-[#f6f1ea] text-[#1d1714]">
+    <div className="flex min-h-dvh flex-col bg-bg text-fg">
       <AppNav />
       {user ? (
-        <div className="mx-auto flex w-full max-w-[1440px] flex-1 px-4 pb-24 pt-4 sm:px-6 lg:gap-6 lg:pb-10">
-          <aside className="hidden w-[220px] shrink-0 rounded-[18px] border border-[#d9cdb9] bg-[#f2ece3] p-3 lg:block">
-            <SidebarNav unread={unread} pendingMeetups={pendingMeetups} />
+        <div className="mx-auto flex w-full max-w-[1440px] flex-1 px-4 pb-24 pt-6 sm:px-6 lg:gap-8 lg:pb-10">
+          <aside className="no-print hidden w-[212px] shrink-0 lg:block">
+            <div className="sticky top-[88px]">
+              <SidebarNav unread={unread} pendingMeetups={pendingMeetups} />
+            </div>
           </aside>
           <main className={`flex-1 ${wide ? "max-w-[1200px]" : "max-w-[1100px]"}`}>{children}</main>
         </div>

@@ -47,7 +47,7 @@ export function EventForm({ event }: { event?: EventData }) {
       <input type="hidden" name="isPublished" value={String(published)} />
 
       <section className="space-y-5">
-        <h2 className="text-[20px] font-semibold tracking-tight">The basics</h2>
+        <h2 className="font-display text-[24px] font-extrabold tracking-[-0.04em]">The basics</h2>
         <Field label="Event title"><input name="title" defaultValue={event?.title} required maxLength={90} className="input text-[18px] font-medium" placeholder="Addis Founders Breakfast" /></Field>
         <Field label="Tagline" hint="One line under the title on the invite." optional><input name="tagline" defaultValue={event?.tagline ?? ""} maxLength={140} className="input" placeholder="Coffee, croissants and 40 people building things in Addis" /></Field>
         <Field label="Category">
@@ -58,7 +58,7 @@ export function EventForm({ event }: { event?: EventData }) {
       </section>
 
       <section className="space-y-5">
-        <h2 className="text-[20px] font-semibold tracking-tight">Cover image</h2>
+        <h2 className="font-display text-[24px] font-extrabold tracking-[-0.04em]">Cover image</h2>
         <div className="relative aspect-[16/8] overflow-hidden rounded-3xl bg-sunken">
           <Image src={upload ?? cover} alt="" fill sizes="800px" className="object-cover" unoptimized={Boolean(upload)} />
           <button type="button" onClick={() => fileRef.current?.click()} className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3.5 py-2 text-[13px] font-medium text-black shadow-md hover:bg-white"><Upload size={14} /> Upload your own</button>
@@ -75,7 +75,7 @@ export function EventForm({ event }: { event?: EventData }) {
       </section>
 
       <section className="space-y-5">
-        <h2 className="text-[20px] font-semibold tracking-tight">When & where</h2>
+        <h2 className="font-display text-[24px] font-extrabold tracking-[-0.04em]">When & where</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Starts"><input type="datetime-local" name="startsAt" defaultValue={toLocal(defaultStart)} required className="input" /></Field>
           <Field label="Ends"><input type="datetime-local" name="endsAt" defaultValue={toLocal(defaultEnd)} required className="input" /></Field>
@@ -92,7 +92,7 @@ export function EventForm({ event }: { event?: EventData }) {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-[20px] font-semibold tracking-tight">Visibility</h2>
+        <h2 className="font-display text-[24px] font-extrabold tracking-[-0.04em]">Visibility</h2>
         <label className="flex cursor-pointer items-center justify-between rounded-2xl border border-separator-strong bg-elevated p-4">
           <span><span className="block text-[15px] font-medium">Listed on Explore</span><span className="block text-[13px] text-secondary">Off = only people with the link or QR can find it.</span></span>
           <button type="button" role="switch" aria-checked={published} onClick={() => setPublished((p) => !p)} className={cn("relative h-7 w-12 rounded-full transition", published ? "bg-accent" : "bg-separator-strong")}><span className={cn("absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition", published ? "left-[22px]" : "left-0.5")} /></button>

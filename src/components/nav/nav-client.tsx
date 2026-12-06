@@ -26,10 +26,10 @@ export function NavLinks({ unread, pendingMeetups, light }: { unread: number; pe
         return (
           <Link key={l.href} href={l.href} className={cn(
             "relative rounded-[10px] px-3 py-2 text-[14px] font-medium transition-all duration-150 ease-out",
-            light ? (active ? "bg-white/12 text-white shadow-sm" : "text-white/80 hover:bg-white/10 hover:text-white") : active ? "bg-[#efe7dd] text-[#1d1714] shadow-[0_1px_0_rgba(29,23,20,0.02)]" : "text-[#5d544d] hover:bg-[#f0e9df] hover:text-[#1d1714]"
+            light ? (active ? "bg-white/12 text-white shadow-sm" : "text-white/80 hover:bg-white/10 hover:text-white") : active ? "bg-fg text-bg" : "text-secondary hover:bg-sunken hover:text-fg"
           )}>
             {l.label}
-            {count > 0 && <span className="absolute -right-1 -top-1 min-w-[18px] rounded-full bg-[#5d725d] px-1 text-center text-[10px] font-semibold leading-[18px] text-white">{count > 99 ? "99+" : count}</span>}
+            {count > 0 && <span className="absolute -right-1 -top-1 min-w-[18px] rounded-full bg-accent px-1 text-center text-[10px] font-semibold leading-[18px] text-white">{count > 99 ? "99+" : count}</span>}
           </Link>
         );
       })}
@@ -40,31 +40,28 @@ export function NavLinks({ unread, pendingMeetups, light }: { unread: number; pe
 export function SidebarNav({ unread, pendingMeetups }: { unread: number; pendingMeetups: number }) {
   const path = usePathname();
   return (
-    <nav className="space-y-2">
+    <nav className="space-y-1">
       {links.map((l) => {
         const active = path === l.href || path.startsWith(l.href + "/");
         const count = l.badge === "unread" ? unread : l.badge === "meetups" ? pendingMeetups : 0;
         return (
           <Link key={l.href} href={l.href} className={cn(
-            "group flex items-center gap-3 rounded-[12px] px-3 py-2.5 text-[15px] font-medium transition-all duration-150 ease-out",
-            active ? "bg-[#f1e5d8] text-[#1d1714] shadow-[0_1px_0_rgba(29,23,20,0.02)]" : "text-[#5d544d] hover:bg-[#efe8df] hover:text-[#1d1714]"
+            "group flex items-center gap-3 rounded-full px-4 py-2.5 text-[15px] font-semibold transition-all duration-150 ease-out",
+            active ? "bg-fg text-bg" : "text-secondary hover:bg-elevated hover:text-fg"
           )}>
-            <span className={cn("inline-flex h-6 w-6 items-center justify-center rounded-md", active ? "bg-white/80 text-[#5d725d]" : "text-[#6e655f] group-hover:text-[#1d1714]")}>
-              <l.icon size={15} />
-            </span>
+            <l.icon size={18} strokeWidth={active ? 2.4 : 2} className={active ? "text-accent" : ""} />
             <span className="flex-1">{l.label}</span>
-            {count > 0 && <span className="rounded-full bg-[#5d725d] px-1.5 py-0.5 text-[10px] font-semibold text-white">{count > 9 ? "9+" : count}</span>}
+            {count > 0 && <span className="min-w-[20px] rounded-full bg-accent px-1.5 py-0.5 text-center text-[11px] font-bold text-white">{count > 9 ? "9+" : count}</span>}
           </Link>
         );
       })}
-      <div className="mt-6 rounded-[18px] border border-[#d9cdb9] bg-[#f3eee7] p-4 text-[#3f382f]">
-        <div className="mb-3 flex items-center gap-2 text-[15px] font-semibold text-[#1d1714]">
-          <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#e4ebdf] text-[#5d725d]">✦</span>
-          Build your network
-        </div>
-        <p className="text-[13px] leading-5 text-[#605850]">Connect with professionals, attend events and grow your community.</p>
-        <Link href="/explore" className="mt-4 inline-flex items-center gap-2 text-[13px] font-medium text-[#1d1714] hover:text-[#5d725d]">Learn more <span aria-hidden>→</span></Link>
-      </div>
+      <Link href="/events/new" className="group relative mt-6 block overflow-hidden rounded-[22px] bg-accent p-5 text-white">
+        <span className="absolute -right-6 -top-6 h-24 w-24 rounded-full bg-gold/90 transition-transform duration-300 group-hover:scale-110" aria-hidden />
+        <span className="absolute -bottom-8 right-6 h-16 w-16 rounded-full bg-emerald" aria-hidden />
+        <span className="relative block font-display text-[20px] font-extrabold leading-[1.05] tracking-[-0.04em]">Host your<br />next event</span>
+        <span className="relative mt-3 block max-w-[150px] text-[13px] leading-5 text-white/85">Invite page, QR poster and smart intros in two minutes.</span>
+        <span className="relative mt-4 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[12px] font-bold text-[#121110]"><Plus size={13} strokeWidth={3} /> Create</span>
+      </Link>
     </nav>
   );
 }
@@ -78,10 +75,10 @@ export function MobileTabBar({ unread, pendingMeetups }: { unread: number; pendi
           const active = path === l.href || path.startsWith(l.href + "/");
           const count = l.badge === "unread" ? unread : l.badge === "meetups" ? pendingMeetups : 0;
           return (
-            <Link key={l.href} href={l.href} className={cn("relative flex flex-1 flex-col items-center gap-0.5 py-2 text-[10px] font-medium", active ? "text-accent" : "text-secondary")}>
+            <Link key={l.href} href={l.href} className={cn("relative flex flex-1 flex-col items-center gap-0.5 py-2 text-[10px] font-semibold", active ? "text-accent" : "text-secondary")}>
               <l.icon size={22} strokeWidth={active ? 2.4 : 2} />
               {l.label}
-              {count > 0 && <span className="absolute right-[calc(50%-18px)] top-1 min-w-[16px] rounded-full bg-red px-1 text-center text-[10px] font-semibold leading-4 text-white">{count}</span>}
+              {count > 0 && <span className="absolute right-[calc(50%-18px)] top-1 min-w-[16px] rounded-full bg-accent px-1 text-center text-[10px] font-bold leading-4 text-white">{count}</span>}
             </Link>
           );
         })}

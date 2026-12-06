@@ -59,14 +59,14 @@ export function ProfileForm({ user, mode, next }: { user: ProfileUser; mode: "on
           <div className="mb-6 flex gap-1.5">
             {STEPS.map((s, i) => <span key={s.id} className={cn("h-1 flex-1 rounded-full transition-colors", i <= step ? "bg-accent" : "bg-separator-strong")} />)}
           </div>
-          <h1 className="text-[28px] font-semibold tracking-tight">{STEPS[step].title}</h1>
+          <h1 className="font-display text-[36px] font-extrabold tracking-[-0.04em]">{STEPS[step].title}</h1>
           <p className="mt-1 text-[15px] text-secondary">{STEPS[step].sub}</p>
         </div>
       )}
 
       {/* Step 1: about */}
       <section className={cn("space-y-5", !show("about") && "hidden")}>
-        {!isOnboarding && <h2 className="text-[20px] font-semibold tracking-tight">About you</h2>}
+        {!isOnboarding && <h2 className="font-display text-[24px] font-extrabold tracking-[-0.04em]">About you</h2>}
         <div className="flex items-center gap-4">
           <button type="button" onClick={() => fileRef.current?.click()} className="group relative rounded-full" aria-label="Change photo">
             <Avatar name={name || "You"} src={preview} size={84} />
@@ -100,7 +100,7 @@ export function ProfileForm({ user, mode, next }: { user: ProfileUser; mode: "on
 
       {/* Step 2: work */}
       <section className={cn("space-y-6", !show("work") && "hidden")}>
-        {!isOnboarding && <h2 className="text-[20px] font-semibold tracking-tight">What you do</h2>}
+        {!isOnboarding && <h2 className="font-display text-[24px] font-extrabold tracking-[-0.04em]">What you do</h2>}
         <Field label="I am a…" hint="Pick up to 4."><ChipGroup name="roles" options={ROLES} value={roles} onChange={setRoles} max={4} /></Field>
         <Field label="Skills" hint="Press Enter after each one." optional><TagInput name="skills" value={skills} onChange={setSkills} placeholder="React, fundraising, Amharic copywriting…" /></Field>
         <Field label="Interests" hint="Shared interests are the easiest way to start a conversation."><ChipGroup name="interests" options={INTERESTS} value={interests} onChange={setInterests} max={10} /></Field>
@@ -108,7 +108,7 @@ export function ProfileForm({ user, mode, next }: { user: ProfileUser; mode: "on
 
       {/* Step 3: looking for */}
       <section className={cn("space-y-6", !show("looking") && "hidden")}>
-        {!isOnboarding && <h2 className="text-[20px] font-semibold tracking-tight">What you&apos;re looking for</h2>}
+        {!isOnboarding && <h2 className="font-display text-[24px] font-extrabold tracking-[-0.04em]">What you&apos;re looking for</h2>}
         <Field label="Right now I'm…">
           <RadioCards name="status" value={status} onChange={setStatus} columns={2} options={STATUSES.map((s) => ({ id: s.id, label: s.label, hint: s.hint, icon: statusIcons[s.id] }))} />
         </Field>

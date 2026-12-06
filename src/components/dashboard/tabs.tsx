@@ -21,7 +21,7 @@ export function DashboardTabs({ slug }: { slug: string }) {
       {tabs.map((t) => {
         const href = base + t.id;
         const active = t.id === "" ? path === base : path.startsWith(href);
-        return <Link key={t.id} href={href} className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] font-medium transition", active ? "bg-elevated text-fg shadow-sm" : "text-secondary hover:text-fg")}><t.icon size={15} /> {t.label}</Link>;
+        return <Link key={t.id} href={href} className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-[13px] font-semibold transition", active ? "bg-fg text-bg" : "text-secondary hover:text-fg")}><t.icon size={15} /> {t.label}</Link>;
       })}
     </nav>
   );

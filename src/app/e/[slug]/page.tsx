@@ -80,12 +80,12 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
             <div className="mx-auto max-w-7xl px-4 pb-8 sm:px-6 sm:pb-10">
               <div className="animate-fade-up max-w-3xl text-white">
                 <div className="mb-3 flex flex-wrap items-center gap-2">
-                  <Badge className="bg-white/15 text-white"><CategoryIcon id={event.category} size={12} /> {categoryLabel(event.category)}</Badge>
+                  <Badge className="bg-accent font-bold uppercase tracking-[0.06em] text-white"><CategoryIcon id={event.category} size={12} /> {categoryLabel(event.category)}</Badge>
                   {phase === "live" && <Badge tone="red" className="live-dot bg-white text-red">Happening now</Badge>}
                   {phase === "past" && <Badge className="bg-white/15 text-white">This event has ended</Badge>}
                   {full && phase !== "past" && <Badge className="bg-white/15 text-white">Full</Badge>}
                 </div>
-                <h1 className="text-[34px] font-semibold leading-[1.05] tracking-tight sm:text-[52px]">{event.title}</h1>
+                <h1 className="text-[40px] font-extrabold leading-[0.95] tracking-[-0.05em] sm:text-[68px]">{event.title}</h1>
                 {event.tagline && <p className="mt-3 max-w-2xl text-[17px] text-white/85 sm:text-[19px]">{event.tagline}</p>}
                 <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-[14px] text-white/90 sm:text-[15px]">
                   <span className="inline-flex items-center gap-1.5"><CalendarDays size={16} /> {formatEventDate(event.startsAt, event.endsAt)}</span>
@@ -97,7 +97,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
           </div>
         </div>
         {isAttendee && (
-          <div className="chrome sticky top-14 z-30 border-b border-separator">
+          <div className="chrome sticky top-[68px] z-30 border-b border-separator">
             <div className="mx-auto max-w-7xl px-4 sm:px-6"><EventTabs slug={event.slug} active="overview" guests={event._count.attendances} pendingIntro={suggestions.length} /></div>
           </div>
         )}
@@ -107,7 +107,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
         <div className="min-w-0 space-y-10">
           {/* Attendee greeting */}
           {isAttendee && user && (
-            <section className="animate-fade-up rounded-3xl border border-accent/20 bg-accent-tint p-5 sm:p-6">
+            <section className="animate-fade-up rounded-[28px] bg-accent-tint p-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
                   <Avatar name={user.name} src={user.image} size={44} />
@@ -128,7 +128,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
           {/* Announcements */}
           {isAttendee && announcements.length > 0 && (
             <section>
-              <h2 className="mb-3 flex items-center gap-2 text-[20px] font-semibold tracking-tight"><Megaphone size={18} className="text-accent" /> From the organizer</h2>
+              <h2 className="mb-3 flex items-center gap-2 font-display text-[24px] font-extrabold tracking-[-0.04em]"><Megaphone size={18} className="text-accent" /> From the organizer</h2>
               <div className="space-y-2">
                 {announcements.map((a) => (
                   <Card key={a.id} className="p-4">
@@ -144,7 +144,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
           {isAttendee && suggestions.length > 0 && (
             <section>
               <div className="mb-3 flex items-end justify-between">
-                <h2 className="text-[20px] font-semibold tracking-tight">People you should meet</h2>
+                <h2 className="font-display text-[24px] font-extrabold tracking-[-0.04em]">People you should meet</h2>
                 <Link href={`/e/${event.slug}/matches`} className="inline-flex items-center gap-1 text-[14px] font-medium text-accent hover:underline">See all <ArrowRight size={14} /></Link>
               </div>
               <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -155,7 +155,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
 
           {/* About */}
           <section>
-            <h2 className="mb-3 text-[20px] font-semibold tracking-tight">About this event</h2>
+            <h2 className="mb-3 font-display text-[24px] font-extrabold tracking-[-0.04em]">About this event</h2>
             <div className="prose-soft whitespace-pre-line text-[16px] leading-relaxed text-fg/90">{event.description}</div>
             {tags.length > 0 && <div className="mt-4 flex flex-wrap gap-1.5">{tags.map((t) => <Badge key={t}>#{t}</Badge>)}</div>}
           </section>
@@ -163,7 +163,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
           {/* Agenda */}
           {agenda.length > 0 && (
             <section>
-              <h2 className="mb-3 text-[20px] font-semibold tracking-tight">Agenda</h2>
+              <h2 className="mb-3 font-display text-[24px] font-extrabold tracking-[-0.04em]">Agenda</h2>
               <Card className="divide-y divide-separator">
                 {agenda.map((item) => {
                   const now = new Date();
@@ -185,7 +185,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
           {/* Who's coming */}
           <section>
             <div className="mb-3 flex items-end justify-between">
-              <h2 className="text-[20px] font-semibold tracking-tight">Who&apos;s coming</h2>
+              <h2 className="font-display text-[24px] font-extrabold tracking-[-0.04em]">Who&apos;s coming</h2>
               {isAttendee && <Link href={`/e/${event.slug}/guests`} className="inline-flex items-center gap-1 text-[14px] font-medium text-accent hover:underline">Full guest list <ArrowRight size={14} /></Link>}
             </div>
             <Card className="p-5">
@@ -224,7 +224,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
 
           {/* Location */}
           <section>
-            <h2 className="mb-3 text-[20px] font-semibold tracking-tight">Location</h2>
+            <h2 className="mb-3 font-display text-[24px] font-extrabold tracking-[-0.04em]">Location</h2>
             <Card className="flex items-start justify-between gap-4 p-5">
               <div className="flex items-start gap-3">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-tint text-red"><MapPin size={18} /></span>
@@ -239,7 +239,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
 
           {/* Organizer */}
           <section>
-            <h2 className="mb-3 text-[20px] font-semibold tracking-tight">Hosted by</h2>
+            <h2 className="mb-3 font-display text-[24px] font-extrabold tracking-[-0.04em]">Hosted by</h2>
             <Card className="flex items-center gap-4 p-5">
               <Avatar name={event.organizer.name} src={event.organizer.image} size={52} />
               <div className="min-w-0 flex-1">

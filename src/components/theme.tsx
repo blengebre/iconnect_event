@@ -29,13 +29,9 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
       type="button"
       onClick={toggle}
       aria-label="Toggle theme"
-      className={`focus-ring rounded-full border p-2 transition ${
-        dark
-          ? "border-white/15 bg-black text-white hover:bg-black hover:text-white"
-          : "border-[#d9cdb9] bg-[#f2eadf] text-[#1d1714] hover:bg-[#eae0d3] hover:text-[#1d1714]"
-      } ${className}`}
+      className={`focus-ring inline-flex h-10 w-10 items-center justify-center rounded-full bg-sunken text-fg transition hover:bg-separator-strong ${className}`}
     >
-      {dark ? <Sun size={18} /> : <Moon size={18} />}
+      {dark ? <Sun size={17} /> : <Moon size={17} />}
     </button>
   );
 }

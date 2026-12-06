@@ -24,7 +24,7 @@ export function PersonCard({ person, href, match, highlightInterests = [], check
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <h3 className="truncate text-[16px] font-semibold">{person.name}{isYou && <span className="ml-1.5 text-[12px] font-normal text-tertiary">(you)</span>}</h3>
+            <h3 className="truncate text-[16px] font-bold">{person.name}{isYou && <span className="ml-1.5 text-[12px] font-normal text-tertiary">(you)</span>}</h3>
             <StatusBadge status={person.status} size="xs" />
           </div>
           {subtitle && <p className="mt-0.5 line-clamp-2 text-[14px] text-secondary">{subtitle}</p>}
@@ -36,7 +36,7 @@ export function PersonCard({ person, href, match, highlightInterests = [], check
         </div>
         {match && (
           <div className="shrink-0 text-right">
-            <div className={cn("font-semibold tabular-nums tracking-tight", compact ? "text-[17px]" : "text-[20px]", match.score >= 55 ? "text-accent" : "text-fg")}>{match.score}%</div>
+            <div className={cn("numeral tabular-nums", compact ? "text-[20px]" : "text-[26px]", match.score >= 55 ? "text-accent" : "text-fg")}>{match.score}%</div>
             {!compact && <div className="text-[11px] text-secondary">{match.label}</div>}
           </div>
         )}

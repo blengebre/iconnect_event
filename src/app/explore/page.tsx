@@ -6,15 +6,16 @@ import { EmptyState } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { CATEGORIES, CITIES } from "@/lib/constants";
 import { cn } from "@/lib/utils";
-import { CalendarDays } from "lucide-react";
+import { CalendarDays, Search } from "lucide-react";
 import { CategoryIcon } from "@/components/category-icon";
 
 export const metadata = { title: "Explore events" };
 
-export default async function ExplorePage({ searchParams }: { searchParams: Promise<{ category?: string; city?: string; when?: string }> }) {
+export default async function ExplorePage({ searchParams }: { searchParams: Promise<{ category?: string; city?: string; when?: string; q?: string }> }) {
   const sp = await searchParams;
   const showPast = sp.when === "past";
-  const events = await db.event.findMany({
+  const q = sp.q?.trim().toLowerCase() || "";
+  const found = await db.event.findMany({
     where: {
       isPublished: true,
       ...(showPast ? { endsAt: { lt: new Date() } } : { endsAt: { gte: new Date() } }),
@@ -23,8 +24,12 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
     },
     orderBy: { startsAt: showPast ? "desc" : "asc" },
     include: { _count: { select: { attendances: true } }, attendances: { take: 4, include: { user: { select: { name: true, image: true } } } } },
-    take: 60,
+    // Text search runs in JS: case-insensitive matching differs between SQLite (dev) and Postgres (prod).
+    take: q ? undefined : 60,
   });
+  const events = q
+    ? found.filter((e) => [e.title, e.tagline, e.description, e.venue, e.city, e.tags].some((f) => f?.toLowerCase().includes(q))).slice(0, 60)
+    : found;
   const cities = await db.event.groupBy({ by: ["city"], where: { isPublished: true }, _count: true, orderBy: { _count: { city: "desc" } } });
   const link = (patch: Record<string, string | undefined>) => {
     const p = new URLSearchParams();
@@ -37,19 +42,31 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
   return (
     <Shell wide>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <div><h1 className="text-[32px] font-semibold tracking-tight">Explore events</h1><p className="mt-1 text-[15px] text-secondary">Find your people at meetups, summits and gatherings across Ethiopia.</p></div>
-        <div className="flex rounded-full bg-sunken p-1 text-[13px] font-medium">
-          <Link href={link({ when: undefined })} className={cn("rounded-full px-3.5 py-1.5", !showPast ? "bg-elevated shadow-sm" : "text-secondary")}>Upcoming</Link>
-          <Link href={link({ when: "past" })} className={cn("rounded-full px-3.5 py-1.5", showPast ? "bg-elevated shadow-sm" : "text-secondary")}>Past</Link>
+        <div>
+          <p className="eyebrow text-accent">Across Ethiopia</p>
+          <h1 className="mt-2 text-[44px] font-extrabold leading-[0.95] tracking-[-0.045em] sm:text-[56px]">Explore events</h1>
+          <p className="mt-2 text-[16px] text-secondary">Find your people at meetups, summits and gatherings.</p>
+        </div>
+        <div className="flex rounded-full bg-sunken p-1 text-[13px] font-semibold">
+          <Link href={link({ when: undefined })} className={cn("rounded-full px-4 py-2", !showPast ? "bg-fg text-bg" : "text-secondary hover:text-fg")}>Upcoming</Link>
+          <Link href={link({ when: "past" })} className={cn("rounded-full px-4 py-2", showPast ? "bg-fg text-bg" : "text-secondary hover:text-fg")}>Past</Link>
         </div>
       </div>
+      <form action="/explore" className="mb-5 flex items-center gap-2 rounded-full border-[1.5px] border-separator-strong bg-elevated py-1.5 pl-5 pr-1.5 focus-within:border-fg">
+        <Search size={18} className="shrink-0 text-tertiary" />
+        <input name="q" defaultValue={sp.q ?? ""} aria-label="Search events" placeholder="Search events, venues, topics" className="h-10 w-full border-0 bg-transparent text-[15px] outline-none placeholder:text-tertiary" />
+        {sp.category && <input type="hidden" name="category" value={sp.category} />}
+        {sp.city && <input type="hidden" name="city" value={sp.city} />}
+        {sp.when && <input type="hidden" name="when" value={sp.when} />}
+        <button className="focus-ring h-10 shrink-0 rounded-full bg-accent px-5 text-[14px] font-semibold text-white hover:bg-accent-hover">Search</button>
+      </form>
       <div className="no-scrollbar mb-3 flex gap-1.5 overflow-x-auto pb-1">
         <Link href={link({ category: undefined })} className={cn("shrink-0 rounded-full border px-3.5 py-1.5 text-[13px] font-medium", !sp.category ? "border-fg bg-fg text-bg" : "border-separator-strong bg-elevated text-secondary hover:bg-sunken")}>All</Link>
         {CATEGORIES.map((c) => <Link key={c.id} href={link({ category: c.id })} className={cn("shrink-0 rounded-full border px-3.5 py-1.5 text-[13px] font-medium", sp.category === c.id ? "border-fg bg-fg text-bg" : "border-separator-strong bg-elevated text-secondary hover:bg-sunken")}><CategoryIcon id={c.id} size={13} className="mr-1.5 inline" />{c.label}</Link>)}
       </div>
       <div className="no-scrollbar mb-6 flex gap-1.5 overflow-x-auto pb-1">
-        <Link href={link({ city: undefined })} className={cn("shrink-0 rounded-full px-3 py-1 text-[13px]", !sp.city ? "bg-accent-tint font-medium text-accent" : "text-secondary hover:bg-sunken")}>Anywhere</Link>
-        {[...new Set([...cities.map((c) => c.city), ...CITIES])].slice(0, 9).map((c) => <Link key={c} href={link({ city: c })} className={cn("shrink-0 rounded-full px-3 py-1 text-[13px]", sp.city === c ? "bg-accent-tint font-medium text-accent" : "text-secondary hover:bg-sunken")}>{c}</Link>)}
+        <Link href={link({ city: undefined })} className={cn("shrink-0 rounded-full px-3 py-1 text-[13px]", !sp.city ? "bg-accent-tint font-semibold text-accent-fg" : "text-secondary hover:bg-sunken")}>Anywhere</Link>
+        {[...new Set([...cities.map((c) => c.city), ...CITIES])].slice(0, 9).map((c) => <Link key={c} href={link({ city: c })} className={cn("shrink-0 rounded-full px-3 py-1 text-[13px]", sp.city === c ? "bg-accent-tint font-semibold text-accent-fg" : "text-secondary hover:bg-sunken")}>{c}</Link>)}
       </div>
       {events.length === 0 ? (
         <EmptyState icon={<CalendarDays size={22} />} title="No events match" body="Try another category or city, or host one yourself." action={<Button href="/events/new">Host an event</Button>} />

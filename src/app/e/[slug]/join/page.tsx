@@ -40,7 +40,7 @@ export default async function JoinPage({ params }: { params: Promise<{ slug: str
             <Avatar name={user.name} src={user.image} size={44} />
             <div><div className="text-[15px] font-semibold">{user.name}</div><div className="text-[13px] text-secondary">{user.headline || user.email}</div></div>
           </div>
-          <h1 className="text-[28px] font-semibold tracking-tight">Joining {event.title}</h1>
+          <h1 className="font-display text-[36px] font-extrabold tracking-[-0.04em]">Joining {event.title}</h1>
           <p className="mt-1 text-[15px] text-secondary">One quick question so we can introduce you to the right people.</p>
           <JoinForm slug={slug} />
         </div>

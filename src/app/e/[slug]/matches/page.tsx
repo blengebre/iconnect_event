@@ -36,7 +36,7 @@ export default async function MatchesPage({ params }: { params: Promise<{ slug: 
       <EventSubHeader event={event} isOrganizer={ctx.isOrganizer} active="matches" />
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="flex items-center gap-2 text-[26px] font-semibold tracking-tight"><Sparkles size={22} className="text-accent" /> People you should meet</h1>
+          <h1 className="flex items-center gap-2 font-display text-[30px] font-extrabold tracking-[-0.04em]"><Sparkles size={22} className="text-accent" /> People you should meet</h1>
           <p className="mt-1 text-[15px] text-secondary">Ranked by fit. Updates as people join.</p>
         </div>
         <Link href="/me" className="inline-flex items-center gap-1.5 text-[14px] font-medium text-accent hover:underline"><UserRoundPen size={15} /> Improve my matches</Link>
