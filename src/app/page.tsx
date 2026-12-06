@@ -7,6 +7,7 @@ import { EventCard } from "@/components/event/event-card";
 import { Button } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/avatar";
 import { upcomingEventsWhere } from "@/lib/events";
+import { cn } from "@/lib/utils";
 import { Reveal } from "@/components/landing/reveal";
 import { PhoneFrame, BrowserFrame } from "@/components/landing/frames";
 import { ArrowRight, Check, QrCode, Sparkles, MessageCircle, Coffee } from "lucide-react";
@@ -16,7 +17,7 @@ const STRIP = ["Coffee ceremonies", "Investor mixers", "Tech summits", "Design m
 export default async function LandingPage() {
   const [user, events] = await Promise.all([
     getCurrentUser(),
-    db.event.findMany({ where: upcomingEventsWhere(), orderBy: { startsAt: "asc" }, take: 3, include: { _count: { select: { attendances: true } }, attendances: { take: 4, include: { user: { select: { name: true, image: true } } } } } }),
+    db.event.findMany({ where: upcomingEventsWhere(), orderBy: { startsAt: "asc" }, take: 4, include: { _count: { select: { attendances: true } }, attendances: { take: 4, include: { user: { select: { name: true, image: true } } } } } }),
   ]);
   const cta = user ? "/home" : "/signup";
 
@@ -37,7 +38,7 @@ export default async function LandingPage() {
             <p className="animate-fade-up delay-2 mt-7 max-w-lg text-[18px] leading-relaxed text-white/70 sm:text-[20px]">Scan a QR at the door. See who&apos;s in the room. Meet the people you came for.</p>
             <div className="animate-fade-up delay-3 mt-9 flex flex-wrap gap-3">
               <Button href={cta} size="lg" className="bg-[#ff5a3d] hover:bg-[#ff7a61]">{user ? "Go to your events" : "Get started free"} <ArrowRight size={18} /></Button>
-              <Button href="/explore" size="lg" variant="ghost" className="border-[1.5px] border-white/25 text-white hover:bg-white/10">See upcoming events</Button>
+              <Button href={events.length ? "#events" : "/explore"} size="lg" variant="ghost" className="border-[1.5px] border-white/25 text-white hover:bg-white/10">See upcoming events</Button>
             </div>
             <div className="animate-fade-up delay-4 mt-10 flex items-center gap-3 text-[14px] text-white/60">
               <span className="inline-flex">
@@ -81,7 +82,20 @@ export default async function LandingPage() {
         <div className="tricolor h-2" />
       </section>
 
-      {/* 2. Marquee strip */}
+      {/* 2. Upcoming events, up front: the soonest one large, the next few beside it */}
+      {events.length > 0 && (
+        <section id="events" className="scroll-mt-20 mx-auto max-w-[1240px] px-5 py-16 sm:px-6 sm:py-20">
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+            <div><p className="eyebrow text-accent">Happening soon</p><h2 className="mt-4 text-[40px] font-extrabold leading-[0.98] tracking-[-0.045em] sm:text-[56px]">Find your people.</h2></div>
+            <Button href="/explore" variant="outline">All events <ArrowRight size={16} /></Button>
+          </div>
+          <EventCard event={events[0]} size="lg" priority />
+          {events.length === 2 && <div className="mt-5"><EventCard event={events[1]} size="lg" /></div>}
+          {events.length > 2 && <div className={cn("mt-5 grid gap-5", events.length === 3 ? "md:grid-cols-2" : "md:grid-cols-3")}>{events.slice(1).map((e) => <EventCard key={e.id} event={e} />)}</div>}
+        </section>
+      )}
+
+      {/* 3. Marquee strip */}
       <section className="overflow-hidden bg-accent py-5 text-white" aria-label="Kinds of events">
         <div className="marquee flex w-max gap-10 whitespace-nowrap font-display text-[26px] font-extrabold tracking-[-0.03em] sm:text-[32px]">
           {[...STRIP, ...STRIP].map((t, i) => (
@@ -90,7 +104,7 @@ export default async function LandingPage() {
         </div>
       </section>
 
-      {/* 3. Statement */}
+      {/* 4. Statement */}
       <section id="meet" className="mx-auto max-w-[1240px] px-5 py-24 sm:px-6 sm:py-36">
         <Reveal>
           <p className="eyebrow text-accent">The idea</p>
@@ -101,7 +115,7 @@ export default async function LandingPage() {
         </Reveal>
       </section>
 
-      {/* 4. Showcase A: For guests */}
+      {/* 5. Showcase A: For guests */}
       <section className="mx-auto max-w-[1240px] px-5 sm:px-6">
         <div className="grid items-center gap-12 overflow-hidden rounded-[36px] bg-accent-tint px-6 py-14 sm:px-12 sm:py-20 lg:grid-cols-2">
           <Reveal className="order-2 lg:order-1"><PhoneFrame src="/images/screens/matches-mobile.png" alt="People you should meet, ranked with reasons" /></Reveal>
@@ -118,7 +132,7 @@ export default async function LandingPage() {
         </div>
       </section>
 
-      {/* 5. Showcase B: In the room */}
+      {/* 6. Showcase B: In the room */}
       <section className="mx-auto max-w-[1240px] px-5 pt-6 sm:px-6">
         <div className="grid items-center gap-12 overflow-hidden rounded-[36px] bg-gold-tint px-6 py-14 sm:px-12 sm:py-20 lg:grid-cols-2">
           <Reveal>
@@ -139,7 +153,7 @@ export default async function LandingPage() {
         </div>
       </section>
 
-      {/* 6. Organizers */}
+      {/* 7. Organizers */}
       <section className="mt-24 bg-[#121110] text-white sm:mt-32">
         <div className="mx-auto max-w-[1240px] px-5 py-24 sm:px-6 sm:py-32">
           <Reveal className="max-w-3xl">
@@ -160,7 +174,7 @@ export default async function LandingPage() {
         </div>
       </section>
 
-      {/* 7. How it works */}
+      {/* 8. How it works */}
       <section className="mx-auto max-w-[1240px] px-5 py-24 sm:px-6 sm:py-32">
         <Reveal><p className="eyebrow text-accent">How it works</p><h2 className="mt-4 text-[40px] font-extrabold leading-[0.98] tracking-[-0.045em] sm:text-[64px]">Thirty seconds, no app.</h2></Reveal>
         <ol className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -176,7 +190,7 @@ export default async function LandingPage() {
         </ol>
       </section>
 
-      {/* 8. Quote */}
+      {/* 9. Quote */}
       <section className="relative overflow-hidden">
         <Image src="/images/covers/coffee-cup.jpg" alt="" fill sizes="100vw" className="object-cover" />
         <div className="absolute inset-0 bg-gradient-to-r from-[#121110]/90 via-[#121110]/70 to-[#121110]/30" />
@@ -187,17 +201,6 @@ export default async function LandingPage() {
           </Reveal>
         </div>
       </section>
-
-      {/* 9. Upcoming */}
-      {events.length > 0 && (
-        <section className="mx-auto max-w-[1240px] px-5 py-24 sm:px-6 sm:py-32">
-          <Reveal className="mb-10 flex flex-wrap items-end justify-between gap-4">
-            <div><p className="eyebrow text-accent">Happening soon</p><h2 className="mt-4 text-[40px] font-extrabold leading-[0.98] tracking-[-0.045em] sm:text-[56px]">Find your people.</h2></div>
-            <Button href="/explore" variant="outline">All events <ArrowRight size={16} /></Button>
-          </Reveal>
-          <div className="grid gap-5 md:grid-cols-3">{events.map((e, i) => <Reveal key={e.id} delay={i * 0.08}><EventCard event={e} /></Reveal>)}</div>
-        </section>
-      )}
 
       {/* 10. Closing */}
       <section className="mx-auto max-w-[1240px] px-5 pb-28 sm:px-6">
