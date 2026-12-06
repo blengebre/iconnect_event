@@ -15,10 +15,13 @@ execFileSync(process.execPath, ["node_modules/prisma/build/index.js", "generate"
 if (process.env.VERCEL && !process.env.SKIP_DB_PUSH) {
   // Schema changes need a direct connection; Neon's integration also provides one without the pooler.
   const url = process.env.DATABASE_URL_UNPOOLED || process.env.POSTGRES_URL_NON_POOLING || process.env.DATABASE_URL;
-  if (!url) throw new Error("DATABASE_URL is not set, so the database schema cannot be updated.");
-  console.log(`Updating the ${process.env.VERCEL_ENV ?? ""} database schema…`);
-  execFileSync(process.execPath, ["node_modules/prisma/build/index.js", "db", "push", "--skip-generate", "--schema", fileURLToPath(productionSchema)], {
-    stdio: "inherit",
-    env: { ...process.env, DATABASE_URL: url },
-  });
+  if (!url) {
+    console.warn(`No DATABASE_URL in the ${process.env.VERCEL_ENV ?? ""} environment; skipping the database schema update.`);
+  } else {
+    console.log(`Updating the ${process.env.VERCEL_ENV ?? ""} database schema…`);
+    execFileSync(process.execPath, ["node_modules/prisma/build/index.js", "db", "push", "--skip-generate", "--schema", fileURLToPath(productionSchema)], {
+      stdio: "inherit",
+      env: { ...process.env, DATABASE_URL: url },
+    });
+  }
 }
