@@ -328,3 +328,20 @@ export function bestIntroductions(profiles: MatchProfile[], limit = 12) {
   }
   return pairs.sort((x, y) => y.score - x.score).slice(0, limit);
 }
+
+/**
+ * Scores any pair in a room, both directions, memoised. `mutual` is the two-way fit used
+ * for circles; `result(a, b)` is the full match from a's side (reasons, icebreaker).
+ */
+export function pairScorer(profiles: MatchProfile[]) {
+  const tfidf = new TfIdf(profiles);
+  const byId = new Map(profiles.map((p) => [p.id, p]));
+  const memo = new Map<string, MatchResult>();
+  const result = (a: string, b: string) => {
+    const key = `${a}>${b}`;
+    let r = memo.get(key);
+    if (!r) { r = scorePair(byId.get(a)!, byId.get(b)!, tfidf); memo.set(key, r); }
+    return r;
+  };
+  return { result, mutual: (a: string, b: string) => Math.round((result(a, b).score + result(b, a).score) / 2) };
+}

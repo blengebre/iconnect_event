@@ -8,10 +8,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EventTabs } from "./event-tabs";
 
-type Ev = { slug: string; title: string; coverImage: string; category: string; venue: string; city: string; startsAt: Date; endsAt: Date; _count: { attendances: number } };
+type Ev = { slug: string; title: string; coverImage: string; category: string; venue: string; city: string; startsAt: Date; endsAt: Date; _count: { attendances: number }; circlesEnabled?: boolean };
 
 /** Compact header used on attendee sub-pages (guests, matches, pass). */
-export function EventSubHeader({ event, isOrganizer, active, pendingIntro }: { event: Ev; isOrganizer: boolean; active: "overview" | "guests" | "matches" | "questions" | "pass"; pendingIntro?: number }) {
+export function EventSubHeader({ event, isOrganizer, active, pendingIntro }: { event: Ev; isOrganizer: boolean; active: "overview" | "guests" | "matches" | "questions" | "pass" | "circle"; pendingIntro?: number }) {
   const phase = eventPhase(event.startsAt, event.endsAt);
   return (
     <div className="-mx-4 -mt-6 mb-6 sm:-mx-6">
@@ -40,7 +40,7 @@ export function EventSubHeader({ event, isOrganizer, active, pendingIntro }: { e
       </div>
       <div className="chrome sticky top-[68px] z-30 border-b border-separator">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <EventTabs slug={event.slug} active={active} guests={event._count.attendances} pendingIntro={pendingIntro} />
+          <EventTabs slug={event.slug} active={active} guests={event._count.attendances} pendingIntro={pendingIntro} circles={event.circlesEnabled} />
         </div>
       </div>
     </div>

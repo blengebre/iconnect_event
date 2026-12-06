@@ -26,6 +26,8 @@ import { meetingStates } from "@/lib/meetings";
 import { GoalTracker } from "@/components/goal-tracker";
 import { getFive } from "@/lib/five";
 import { FiveToMeet } from "@/components/five/five-to-meet";
+import { getMyCircle } from "@/lib/circles";
+import { YourCircleCard } from "@/components/circles/your-circle";
 import { OutcomePrompt } from "@/components/prompts";
 import { getQuestions } from "@/lib/questions";
 import { MessageCircleQuestion, ArrowBigUp, PencilLine } from "lucide-react";
@@ -75,10 +77,11 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
   }
   const byId = new Map(attendees.map((a) => [a.userId, a]));
   const isGuest = isAttendee && !isOrganizer && user && attendance;
-  const [met, topQuestions, five] = await Promise.all([
+  const [met, topQuestions, five, circle] = await Promise.all([
     isGuest ? meetingStates(user.id, event.id) : null,
     isAttendee ? getQuestions(event.id, "STAGE").then((qs) => qs.filter((q) => !q.answeredAt).slice(0, 3)) : [],
     isGuest ? getFive(user, attendance, event) : null,
+    isGuest ? getMyCircle(user, event) : null,
   ]);
   const metCount = met ? [...met.values()].filter((m) => m.state === "met").length : 0;
   const waiting = met ? [...met.values()].filter((m) => m.state === "waiting").length : 0;
@@ -113,7 +116,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
         </div>
         {isAttendee && (
           <div className="chrome sticky top-[68px] z-30 border-b border-separator">
-            <div className="mx-auto max-w-7xl px-4 sm:px-6"><EventTabs slug={event.slug} active="overview" guests={event._count.attendances} pendingIntro={suggestions.length} /></div>
+            <div className="mx-auto max-w-7xl px-4 sm:px-6"><EventTabs slug={event.slug} active="overview" guests={event._count.attendances} pendingIntro={suggestions.length} circles={event.circlesEnabled} /></div>
           </div>
         )}
       </div>
@@ -135,6 +138,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
                   <Button href={`/e/${event.slug}/matches`} size="sm"><Sparkles size={15} /> See who to meet</Button>
                   <Button href={`/e/${event.slug}/pass`} size="sm" variant="outline"><QrCode size={15} /> My pass</Button>
                   {isOrganizer && <Button href={`/dashboard/${event.slug}`} size="sm" variant="outline"><Settings size={15} /> Manage</Button>}
+                  {isGuest && circle && <Button href={`/e/${event.slug}/circle`} size="sm" variant="outline">My circle · {circle.circle.name}</Button>}
                   {isGuest && phase !== "past" && <Button href={`/e/${event.slug}/join?edit=1`} size="sm" variant="ghost"><PencilLine size={15} /> My answers</Button>}
                 </div>
               </div>
@@ -162,6 +166,9 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
               </div>
             </section>
           )}
+
+          {/* Your circle (guests, when the host turned circles on) */}
+          {circle && circle.mates.length > 0 && <YourCircleCard mine={circle} slug={event.slug} />}
 
           {/* Your 5 to meet (guests) */}
           {five && five.picks.length > 0 && <FiveToMeet five={five} slug={event.slug} eventId={event.id} phase={phase} />}
