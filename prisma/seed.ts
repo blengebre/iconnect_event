@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import { rankMutual, toMatchProfile } from "../src/lib/matching";
 
 const db = new PrismaClient();
 const PASSWORD = "iconnect2026";
@@ -95,6 +96,7 @@ type E = { slug: string; title: string; tagline: string; description: string; ca
 const now = new Date();
 const today = (h: number, m: number) => { const d = new Date(now); d.setHours(h, m, 0, 0); return d; };
 const yesterday = (h: number, m = 0) => { const d = today(h, m); d.setDate(d.getDate() - 1); return d; };
+const tomorrow = (h: number, m = 0) => { const d = today(h, m); d.setDate(d.getDate() + 1); return d; };
 const events: E[] = [
   {
     slug: "ethiopian-diaspora-investor-mixer", title: "Ethiopian Diaspora Investor Mixer", tagline: "Founders building in Ethiopia meet investors flying in for Meskel week.",
@@ -109,7 +111,8 @@ const events: E[] = [
     slug: "founders-coffee-ceremony", title: "Founders Coffee Ceremony", tagline: "Three rounds of buna, forty founders, zero slides.",
     description: "A traditional coffee ceremony — abol, tona, baraka — with the people building companies in Addis.\n\nWe keep it small on purpose. No pitches, no panels. Just good coffee, kolo, and honest conversation about what's working and what isn't. Bring a problem you're stuck on; someone in the room has solved it.\n\nHosted at Tomoca's original Piassa branch, open only for us that morning.",
     category: "culture", cover: "coffee-ceremony", venue: "Tomoca Coffee, Piassa", address: "Wavel Street, Piassa", city: "Addis Ababa", capacity: 40, tags: ["founders", "coffee", "intimate"], organizer: "hanna", guests: 16,
-    startsAt: at(2026, 9, 26, 9, 0), endsAt: at(2026, 9, 26, 11, 30),
+    // Always tomorrow morning, so the demo user has an upcoming event with "Your 5 to meet".
+    startsAt: tomorrow(9, 0), endsAt: tomorrow(11, 30),
     agenda: [["Abol — first round", 0, 0.75], ["Tona — second round, table swap", 0.75, 1.5], ["Baraka — third round & closing", 1.5, 2.5]],
     announcements: [["Please arrive by 9:00 — the ceremony starts on time and the roasting is the best part.", true]],
   },
@@ -228,7 +231,7 @@ const intentsByStatus: Record<string, string[]> = {
 
 async function main() {
   console.log("Resetting database…");
-  await db.kudos.deleteMany(); await db.meeting.deleteMany(); await db.questionHelper.deleteMany(); await db.questionVote.deleteMany(); await db.eventQuestion.deleteMany();
+  await db.meetPick.deleteMany(); await db.kudos.deleteMany(); await db.meeting.deleteMany(); await db.questionHelper.deleteMany(); await db.questionVote.deleteMany(); await db.eventQuestion.deleteMany();
   await db.connection.deleteMany(); await db.announcement.deleteMany(); await db.agendaItem.deleteMany(); await db.meetupRequest.deleteMany();
   await db.message.deleteMany(); await db.attendance.deleteMany(); await db.event.deleteMany(); await db.session.deleteMany(); await db.verificationCode.deleteMany(); await db.user.deleteMany();
 
@@ -294,6 +297,7 @@ async function main() {
   // Conversations
   const uid = (k: string) => users.get(k)!.id;
   const eid = (s: string) => eventIds.get(s)!;
+  const keyOf = (id: string) => [...users].find(([, u]) => u.id === id)?.[0];
   const convo = async (a: string, b: string, event: string, lines: string[], start: Date) => {
     let t = start.getTime();
     for (let i = 0; i < lines.length; i++) {
@@ -439,6 +443,38 @@ async function main() {
     if (ids.includes("dawit")) for (const other of ids.filter((k) => k !== "dawit").slice(0, 4)) await met("dawit", other, ev, "CONFIRMED", undefined, "intro");
   }
   console.log("Created meetings & kudos");
+
+  // ---- "Your 5 to meet" ----
+  // Same rules as the app (src/lib/five.ts): two-way fit, with a discount once a person is on 4+ lists.
+  const seedFive = async (slug: string, metChance: number) => {
+    const ev = await db.event.findUniqueOrThrow({ where: { slug }, select: { id: true, organizerId: true } });
+    const atts = await db.attendance.findMany({ where: { eventId: ev.id, hidden: false }, include: { user: true } });
+    const profiles = atts.map((a) => toMatchProfile(a.user, a));
+    const load = new Map<string, number>();
+    for (const a of atts) {
+      if (a.userId === ev.organizerId) continue;
+      const me = profiles.find((p) => p.id === a.userId)!;
+      const picks = rankMutual(me, profiles.filter((p) => p.id !== a.userId))
+        .map((m) => ({ m, adj: m.score - Math.max(0, (load.get(m.userId) ?? 0) - 4) * 6 }))
+        .sort((x, y) => y.adj - x.adj).slice(0, 5);
+      let rank = 0;
+      for (const { m } of picks) {
+        load.set(m.userId, (load.get(m.userId) ?? 0) + 1);
+        await db.meetPick.create({ data: { eventId: ev.id, userId: a.userId, targetId: m.userId, rank: ++rank, createdAt: h(20) } });
+        if (rand() < metChance) {
+          const k = keyOf(a.userId), o = keyOf(m.userId);
+          if (k && o) await met(k, o, slug, "CONFIRMED", rand() < 0.4 ? "helpful" : undefined);
+        }
+      }
+    }
+  };
+  if (!attendeesByEvent.get("founders-coffee-ceremony")!.includes("dawit")) {
+    await db.attendance.create({ data: { userId: uid("dawit"), eventId: eid("founders-coffee-ceremony"), goals: J(["meet_founders"]), goalTarget: 4, intent: "Find two founders to co-host a meetup series" } });
+    attendeesByEvent.get("founders-coffee-ceremony")!.push("dawit");
+  }
+  await seedFive(mixer, 0.35);
+  await seedFive("founders-coffee-ceremony", 0);
+  console.log("Created 5-to-meet picks");
 
   // ---- Post-event outcomes (yesterday's breakfast + launch party) ----
   for (const ev of ["addis-founders-breakfast", "iconnect-launch-party", "addis-startup-week-closing-party"]) {

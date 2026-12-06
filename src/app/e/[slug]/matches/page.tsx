@@ -15,6 +15,9 @@ import { meetingStates, NO_MEETING } from "@/lib/meetings";
 import { MetButton } from "@/components/met-button";
 import { GoalTracker } from "@/components/goal-tracker";
 import { SO_ANSWERS, parseSO } from "@/lib/constants";
+import { getFive } from "@/lib/five";
+import { FiveToMeet } from "@/components/five/five-to-meet";
+import { eventPhase } from "@/lib/utils";
 
 export const metadata = { title: "People to meet" };
 
@@ -28,7 +31,10 @@ export default async function MatchesPage({ params }: { params: Promise<{ slug: 
   const attendees = await getAttendees(event.id);
   const me = toMatchProfile(user, attendance);
   const others = attendees.filter((a) => a.userId !== user.id).map((a) => toMatchProfile(a.user, a));
-  const ranked = rankMatches(me, others).slice(0, 12);
+  const isGuest = !ctx.isOrganizer && Boolean(attendance);
+  const five = isGuest ? await getFive(user, attendance, event) : null;
+  const picked = new Set(five?.picks.map((p) => p.targetId));
+  const ranked = rankMatches(me, others).filter((m) => !picked.has(m.userId)).slice(0, 12);
   const byId = new Map(attendees.map((a) => [a.userId, a]));
   const met = await meetingStates(user.id, event.id);
   const metCount = [...met.values()].filter((m) => m.state === "met").length;
@@ -57,7 +63,9 @@ export default async function MatchesPage({ params }: { params: Promise<{ slug: 
           <Button href={ctx.isOrganizer ? "/me" : `/e/${slug}/join?edit=1`} size="sm" variant="secondary">Add it now</Button>
         </div>
       )}
-      {ranked.length === 0 ? (
+      {five && five.picks.length > 0 && <div className="mb-8"><FiveToMeet five={five} slug={slug} eventId={event.id} phase={eventPhase(event.startsAt, event.endsAt)} /></div>}
+      {five && five.picks.length > 0 && ranked.length > 0 && <h2 className="mb-4 font-display text-[22px] font-extrabold tracking-[-0.03em]">More people worth meeting</h2>}
+      {ranked.length === 0 && five?.picks.length ? null : ranked.length === 0 ? (
         <EmptyState icon={<Sparkles size={22} />} title="No one else here yet" body="Suggestions appear as soon as other people join." />
       ) : (
         <div className="grid gap-4 md:grid-cols-2">

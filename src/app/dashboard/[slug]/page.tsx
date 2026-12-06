@@ -12,15 +12,17 @@ import { EVENT_GOALS, SO_CATEGORIES, answerText, parseAnswers, parseJoinQuestion
 import { SupplyDemand, Results } from "@/components/dashboard/insights";
 import { getQuestions } from "@/lib/questions";
 import { Button } from "@/components/ui/button";
+import { fiveStats } from "@/lib/five";
 import { Sparkles, Megaphone, ArrowBigUp, Download } from "lucide-react";
 
 export default async function DashboardOverview({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const { event, attendees } = await requireOrganizer(slug);
-  const [messages, meetings, topQs] = await Promise.all([
+  const [messages, meetings, topQs, fs] = await Promise.all([
     db.message.count({ where: { eventId: event.id } }),
     db.meeting.findMany({ where: { eventId: event.id, status: "CONFIRMED" }, select: { requesterId: true, otherId: true } }),
     getQuestions(event.id, "STAGE").then((q) => q.slice(0, 4)),
+    fiveStats(event.id),
   ]);
   const guests = attendees.filter((a) => a.userId !== event.organizerId);
   const metBy = meetings.reduce<Record<string, number>>((m, x) => { m[x.requesterId] = (m[x.requesterId] ?? 0) + 1; m[x.otherId] = (m[x.otherId] ?? 0) + 1; return m; }, {});
@@ -66,7 +68,7 @@ export default async function DashboardOverview({ params }: { params: Promise<{ 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="Going" value={attendees.length} hint={event.capacity ? `of ${event.capacity} spots` : "no capacity limit"} fill="ink" />
         <Stat label="Checked in" value={checkedIn} hint={attendees.length ? `${Math.round((checkedIn / attendees.length) * 100)}% of guests` : undefined} fill="accent" />
-        <Stat label="Meetings confirmed" value={meetings.length} hint={`both sides tapped \u201cwe met\u201d · ${messages} messages`} fill="gold" />
+        <Stat label="Meetings confirmed" value={meetings.length} hint={fs.picks ? `${fs.pct}% of \u201c5 to meet\u201d picks met · ${messages} messages` : `both sides tapped \u201cwe met\u201d · ${messages} messages`} fill="gold" />
         <Stat label="Hit their goal" value={withGoal.length ? `${Math.round((goalHit / withGoal.length) * 100)}%` : "—"} hint={withGoal.length ? `${goalHit} of ${withGoal.length} guests with a goal` : "guests set a goal when they join"} fill="emerald" />
       </div>
 

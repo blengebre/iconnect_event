@@ -24,6 +24,8 @@ import { LeaveButton } from "@/components/event/leave-button";
 import { rolePlural } from "@/lib/constants";
 import { meetingStates } from "@/lib/meetings";
 import { GoalTracker } from "@/components/goal-tracker";
+import { getFive } from "@/lib/five";
+import { FiveToMeet } from "@/components/five/five-to-meet";
 import { OutcomePrompt } from "@/components/prompts";
 import { getQuestions } from "@/lib/questions";
 import { MessageCircleQuestion, ArrowBigUp, PencilLine } from "lucide-react";
@@ -73,9 +75,10 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
   }
   const byId = new Map(attendees.map((a) => [a.userId, a]));
   const isGuest = isAttendee && !isOrganizer && user && attendance;
-  const [met, topQuestions] = await Promise.all([
+  const [met, topQuestions, five] = await Promise.all([
     isGuest ? meetingStates(user.id, event.id) : null,
     isAttendee ? getQuestions(event.id, "STAGE").then((qs) => qs.filter((q) => !q.answeredAt).slice(0, 3)) : [],
+    isGuest ? getFive(user, attendance, event) : null,
   ]);
   const metCount = met ? [...met.values()].filter((m) => m.state === "met").length : 0;
   const waiting = met ? [...met.values()].filter((m) => m.state === "waiting").length : 0;
@@ -125,7 +128,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
                   <Avatar name={user.name} src={user.image} size={44} />
                   <div>
                     <div className="text-[16px] font-semibold">{isOrganizer ? "You're hosting this event" : `You're in, ${user.name.split(" ")[0]}`}</div>
-                    <div className="text-[13px] text-secondary">{attendance?.checkedInAt ? "Checked in · " : ""}{suggestions.length ? `${suggestions.length} people we think you should meet` : "Explore who's here"}</div>
+                    <div className="text-[13px] text-secondary">{attendance?.checkedInAt ? "Checked in · " : ""}{five?.picks.length ? (five.metCount ? `${five.metCount} of your ${five.picks.length} to meet, met` : `Your ${five.picks.length} to meet are ready`) : suggestions.length ? `${suggestions.length} people we think you should meet` : "Explore who's here"}</div>
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -160,8 +163,11 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
             </section>
           )}
 
-          {/* Suggestions preview */}
-          {isAttendee && suggestions.length > 0 && (
+          {/* Your 5 to meet (guests) */}
+          {five && five.picks.length > 0 && <FiveToMeet five={five} slug={event.slug} eventId={event.id} phase={phase} />}
+
+          {/* Suggestions preview (organizers) */}
+          {isAttendee && !five?.picks.length && suggestions.length > 0 && (
             <section>
               <div className="mb-3 flex items-end justify-between">
                 <h2 className="font-display text-[24px] font-extrabold tracking-[-0.04em]">People you should meet</h2>

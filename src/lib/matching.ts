@@ -297,6 +297,22 @@ export function rankMatches(me: MatchProfile, others: MatchProfile[]): MatchResu
     .sort((a, b) => b.score - a.score || a.userId.localeCompare(b.userId));
 }
 
+/**
+ * Ranks everyone else by two-way fit: how good they are for `me` (65%) and how good
+ * `me` is for them (35%). Reasons and icebreaker stay written from `me`'s side.
+ */
+export function rankMutual(me: MatchProfile, others: MatchProfile[]): Array<MatchResult & { mine: number; theirs: number }> {
+  const tfidf = new TfIdf([me, ...others]);
+  return others
+    .filter((o) => o.id !== me.id)
+    .map((o) => {
+      const ab = scorePair(me, o, tfidf);
+      const ba = scorePair(o, me, tfidf);
+      return { ...ab, mine: ab.score, theirs: ba.score, score: Math.round(ab.score * 0.65 + ba.score * 0.35) };
+    })
+    .sort((a, b) => b.score - a.score || a.userId.localeCompare(b.userId));
+}
+
 /** For organizers: best introductions across the whole room (pairs scored both directions). */
 export function bestIntroductions(profiles: MatchProfile[], limit = 12) {
   const tfidf = new TfIdf(profiles);

@@ -19,6 +19,8 @@ import { getUserStats, earnedBadges, giverScore, profileStrength } from "@/lib/g
 import { MetButton, KudosPicker } from "@/components/met-button";
 import { OutcomePrompt, MeetupFollowup } from "@/components/prompts";
 import { StrengthMeter } from "@/components/badges";
+import { getFive } from "@/lib/five";
+import { FiveCompact } from "@/components/five/five-to-meet";
 
 export const metadata = { title: "Home" };
 
@@ -36,6 +38,13 @@ export default async function HomePage() {
   const strength = profileStrength(user);
   const todo = prompts.confirmations.length + prompts.meetups.length + prompts.thank.length;
   const pastCount = await db.attendance.count({ where: { userId: user.id, event: { endsAt: { lt: new Date() } } } });
+  // "Your 5 to meet" for the next event you're a guest at, from 3 days out until it ends.
+  const now = new Date();
+  const soon = myEvents.find((e) => e.organizerId !== user.id && e.startsAt.getTime() - now.getTime() < 3 * 86_400_000);
+  const soonAttendance = soon ? await db.attendance.findUnique({ where: { userId_eventId: { userId: user.id, eventId: soon.id } } }) : null;
+  const five = soon && soonAttendance ? await getFive(user, soonAttendance, soon) : null;
+  const addisDay = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: "Africa/Addis_Ababa" });
+  const fiveWhen = !soon ? "" : soon.startsAt <= now ? "Happening now" : addisDay(soon.startsAt) === addisDay(now) ? "Today" : addisDay(soon.startsAt) === addisDay(new Date(now.getTime() + 86_400_000)) ? "Tomorrow" : soon.startsAt.toLocaleDateString("en-US", { weekday: "long", timeZone: "Africa/Addis_Ababa" });
   const hour = new Date().getHours();
   const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
 
@@ -70,6 +79,7 @@ export default async function HomePage() {
 
         <div className="mt-8 grid gap-8 xl:grid-cols-[minmax(0,1fr)_320px]">
           <div className="space-y-8">
+            {five && soon && <FiveCompact five={five} slug={soon.slug} eventTitle={soon.title} when={fiveWhen} />}
             {prompts.outcomes.map((a) => (
               <OutcomePrompt key={a.id} eventId={a.event.id} eventTitle={a.event.title} goal={a.intent} />
             ))}
