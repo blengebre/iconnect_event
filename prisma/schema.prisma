@@ -57,6 +57,7 @@ model User {
   kudosReceived    Kudos[]          @relation("KudosTo")
   circles          CircleMember[]
   circleMessages   CircleMessage[]
+  circleRecords    CircleRecord[]
 }
 
 model VerificationCode {
@@ -81,31 +82,36 @@ model Session {
 }
 
 model Event {
-  id          String   @id @default(cuid())
-  slug        String   @unique
-  title       String
-  tagline     String?
-  description String
-  category    String
-  coverImage  String
-  venue       String
-  address     String?
-  city        String
-  mapUrl      String?
-  startsAt    DateTime
-  endsAt      DateTime
-  capacity    Int?
-  tags        String   @default("[]")
-  isPublished Boolean  @default(true)
-  checkInCode String   @unique @default(cuid())
-  questions   String   @default("[]")
+  id                String    @id @default(cuid())
+  slug              String    @unique
+  title             String
+  tagline           String?
+  description       String
+  category          String
+  coverImage        String
+  venue             String
+  address           String?
+  city              String
+  mapUrl            String?
+  startsAt          DateTime
+  endsAt            DateTime
+  capacity          Int?
+  tags              String    @default("[]")
+  isPublished       Boolean   @default(true)
+  checkInCode       String    @unique @default(cuid())
+  questions         String    @default("[]")
   /// Circles: guests are matched into small groups. Off unless the organizer turns it on.
-  circlesEnabled Boolean @default(false)
-  circleSize     Int     @default(5)
-  organizerId String
-  organizer   User     @relation("Organizer", fields: [organizerId], references: [id])
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  circlesEnabled    Boolean   @default(false)
+  circleSize        Int       @default(5)
+  /// Circles can run in rounds: each new round regroups everyone with people they haven't sat with.
+  circleRound       Int       @default(1)
+  circleRoundEndsAt DateTime?
+  /// Challenge ids the host switched off (see src/lib/challenge-defs.ts).
+  challengesOff     String    @default("[]")
+  organizerId       String
+  organizer         User      @relation("Organizer", fields: [organizerId], references: [id])
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
 
   attendances    Attendance[]
   messages       Message[]
@@ -118,6 +124,7 @@ model Event {
   meetPicks      MeetPick[]
   circles        Circle[]
   circleMembers  CircleMember[]
+  circleRecords  CircleRecord[]
 }
 
 model Attendance {
@@ -327,12 +334,33 @@ model Circle {
   name      String
   spot      String?
   position  Int
+  /// The round this circle belongs to. Earlier rounds' circles are kept, with their chats.
+  round     Int      @default(1)
   createdAt DateTime @default(now())
 
   members  CircleMember[]
   messages CircleMessage[]
+  records  CircleRecord[]
 
   @@index([eventId])
+  @@index([eventId, round])
+}
+
+/// Who sat in a circle in an earlier round. Used to mix people up in later rounds,
+/// to count Full Circles from every round and to keep earlier circle chats open to their members.
+model CircleRecord {
+  id        String   @id @default(cuid())
+  eventId   String
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  circleId  String
+  circle    Circle   @relation(fields: [circleId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  round     Int
+  createdAt DateTime @default(now())
+
+  @@unique([circleId, userId])
+  @@index([eventId, userId])
 }
 
 /// One guest's seat in a circle. A guest is in at most one circle per event.

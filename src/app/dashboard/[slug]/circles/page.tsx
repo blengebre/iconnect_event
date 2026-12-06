@@ -4,8 +4,11 @@ import { eventPhase } from "@/lib/utils";
 import { Card, EmptyState } from "@/components/ui/card";
 import { Avatar } from "@/components/ui/avatar";
 import { CirclesBoard, type BoardCircle } from "@/components/circles/board";
-import { CirclesControls, CirclesSwitch } from "@/components/circles/controls";
-import { CircleDashed, Users, Sparkles, Handshake, MessageCircle } from "lucide-react";
+import { ChallengeSwitches, CirclesControls, CirclesSwitch, RoundControls } from "@/components/circles/controls";
+import { Button } from "@/components/ui/button";
+import { getStandings } from "@/lib/challenges";
+import { CHALLENGES } from "@/lib/challenge-defs";
+import { CircleDashed, Users, Sparkles, Handshake, MessageCircle, MonitorPlay, Printer, Trophy, CheckCircle2 } from "lucide-react";
 
 export default async function DashboardCircles({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -40,7 +43,8 @@ export default async function DashboardCircles({ params }: { params: Promise<{ s
     );
   }
 
-  const board = await getCircleBoard(event);
+  const [board, standings] = await Promise.all([getCircleBoard(event), getStandings(event)]);
+  const active = new Set(standings.challenges.map((c) => c.id));
   const seated = board.circles.reduce((s, c) => s + c.members.length, 0);
   const pairs = board.circles.reduce((s, c) => ({ done: s.done + c.pairs.done, total: s.total + c.pairs.total }), { done: 0, total: 0 });
   const fitAvg = board.circles.length ? Math.round(board.circles.reduce((s, c) => s + c.fit * c.members.length, 0) / Math.max(1, seated)) : 0;
@@ -68,6 +72,8 @@ export default async function DashboardCircles({ params }: { params: Promise<{ s
         <Stat label="Pairs met" value={pairs.total ? `${Math.round((pairs.done / pairs.total) * 100)}%` : "—"} hint={full ? `${full} full ${full === 1 ? "circle" : "circles"}` : `${pairs.done} of ${pairs.total} pairs`} />
       </div>
 
+      <div className="mt-4"><RoundControls eventId={event.id} round={event.circleRound} endsAt={event.circleRoundEndsAt?.toISOString() ?? null} /></div>
+
       {board.unplaced.length > 0 && (
         <Card className="mt-4 flex flex-wrap items-center gap-3 p-4">
           <div className="flex -space-x-2">{board.unplaced.slice(0, 5).map((a) => <Avatar key={a.userId} name={a.user.name} src={a.user.image} size={30} className="ring-2 ring-elevated" />)}</div>
@@ -83,6 +89,58 @@ export default async function DashboardCircles({ params }: { params: Promise<{ s
         )}
       </div>
       <p className="mt-4 flex items-center gap-1.5 text-[13px] text-tertiary"><Sparkles size={13} /> Drag people between circles, or use “Move to…”. Anyone you move is locked there, so remaking circles leaves them alone.</p>
+
+      <div className="mt-8 grid gap-6 lg:grid-cols-2">
+        <Card className="p-5 sm:p-6" data-standings>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h3 className="flex items-center gap-2 font-display text-[20px] font-extrabold tracking-[-0.03em]"><Trophy size={17} className="text-accent" /> Standings</h3>
+              <p className="text-[13px] text-secondary">{standings.totals.meetings} meetings · {standings.totals.challengesDone} challenges done</p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Button href={`/e/${slug}/screen`} target="_blank" size="sm" variant="outline"><MonitorPlay size={14} /> Projector screen</Button>
+              <Button href={`/e/${slug}/cards`} target="_blank" size="sm" variant="outline"><Printer size={14} /> Table cards</Button>
+            </div>
+          </div>
+          <div className="mt-5 grid gap-6 sm:grid-cols-2">
+            <div>
+              <div className="text-[12px] font-semibold uppercase tracking-wide text-tertiary">Circles</div>
+              <ol className="mt-2 space-y-2">
+                {standings.circles.slice(0, 5).map((c) => (
+                  <li key={c.id} className="flex items-center gap-2 text-[14px]">
+                    <span className="w-5 text-right font-bold tabular-nums text-tertiary">{c.rank}</span>
+                    <span className="min-w-0 flex-1 truncate font-semibold">{c.name}</span>
+                    {c.complete && <CheckCircle2 size={14} className="shrink-0 text-emerald" aria-label="Full circle" />}
+                    <span className="font-bold tabular-nums text-accent">{c.score}</span>
+                  </li>
+                ))}
+                {standings.circles.length === 0 && <li className="text-[13px] text-tertiary">No circles yet.</li>}
+              </ol>
+            </div>
+            <div>
+              <div className="text-[12px] font-semibold uppercase tracking-wide text-tertiary">People</div>
+              <ol className="mt-2 space-y-2">
+                {standings.players.slice(0, 5).map((p) => (
+                  <li key={p.userId} className="flex items-center gap-2 text-[14px]">
+                    <span className="w-5 text-right font-bold tabular-nums text-tertiary">{p.rank}</span>
+                    <Avatar name={p.name} src={p.image} size={22} />
+                    <span className="min-w-0 flex-1 truncate font-semibold">{p.name}</span>
+                    <span className="font-bold tabular-nums text-accent">{p.score}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+        </Card>
+        <Card className="p-5 sm:p-6" data-challenge-switches>
+          <h3 className="font-display text-[20px] font-extrabold tracking-[-0.03em]">Room challenges</h3>
+          <p className="text-[13px] text-secondary">Checked automatically from what guests do in the app. Switch off any that don&apos;t suit your event.</p>
+          <div className="mt-2">
+            <ChallengeSwitches eventId={event.id} guests={standings.totals.guests}
+              rows={CHALLENGES.map((c) => ({ ...c, on: active.has(c.id), count: standings.challengeCounts[c.id] ?? 0 }))} />
+          </div>
+        </Card>
+      </div>
     </div>
   );
 }

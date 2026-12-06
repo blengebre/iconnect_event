@@ -87,6 +87,7 @@ Restart the server after editing `.env`.
 - Direct messages (polling every 3s), meetup requests with a time and a spot in the venue, accept / decline, all mirrored into chat.
 - Personal event pass with QR for check-in, printable.
 - **Circles** (when the host turns them on): a small group of 4–6 matched guests with a meeting place, a group chat, and a goal of everyone meeting everyone. Completing it earns the Full Circle badge.
+- **Rounds and room challenges**: when the host starts a new round, guests' pages switch to their new circle by themselves, with a countdown, and earlier circles' chats stay open. Guests earn points for every person they meet and for challenges the app checks on its own (check in, say hello to your circle, meet everyone in it, meet someone outside it, meet someone who offers what you're seeking, offer help on a question, give kudos), and see their place in the room.
 - People page: everyone you've shared an event with, plus saved people with private notes.
 - Quick status switcher on Home; live-event banner; dark mode.
 
@@ -97,6 +98,7 @@ Restart the server after editing `.env`.
 - Guest management: check-in toggle, scan any guest's pass with a phone camera, remove guest, CSV export.
 - **Best introductions**: strongest pairs across the whole room, scored both ways, with a one-tap host intro sent to both people.
 - **Circles console** (per-event switch): one click groups guests into circles of 4, 5 or 6. Drag people between circles or use "Move to…", lock people in place, name each circle's meeting place, remake the circles (locked people stay), and see each circle's fit, pairs met and a flag for circles where nobody has met yet. Guests who join later are seated automatically.
+- **Rounds, challenges and the room screen**: start round 2, 3… with a timer (everyone moves to people they haven't sat with yet), switch individual challenges on or off, watch circle and guest standings, put the live leaderboard on a projector (`/e/<slug>/screen`, refreshes every 10 s) and print a table card per circle with its people, a conversation starter and a QR code (`/e/<slug>/cards`).
 - Announcements (pinned or not) shown to all guests; agenda with a live "Now" marker.
 - Printable name badges, 90 × 55 mm, 10 per A4 sheet. Each badge carries the guest's check-in QR, so scanning a badge checks them in.
 - Personal ticket-style pass for every guest (screen and print).
@@ -113,7 +115,7 @@ Restart the server after editing `.env`.
 
 Each component contributes a human-readable reason, so the UI can explain "why you two should talk". The same inputs always give the same ranking. `src/lib/ai.ts` optionally rewrites the opener with Claude when an API key is present.
 
-Circles (`src/lib/circle-groups.ts`) use the same two-way pair scores: people are placed greedily into balanced circles, then pairs are swapped between circles while that raises the total fit. Colleagues from the same company are kept apart.
+Circles (`src/lib/circle-groups.ts`) use the same two-way pair scores: people are placed greedily into balanced circles, then pairs are swapped between circles while that raises the total fit. Colleagues from the same company are kept apart. From round 2 on, people who already sat together, or already met, are kept apart where possible. Scores (`src/lib/challenges.ts`): 10 points per confirmed meeting plus each challenge's points; a circle scores the average of its people, +25 when everyone in it has met everyone.
 
 ## Project layout
 

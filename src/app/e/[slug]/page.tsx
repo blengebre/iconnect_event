@@ -28,6 +28,9 @@ import { getFive } from "@/lib/five";
 import { FiveToMeet } from "@/components/five/five-to-meet";
 import { getMyCircle } from "@/lib/circles";
 import { YourCircleCard } from "@/components/circles/your-circle";
+import { ScoreStrip } from "@/components/circles/challenges";
+import { RoundWatcher } from "@/components/circles/round-clock";
+import { getStandings, standingFor } from "@/lib/challenges";
 import { OutcomePrompt } from "@/components/prompts";
 import { getQuestions } from "@/lib/questions";
 import { MessageCircleQuestion, ArrowBigUp, PencilLine } from "lucide-react";
@@ -83,6 +86,8 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
     isGuest ? getFive(user, attendance, event) : null,
     isGuest ? getMyCircle(user, event) : null,
   ]);
+  // Points and place in the room (computed after getMyCircle, which may have just seated this guest).
+  const standing = circle && user ? standingFor(await getStandings(event), user.id) : null;
   const metCount = met ? [...met.values()].filter((m) => m.state === "met").length : 0;
   const waiting = met ? [...met.values()].filter((m) => m.state === "waiting").length : 0;
 
@@ -168,7 +173,12 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
           )}
 
           {/* Your circle (guests, when the host turned circles on) */}
-          {circle && circle.mates.length > 0 && <YourCircleCard mine={circle} slug={event.slug} />}
+          {circle && circle.mates.length > 0 && (
+            <YourCircleCard mine={circle} slug={event.slug}>
+              {standing && <ScoreStrip slug={event.slug} {...standing} />}
+            </YourCircleCard>
+          )}
+          {circle && <RoundWatcher slug={event.slug} round={circle.round} endsAt={circle.endsAt?.toISOString() ?? null} />}
 
           {/* Your 5 to meet (guests) */}
           {five && five.picks.length > 0 && <FiveToMeet five={five} slug={event.slug} eventId={event.id} phase={phase} />}

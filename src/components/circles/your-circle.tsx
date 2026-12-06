@@ -3,6 +3,7 @@ import { ArrowRight, Check, MapPin, MessageCircle, Sparkles } from "lucide-react
 import { Avatar } from "@/components/ui/avatar";
 import { cn, firstName, relativeTime, truncate } from "@/lib/utils";
 import type { MyCircle } from "@/lib/circles";
+import { RoundClock } from "./round-clock";
 
 /** One dot per circle-mate, filled when you've met them. */
 export function CircleDots({ met, total, dark }: { met: number; total: number; dark?: boolean }) {
@@ -24,7 +25,10 @@ export function CircleHeader({ mine, title }: { mine: MyCircle; title?: string }
     <div className={cn("p-5 text-white sm:p-6", mine.complete || youDone ? "bg-emerald" : "bg-accent")}>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <div className="eyebrow text-white/75">{mine.complete ? "Full circle" : title ?? "Your circle"}</div>
+          <div className="eyebrow flex flex-wrap items-center gap-x-2 gap-y-1 text-white/75">
+            <span>{mine.complete ? "Full circle" : title ?? "Your circle"}{mine.round > 1 ? ` · Round ${mine.round}` : ""}</span>
+            <RoundClock endsAt={mine.endsAt?.toISOString() ?? null} className="rounded-full bg-white/20 px-2 py-0.5 text-white" />
+          </div>
           <div className="mt-1 font-display text-[26px] font-extrabold leading-tight tracking-[-0.03em] sm:text-[30px]">{mine.circle.name}</div>
           {mine.circle.spot && <div className="mt-1 inline-flex items-center gap-1.5 text-[14px] text-white/90"><MapPin size={14} /> Meet at {mine.circle.spot}</div>}
         </div>
@@ -43,7 +47,7 @@ export function CircleHeader({ mine, title }: { mine: MyCircle; title?: string }
 }
 
 /** Card on the event page: who's in your circle and a way into the circle page and chat. */
-export function YourCircleCard({ mine, slug }: { mine: MyCircle; slug: string }) {
+export function YourCircleCard({ mine, slug, children }: { mine: MyCircle; slug: string; children?: React.ReactNode }) {
   return (
     <section data-circle-card className="overflow-hidden rounded-[28px] border border-separator bg-elevated shadow-sm">
       <CircleHeader mine={mine} />
@@ -73,6 +77,7 @@ export function YourCircleCard({ mine, slug }: { mine: MyCircle; slug: string })
         </span>
         <span className="inline-flex shrink-0 items-center gap-1 text-[14px] font-semibold text-accent">Open circle <ArrowRight size={14} /></span>
       </Link>
+      {children}
     </section>
   );
 }
