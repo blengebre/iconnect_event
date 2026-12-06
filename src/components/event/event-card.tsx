@@ -19,7 +19,7 @@ export function EventCard({ event, priority, size = "md", href }: { event: Event
   return (
     <Link href={href ?? `/e/${event.slug}`} className={cn("group flex flex-col overflow-hidden rounded-[26px] border border-separator bg-elevated transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-lg focus-ring", size === "lg" && "md:flex-row")}>
       <div className={cn("relative aspect-[16/10] overflow-hidden", size === "lg" && "md:aspect-auto md:w-1/2")}>
-        <Image src={event.coverImage} alt="" fill sizes="(max-width: 768px) 100vw, 33vw" priority={priority} className="object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+        <Image src={event.coverImage} alt="" fill sizes={size === "lg" ? "(max-width: 768px) 100vw, 620px" : "(max-width: 768px) 100vw, 33vw"} priority={priority} className="object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
         <div className="absolute left-3 top-3 flex items-center gap-2">
           <span className="min-w-[48px] rounded-2xl bg-white px-2.5 py-1.5 text-center text-[#121110] shadow-md"><span className="block text-[10px] font-extrabold uppercase leading-none tracking-[0.08em] text-[#d93a24]">{d.month}</span><span className="block font-display text-[22px] font-extrabold leading-tight tracking-[-0.04em]">{d.day}</span></span>
           {phase === "live" && <Badge tone="red" className="live-dot bg-white text-red shadow-md">Live now</Badge>}

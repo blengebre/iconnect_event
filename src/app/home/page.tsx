@@ -79,7 +79,30 @@ export default async function HomePage() {
 
         <div className="mt-8 grid gap-8 xl:grid-cols-[minmax(0,1fr)_320px]">
           <div className="space-y-8">
+            <section>
+              <SectionTitle sub={myEvents.length ? "Here are the gatherings you’re joined to." : "Nothing on the calendar yet"} action={pastCount > 0 ? <span className="text-[13px] font-medium text-secondary">{pastCount} past</span> : undefined}>Your upcoming events</SectionTitle>
+
+              {myEvents.length === 0 ? (
+                <div>
+                  <EmptyState
+                    icon={<CalendarDays size={22} />}
+                    title="No upcoming events yet"
+                    body="Find nearby meetups, scan a QR at an event, or explore what’s happening around you."
+                    action={<Button href="/explore" size="md">Explore events <ArrowRight size={15} /></Button>}
+                  />
+                </div>
+              ) : (
+                <div className="grid gap-4 sm:grid-cols-2">{myEvents.map((e, i) => <EventCard key={e.id} event={e} priority={i < 2} />)}</div>
+              )}
+            </section>
+
             {five && soon && <FiveCompact five={five} slug={soon.slug} eventTitle={soon.title} when={fiveWhen} />}
+            {discover.length > 0 && (
+              <section>
+                <SectionTitle action={<Link href="/explore" className="text-[14px] font-medium text-accent hover:underline">See all</Link>}>Happening soon</SectionTitle>
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{discover.slice(0, 3).map((e) => <EventCard key={e.id} event={e} size="sm" />)}</div>
+              </section>
+            )}
             {prompts.outcomes.map((a) => (
               <OutcomePrompt key={a.id} eventId={a.event.id} eventTitle={a.event.title} goal={a.intent} />
             ))}
@@ -114,29 +137,6 @@ export default async function HomePage() {
                     </div>
                   ))}
                 </Card>
-              </section>
-            )}
-            <section>
-              <SectionTitle sub={myEvents.length ? "Here are the gatherings you’re joined to." : "Nothing on the calendar yet"} action={pastCount > 0 ? <span className="text-[13px] font-medium text-secondary">{pastCount} past</span> : undefined}>Your upcoming events</SectionTitle>
-
-              {myEvents.length === 0 ? (
-                <div>
-                  <EmptyState
-                    icon={<CalendarDays size={22} />}
-                    title="No upcoming events yet"
-                    body="Find nearby meetups, scan a QR at an event, or explore what’s happening around you."
-                    action={<Button href="/explore" size="md">Explore events <ArrowRight size={15} /></Button>}
-                  />
-                </div>
-              ) : (
-                <div className="grid gap-4 sm:grid-cols-2">{myEvents.map((e, i) => <EventCard key={e.id} event={e} priority={i < 2} />)}</div>
-              )}
-            </section>
-
-            {discover.length > 0 && (
-              <section>
-                <SectionTitle action={<Link href="/explore" className="text-[14px] font-medium text-accent hover:underline">See all</Link>}>Happening soon</SectionTitle>
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{discover.slice(0, 3).map((e) => <EventCard key={e.id} event={e} size="sm" />)}</div>
               </section>
             )}
           </div>
