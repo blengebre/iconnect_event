@@ -1,0 +1,125 @@
+"use server";
+import { revalidatePath } from "next/cache";
+import { db } from "@/lib/db";
+import { requireUser } from "@/lib/auth";
+import { circleAccess, makeCircles, placeGuest } from "@/lib/circles";
+import { circleName, CIRCLE_SIZES } from "@/lib/circle-groups";
+
+type Result = { ok?: boolean; error?: string };
+
+async function hostEvent(eventId: string) {
+  const user = await requireUser();
+  const event = await db.event.findUnique({ where: { id: eventId } });
+  if (!event || event.organizerId !== user.id) return null;
+  return event;
+}
+
+function refresh(slug: string) {
+  revalidatePath(`/dashboard/${slug}/circles`);
+  revalidatePath(`/e/${slug}`, "layout");
+  revalidatePath("/home");
+}
+
+/** The per-event switch, plus circle size. Turning circles on the first time also makes them. */
+export async function setCircles(eventId: string, enabled: boolean, size?: number): Promise<Result & { made?: number }> {
+  const event = await hostEvent(eventId);
+  if (!event) return { error: "Only the host can change circles." };
+  const circleSize = size && (CIRCLE_SIZES as readonly number[]).includes(size) ? size : event.circleSize;
+  const updated = await db.event.update({ where: { id: eventId }, data: { circlesEnabled: enabled, circleSize } });
+  let made: number | undefined;
+  if (enabled && (await db.circle.count({ where: { eventId } })) === 0) made = await makeCircles(updated);
+  refresh(event.slug);
+  return { ok: true, made };
+}
+
+/** Regroup everyone who isn't locked. */
+export async function remakeCircles(eventId: string): Promise<Result & { made?: number }> {
+  const event = await hostEvent(eventId);
+  if (!event) return { error: "Only the host can change circles." };
+  if (!event.circlesEnabled) return { error: "Turn circles on first." };
+  const made = await makeCircles(event);
+  refresh(event.slug);
+  return { ok: true, made };
+}
+
+/** Seat everyone who joined after the circles were made. */
+export async function seatNewGuests(eventId: string): Promise<Result & { seated?: number }> {
+  const event = await hostEvent(eventId);
+  if (!event) return { error: "Only the host can change circles." };
+  const seatedIds = new Set((await db.circleMember.findMany({ where: { eventId }, select: { userId: true } })).map((m) => m.userId));
+  const guests = await db.attendance.findMany({ where: { eventId, hidden: false, userId: { not: event.organizerId } }, select: { userId: true }, orderBy: { joinedAt: "asc" } });
+  let seated = 0;
+  for (const g of guests) if (!seatedIds.has(g.userId) && (await placeGuest(event, g.userId))) seated++;
+  refresh(event.slug);
+  return { ok: true, seated };
+}
+
+/** Move a guest to another circle. A guest the host placed by hand is locked there. */
+export async function moveToCircle(eventId: string, userId: string, circleId: string): Promise<Result> {
+  const event = await hostEvent(eventId);
+  if (!event) return { error: "Only the host can change circles." };
+  const circle = await db.circle.findUnique({ where: { id: circleId } });
+  if (!circle || circle.eventId !== eventId) return { error: "That circle is gone. Refresh the page." };
+  const guest = await db.attendance.findUnique({ where: { userId_eventId: { userId, eventId } } });
+  if (!guest) return { error: "That guest left the event." };
+  await db.circleMember.upsert({
+    where: { eventId_userId: { eventId, userId } },
+    create: { eventId, userId, circleId, locked: true },
+    update: { circleId, locked: true },
+  });
+  refresh(event.slug);
+  return { ok: true };
+}
+
+export async function setLocked(eventId: string, userId: string, locked: boolean): Promise<Result> {
+  const event = await hostEvent(eventId);
+  if (!event) return { error: "Only the host can change circles." };
+  await db.circleMember.updateMany({ where: { eventId, userId }, data: { locked } });
+  refresh(event.slug);
+  return { ok: true };
+}
+
+export async function updateCircle(circleId: string, data: { spot?: string; name?: string }): Promise<Result> {
+  const circle = await db.circle.findUnique({ where: { id: circleId } });
+  if (!circle) return { error: "That circle is gone." };
+  const event = await hostEvent(circle.eventId);
+  if (!event) return { error: "Only the host can change circles." };
+  const spot = data.spot === undefined ? undefined : data.spot.trim().slice(0, 60) || null;
+  const name = data.name === undefined ? undefined : data.name.trim().slice(0, 40) || circle.name;
+  await db.circle.update({ where: { id: circleId }, data: { spot, name } });
+  refresh(event.slug);
+  return { ok: true };
+}
+
+/** An empty circle the host can drag people into. */
+export async function addCircle(eventId: string): Promise<Result> {
+  const event = await hostEvent(eventId);
+  if (!event) return { error: "Only the host can change circles." };
+  const last = await db.circle.findFirst({ where: { eventId }, orderBy: { position: "desc" } });
+  const position = (last?.position ?? 0) + 1;
+  await db.circle.create({ data: { eventId, name: circleName(position), spot: `Table ${position}`, position } });
+  refresh(event.slug);
+  return { ok: true };
+}
+
+/** Remove an empty circle. */
+export async function deleteCircle(circleId: string): Promise<Result> {
+  const circle = await db.circle.findUnique({ where: { id: circleId }, include: { _count: { select: { members: true } } } });
+  if (!circle) return { ok: true };
+  const event = await hostEvent(circle.eventId);
+  if (!event) return { error: "Only the host can change circles." };
+  if (circle._count.members > 0) return { error: "Move everyone out first." };
+  await db.circle.delete({ where: { id: circleId } });
+  refresh(event.slug);
+  return { ok: true };
+}
+
+export async function postCircleMessage(circleId: string, body: string): Promise<Result & { id?: string; createdAt?: string }> {
+  const user = await requireUser();
+  const text = body.trim().slice(0, 2000);
+  if (!text) return { error: "Empty message." };
+  const access = await circleAccess(circleId, user.id);
+  if (!access) return { error: "You're not in this circle." };
+  const msg = await db.circleMessage.create({ data: { circleId, senderId: user.id, body: text } });
+  return { ok: true, id: msg.id, createdAt: msg.createdAt.toISOString() };
+}

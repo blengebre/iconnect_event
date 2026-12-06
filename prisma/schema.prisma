@@ -55,6 +55,8 @@ model User {
   picks            MeetPick[]       @relation("PickOwner")
   pickedBy         MeetPick[]       @relation("PickTarget")
   kudosReceived    Kudos[]          @relation("KudosTo")
+  circles          CircleMember[]
+  circleMessages   CircleMessage[]
 }
 
 model VerificationCode {
@@ -97,6 +99,9 @@ model Event {
   isPublished Boolean  @default(true)
   checkInCode String   @unique @default(cuid())
   questions   String   @default("[]")
+  /// Circles: guests are matched into small groups. Off unless the organizer turns it on.
+  circlesEnabled Boolean @default(false)
+  circleSize     Int     @default(5)
   organizerId String
   organizer   User     @relation("Organizer", fields: [organizerId], references: [id])
   createdAt   DateTime @default(now())
@@ -111,6 +116,8 @@ model Event {
   eventQuestions EventQuestion[]
   meetings       Meeting[]
   meetPicks      MeetPick[]
+  circles        Circle[]
+  circleMembers  CircleMember[]
 }
 
 model Attendance {
@@ -310,4 +317,49 @@ model MeetPick {
 
   @@unique([eventId, userId, targetId])
   @@index([eventId, targetId])
+}
+
+/// A small group of guests matched together at an event, with a place to meet and its own chat.
+model Circle {
+  id        String   @id @default(cuid())
+  eventId   String
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  name      String
+  spot      String?
+  position  Int
+  createdAt DateTime @default(now())
+
+  members  CircleMember[]
+  messages CircleMessage[]
+
+  @@index([eventId])
+}
+
+/// One guest's seat in a circle. A guest is in at most one circle per event.
+/// `locked` keeps them in place when the organizer remakes the circles.
+model CircleMember {
+  id        String   @id @default(cuid())
+  circleId  String
+  circle    Circle   @relation(fields: [circleId], references: [id], onDelete: Cascade)
+  eventId   String
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  locked    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@unique([eventId, userId])
+  @@index([circleId])
+}
+
+model CircleMessage {
+  id        String   @id @default(cuid())
+  circleId  String
+  circle    Circle   @relation(fields: [circleId], references: [id], onDelete: Cascade)
+  senderId  String
+  sender    User     @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  body      String
+  createdAt DateTime @default(now())
+
+  @@index([circleId, createdAt])
 }

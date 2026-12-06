@@ -2,12 +2,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { BarChart3, Users, Megaphone, ListOrdered, Sparkles, IdCard, MessageCircleQuestion } from "lucide-react";
+import { BarChart3, Users, Megaphone, ListOrdered, Sparkles, IdCard, MessageCircleQuestion, CircleDashed } from "lucide-react";
 
 const tabs = [
   { id: "", label: "Overview", icon: BarChart3 },
   { id: "/guests", label: "Guests", icon: Users },
   { id: "/intros", label: "Introductions", icon: Sparkles },
+  { id: "/circles", label: "Circles", icon: CircleDashed },
   { id: "/questions", label: "Questions", icon: MessageCircleQuestion },
   { id: "/announcements", label: "Announcements", icon: Megaphone },
   { id: "/agenda", label: "Agenda", icon: ListOrdered },

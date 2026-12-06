@@ -86,6 +86,7 @@ Restart the server after editing `.env`.
 - **For you**: ranked people to meet with plain-language reasons and a suggested opener you can send in one tap.
 - Direct messages (polling every 3s), meetup requests with a time and a spot in the venue, accept / decline, all mirrored into chat.
 - Personal event pass with QR for check-in, printable.
+- **Circles** (when the host turns them on): a small group of 4–6 matched guests with a meeting place, a group chat, and a goal of everyone meeting everyone. Completing it earns the Full Circle badge.
 - People page: everyone you've shared an event with, plus saved people with private notes.
 - Quick status switcher on Home; live-event banner; dark mode.
 
@@ -95,6 +96,7 @@ Restart the server after editing `.env`.
 - Dashboard: going / checked-in / messages / meetups, joins per day, who's in the room, roles, goals, industries, top interests, recent joins, invite link.
 - Guest management: check-in toggle, scan any guest's pass with a phone camera, remove guest, CSV export.
 - **Best introductions**: strongest pairs across the whole room, scored both ways, with a one-tap host intro sent to both people.
+- **Circles console** (per-event switch): one click groups guests into circles of 4, 5 or 6. Drag people between circles or use "Move to…", lock people in place, name each circle's meeting place, remake the circles (locked people stay), and see each circle's fit, pairs met and a flag for circles where nobody has met yet. Guests who join later are seated automatically.
 - Announcements (pinned or not) shown to all guests; agenda with a live "Now" marker.
 - Printable name badges, 90 × 55 mm, 10 per A4 sheet. Each badge carries the guest's check-in QR, so scanning a badge checks them in.
 - Personal ticket-style pass for every guest (screen and print).
@@ -110,6 +112,8 @@ Restart the server after editing `.env`.
 - TF-IDF cosine similarity over profile text
 
 Each component contributes a human-readable reason, so the UI can explain "why you two should talk". The same inputs always give the same ranking. `src/lib/ai.ts` optionally rewrites the opener with Claude when an API key is present.
+
+Circles (`src/lib/circle-groups.ts`) use the same two-way pair scores: people are placed greedily into balanced circles, then pairs are swapped between circles while that raises the total fit. Colleagues from the same company are kept apart.
 
 ## Project layout
 

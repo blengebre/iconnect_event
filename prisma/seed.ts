@@ -1,7 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
-import { rankMutual, toMatchProfile } from "../src/lib/matching";
+import { pairScorer, rankMutual, toMatchProfile } from "../src/lib/matching";
+import { circleName, formGroups } from "../src/lib/circle-groups";
 
 const db = new PrismaClient();
 const PASSWORD = "iconnect2026";
@@ -231,6 +232,7 @@ const intentsByStatus: Record<string, string[]> = {
 
 async function main() {
   console.log("Resetting database…");
+  await db.circleMessage.deleteMany(); await db.circleMember.deleteMany(); await db.circle.deleteMany();
   await db.meetPick.deleteMany(); await db.kudos.deleteMany(); await db.meeting.deleteMany(); await db.questionHelper.deleteMany(); await db.questionVote.deleteMany(); await db.eventQuestion.deleteMany();
   await db.connection.deleteMany(); await db.announcement.deleteMany(); await db.agendaItem.deleteMany(); await db.meetupRequest.deleteMany();
   await db.message.deleteMany(); await db.attendance.deleteMany(); await db.event.deleteMany(); await db.session.deleteMany(); await db.verificationCode.deleteMany(); await db.user.deleteMany();
@@ -475,6 +477,52 @@ async function main() {
   await seedFive(mixer, 0.35);
   await seedFive("founders-coffee-ceremony", 0);
   console.log("Created 5-to-meet picks");
+
+  // ---- Circles ----
+  // Same grouping as the app (src/lib/circles.ts). The mixer has circles on, with one full
+  // circle and some chat; the coffee ceremony (tomorrow) has them on so the demo user is a guest in one.
+  const seedCircles = async (slug: string, size: number) => {
+    const ev = await db.event.update({ where: { slug }, data: { circlesEnabled: true, circleSize: size }, select: { id: true, organizerId: true } });
+    const atts = await db.attendance.findMany({ where: { eventId: ev.id, hidden: false, userId: { not: ev.organizerId } }, include: { user: true } });
+    const scorer = pairScorer(atts.map((a) => toMatchProfile(a.user, a)));
+    const company = new Map(atts.map((a) => [a.userId, a.user.company]));
+    const groups = formGroups({ ids: atts.map((a) => a.userId), affinity: scorer.mutual, company: (id) => company.get(id), size });
+    const spots = ["Terrace, left", "Window table", "By the coffee station", "Garden bench", "Lounge sofas", "Bar end", "Library corner"];
+    const made: Array<{ id: string; ids: string[] }> = [];
+    for (let i = 0; i < groups.length; i++) {
+      const circle = await db.circle.create({ data: { eventId: ev.id, name: circleName(i + 1), spot: spots[i % spots.length], position: i + 1, createdAt: h(24) } });
+      await db.circleMember.createMany({ data: groups[i].map((userId) => ({ circleId: circle.id, eventId: ev.id, userId })) });
+      made.push({ id: circle.id, ids: groups[i] });
+    }
+    return made;
+  };
+  const mixerCircles = await seedCircles(mixer, 5);
+  // One circle where everyone met everyone (a Full Circle for each of them).
+  const fullCircle = mixerCircles.find((c) => !c.ids.includes(uid("meron"))) ?? mixerCircles[0];
+  for (let i = 0; i < fullCircle.ids.length; i++) for (let j = i + 1; j < fullCircle.ids.length; j++) {
+    const a = keyOf(fullCircle.ids[i]), b = keyOf(fullCircle.ids[j]);
+    if (a && b) await met(a, b, mixer, "CONFIRMED", rand() < 0.3 ? "helpful" : undefined);
+  }
+  const say = async (circleId: string, lines: Array<[string, string, number]>) => {
+    for (const [userId, body, minsAgo] of lines) await db.circleMessage.create({ data: { circleId, senderId: userId, body, createdAt: new Date(now.getTime() - minsAgo * 60e3) } });
+  };
+  const meronCircle = mixerCircles.find((c) => c.ids.includes(uid("meron")));
+  if (meronCircle) {
+    const [a, b] = meronCircle.ids.filter((id) => id !== uid("meron"));
+    await say(meronCircle.id, [
+      [uid("meron"), "Hi all! Meron, building cold-chain for dairy farms. Here to meet investors and anyone who's done logistics in the regions.", 140],
+      ...(a ? [[a, "Welcome! I'll be at the terrace from 6. Happy to swap notes.", 120] as [string, string, number]] : []),
+      ...(b ? [[b, "Same. Let's do a quick round of intros before the pitches start?", 95] as [string, string, number]] : []),
+      [uid("meron"), "Perfect, see you at the terrace 👋", 90],
+    ]);
+  }
+  const fcLines = fullCircle.ids.slice(0, 3);
+  await say(fullCircle.id, fcLines.map((id, i) => [id, ["Great chatting with everyone — that's all of us met!", "Full circle 🎉 let's keep this chat going after tonight.", "Sending the deck I mentioned here tomorrow."][i], 30 - i * 8] as [string, string, number]));
+  const coffee = await seedCircles("founders-coffee-ceremony", 4);
+  const dawitCircle = coffee.find((c) => c.ids.includes(uid("dawit")));
+  const other = dawitCircle?.ids.find((id) => id !== uid("dawit"));
+  if (dawitCircle && other) await say(dawitCircle.id, [[other, "Looking forward to tomorrow! Anyone want to share a taxi from Bole?", 180]]);
+  console.log("Created circles");
 
   // ---- Post-event outcomes (yesterday's breakfast + launch party) ----
   for (const ev of ["addis-founders-breakfast", "iconnect-launch-party", "addis-startup-week-closing-party"]) {

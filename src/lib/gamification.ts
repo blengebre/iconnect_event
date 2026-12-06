@@ -18,11 +18,12 @@ export const BADGES: BadgeDef[] = [
   { id: "goal_getter", label: "Goal Getter", hint: "Reached your goal at an event", emoji: "🏁", tone: "emerald" },
   { id: "generous", label: "Generous", hint: "Gave 10 kudos", emoji: "💛", tone: "gold" },
   { id: "high_five", label: "High Five", hint: "Met everyone on your 5 to meet at an event", emoji: "🖐️", tone: "emerald" },
+  { id: "full_circle", label: "Full Circle", hint: "Met everyone in your circle at an event", emoji: "⭕", tone: "purple" },
 ];
 
 /** Raw counts that drive badges and the giver score. One round-trip of parallel queries. */
 export const getUserStats = cache(async (userId: string) => {
-  const [attendances, meetings, kudosReceived, kudosGiven, introKudos, helps, hosted, sharp, picks] = await Promise.all([
+  const [attendances, meetings, kudosReceived, kudosGiven, introKudos, helps, hosted, sharp, picks, seats] = await Promise.all([
     db.attendance.findMany({ where: { userId }, select: { eventId: true, checkedInAt: true, goalTarget: true, outcome: true, event: { select: { city: true, organizerId: true } } } }),
     db.meeting.findMany({ where: { status: "CONFIRMED", OR: [{ requesterId: userId }, { otherId: userId }] }, select: { eventId: true, requesterId: true, otherId: true } }),
     db.kudos.count({ where: { toId: userId } }),
@@ -32,6 +33,7 @@ export const getUserStats = cache(async (userId: string) => {
     db.event.findMany({ where: { organizerId: userId }, select: { _count: { select: { attendances: true } } } }),
     db.eventQuestion.findFirst({ where: { authorId: userId, votes: { some: {} } }, orderBy: { votes: { _count: "desc" } }, select: { _count: { select: { votes: true } } } }),
     db.meetPick.findMany({ where: { userId, status: "ACTIVE" }, select: { eventId: true, targetId: true } }),
+    db.circleMember.findMany({ where: { userId, event: { circlesEnabled: true } }, select: { eventId: true, circle: { select: { members: { select: { userId: true } } } } } }),
   ]);
   const guestAttendances = attendances.filter((a) => a.event.organizerId !== userId);
   const meetingsByEvent = meetings.reduce<Record<string, number>>((m, x) => { if (x.eventId) m[x.eventId] = (m[x.eventId] ?? 0) + 1; return m; }, {});
@@ -40,8 +42,14 @@ export const getUserStats = cache(async (userId: string) => {
   const metAt = new Set(meetings.map((m) => `${m.eventId}:${m.requesterId === userId ? m.otherId : m.requesterId}`));
   const picksByEvent = picks.reduce<Record<string, string[]>>((m, p) => ((m[p.eventId] ??= []).push(p.targetId), m), {});
   const highFives = Object.entries(picksByEvent).filter(([e, ids]) => ids.length >= 3 && ids.every((id) => metAt.has(`${e}:${id}`))).length;
+  // Full circle: met every other person in your circle at an event (needs 2+ others).
+  const fullCircles = seats.filter((s) => {
+    const others = s.circle.members.map((m) => m.userId).filter((id) => id !== userId);
+    return others.length >= 2 && others.every((id) => metAt.has(`${s.eventId}:${id}`));
+  }).length;
   return {
     highFives,
+    fullCircles,
     eventsJoined: guestAttendances.length,
     checkins: attendances.filter((a) => a.checkedInAt).length,
     cities: new Set(attendances.map((a) => a.event.city)).size,
@@ -69,12 +77,14 @@ export function earnedBadges(s: UserStats) {
     goal_getter: s.goalsReached >= 1,
     generous: s.kudosGiven >= 10,
     high_five: s.highFives >= 1,
+    full_circle: s.fullCircles >= 1,
   };
   const progress: Record<string, [number, number]> = {
     first_checkin: [Math.min(1, s.checkins), 1], regular: [Math.min(5, s.eventsJoined), 5], connector: [Math.min(10, s.meetings), 10],
     matchmaker: [Math.min(3, s.introKudos), 3], super_host: [Math.min(20, s.biggestHosted), 20], cross_city: [Math.min(2, s.cities), 2],
     sharp_question: [Math.min(5, s.topQuestionVotes), 5], helper: [Math.min(3, s.helps), 3], goal_getter: [Math.min(1, s.goalsReached), 1], generous: [Math.min(10, s.kudosGiven), 10],
     high_five: [Math.min(1, s.highFives), 1],
+    full_circle: [Math.min(1, s.fullCircles), 1],
   };
   return BADGES.map((b) => ({ ...b, earned: has[b.id], progress: progress[b.id] }));
 }
