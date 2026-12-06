@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { requireOnboardedUser, requireUser } from "@/lib/auth";
 import { saveImage } from "@/lib/upload";
-import { CATEGORIES } from "@/lib/constants";
+import { CATEGORIES, parseJoinQuestions, parseSO, type JoinAnswers } from "@/lib/constants";
 import { slugify } from "@/lib/utils";
 
 export type ActionState = { error?: string; ok?: boolean };
@@ -27,6 +27,7 @@ const eventSchema = z.object({
   tags: listField,
   coverChoice: z.string().optional(),
   isPublished: z.string().optional(),
+  questions: z.string().optional().transform((s) => parseJoinQuestions(s)),
 });
 
 async function uniqueSlug(base: string, excludeId?: string) {
@@ -66,7 +67,7 @@ export async function createEvent(_prev: ActionState, formData: FormData): Promi
       slug, title: d.title, tagline: d.tagline || null, description: d.description, category: d.category, coverImage,
       venue: d.venue, address: d.address || null, city: d.city, mapUrl: d.mapUrl || null,
       startsAt: dates.s, endsAt: dates.e, capacity: d.capacity ? Number(d.capacity) || null : null,
-      tags: JSON.stringify(d.tags), isPublished: d.isPublished !== "false", organizerId: user.id,
+      tags: JSON.stringify(d.tags), isPublished: d.isPublished !== "false", organizerId: user.id, questions: JSON.stringify(d.questions),
     },
   });
   // Organizers are attendees too, so they show up in the room and can chat.
@@ -95,7 +96,7 @@ export async function updateEvent(eventId: string, _prev: ActionState, formData:
       title: d.title, tagline: d.tagline || null, description: d.description, category: d.category, coverImage,
       venue: d.venue, address: d.address || null, city: d.city, mapUrl: d.mapUrl || null,
       startsAt: dates.s, endsAt: dates.e, capacity: d.capacity ? Number(d.capacity) || null : null,
-      tags: JSON.stringify(d.tags), isPublished: d.isPublished !== "false",
+      tags: JSON.stringify(d.tags), isPublished: d.isPublished !== "false", questions: JSON.stringify(d.questions),
     },
   });
   revalidatePath(`/e/${event.slug}`);
@@ -122,16 +123,52 @@ export async function joinEvent(_prev: ActionState, formData: FormData): Promise
     if (!already) return { error: "This event is full." };
   }
   let goals: string[] = [];
-  try { goals = JSON.parse(String(formData.get("goals") || "[]")); } catch {}
+  try { const g = JSON.parse(String(formData.get("goals") || "[]")); if (Array.isArray(g)) goals = g.map(String).slice(0, 8); } catch {}
   const intent = String(formData.get("intent") || "").trim().slice(0, 240) || null;
 
+  // Seeking / offering for this event. Kept null when identical to the profile, so profile edits still flow through.
+  const clean = (json: FormDataEntryValue | null) => parseSO(String(json || "[]")).map((x) => ({ c: x.c, t: x.t.trim() }));
+  const seeking = clean(formData.get("seeking")), offering = clean(formData.get("offering"));
+  const seekJson = JSON.stringify(seeking), offerJson = JSON.stringify(offering);
+  const profileSeek = JSON.stringify(parseSO(user.seeking)), profileOffer = JSON.stringify(parseSO(user.offering));
+  if (formData.get("saveToProfile") === "on") {
+    await db.user.update({ where: { id: user.id }, data: { seeking: seekJson, offering: offerJson } });
+  }
+  const saved = formData.get("saveToProfile") === "on";
+  const attSeek = saved || seekJson === profileSeek ? null : seekJson;
+  const attOffer = saved || offerJson === profileOffer ? null : offerJson;
+
+  const target = Number(formData.get("goalTarget") || 0);
+  const goalTarget = Number.isInteger(target) && target > 0 && target <= 20 ? target : null;
+
+  // Custom organizer questions: keep only answers to questions that exist, in the right shape.
+  let rawAnswers: Record<string, unknown> = {};
+  try { const v = JSON.parse(String(formData.get("answers") || "{}")); if (v && typeof v === "object") rawAnswers = v; } catch {}
+  const answers: JoinAnswers = {};
+  for (const q of parseJoinQuestions(event.questions)) {
+    const a = rawAnswers[q.id];
+    if (q.type === "text" && typeof a === "string" && a.trim()) answers[q.id] = a.trim().slice(0, 300);
+    if (q.type === "single" && typeof a === "string" && q.options.includes(a)) answers[q.id] = a;
+    if (q.type === "multi" && Array.isArray(a)) { const picked = a.map(String).filter((x) => q.options.includes(x)); if (picked.length) answers[q.id] = picked; }
+  }
+
+  const question = String(formData.get("question") || "").trim().slice(0, 280) || null;
+  const questionKind = formData.get("questionKind") === "ROOM" ? "ROOM" : "STAGE";
+
+  const before = await db.attendance.findUnique({ where: { userId_eventId: { userId: user.id, eventId: event.id } }, select: { question: true } });
+  const data = { goals: JSON.stringify(goals), intent, seeking: attSeek, offering: attOffer, goalTarget, answers: JSON.stringify(answers), question };
   await db.attendance.upsert({
     where: { userId_eventId: { userId: user.id, eventId: event.id } },
-    update: { goals: JSON.stringify(goals), ...(intent ? { intent } : {}) },
-    create: { userId: user.id, eventId: event.id, goals: JSON.stringify(goals), intent },
+    update: data,
+    create: { userId: user.id, eventId: event.id, ...data },
   });
+  // The join question goes straight onto the questions board so others can upvote or help.
+  if (question && question.length >= 5 && question !== before?.question) {
+    await db.eventQuestion.create({ data: { eventId: event.id, authorId: user.id, kind: questionKind, body: question } });
+  }
   revalidatePath(`/e/${slug}`, "layout");
-  redirect(`/e/${slug}?joined=1`);
+  revalidatePath(`/dashboard/${slug}`, "layout");
+  redirect(`/e/${slug}?joined=${before ? "updated" : "1"}`);
 }
 
 export async function leaveEvent(slug: string) {

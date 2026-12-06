@@ -51,10 +51,50 @@ const people: P[] = [
   { key: "sofia", name: "Sofia Alemayehu", email: "sofia@example.com", headline: "Lawyer · startup incorporation, ESOPs, cross-border deals", title: "Partner", company: "Alemayehu & Co", city: "Addis Ababa", industry: "Consulting", bio: "I help founders incorporate, set up option plans and close rounds with foreign investors. First consultation is free for anyone I meet at an event.", status: "NETWORKING", roles: ["Legal", "Founder"], skills: ["Corporate law", "Contracts", "Fundraising documents"], interests: ["Startups", "Venture capital", "Books", "Travel", "Public policy"], lookingFor: ["customers", "startups", "friends"], linkedin: "https://linkedin.com/in/sofiaalemayehu" },
 ];
 
+
+// Seeking & offering per person: [category, detail]
+type SO = Array<[string, string]>;
+const SEEK_OFFER: Record<string, { seek: SO; offer: SO }> = {
+  dawit: { seek: [["talent", "Two full-stack engineers for iConnect"], ["customers", "Organizers running 50+ person events"]], offer: [["intros", "Intros across the Addis tech scene"], ["advice", "Running community events that people come back to"]] },
+  hanna: { seek: [["talent", "Senior backend engineer to own dispatch"], ["funding", "Seed round to expand to Adama & Hawassa"]], offer: [["jobs", "Backend + ops roles at Gebeya Logistics"], ["advice", "Scaling last-mile ops on a budget"]] },
+  meron: { seek: [["funding", "Pre-seed fintech & agritech teams to back"]], offer: [["funding", "Angel cheques $25–100k"], ["mentorship", "Unit economics & go-to-market for mobile money"]] },
+  kaleb: { seek: [["jobs", "Senior backend role, ideally payments"], ["cofounder", "A technical co-founder seat"]], offer: [["talent", "Go/Postgres system design, 7 yrs payments"], ["advice", "Settlement & reconciliation architecture"]] },
+  selam: { seek: [["collab", "Engineers who care about design systems"]], offer: [["mentorship", "Mentoring junior product designers"], ["feedback", "UX reviews for low-end Android flows"]] },
+  yonas: { seek: [["funding", "Seed round to expand to Gondar"], ["mentorship", "Someone who's scaled a marketplace"]], offer: [["customers", "Direct access to 12,000 farmers"], ["advice", "USSD products that actually get used"]] },
+  liya: { seek: [["collab", "Creators for founder video stories"]], offer: [["advice", "Growth & Telegram distribution"], ["mentorship", "Advising early consumer teams"]] },
+  bereket: { seek: [["jobs", "Full-time mobile role in Addis"], ["cofounder", "Technical co-founder seat"]], offer: [["talent", "Swift + Kotlin, 3 apps shipped"]] },
+  nahom: { seek: [["customers", "Startups who want a brand film"]], offer: [["collab", "Film & storytelling for creative projects"]] },
+  ruth: { seek: [["cofounder", "Founder who needs a data lead"]], offer: [["advice", "Credit scoring from mobile money data"], ["feedback", "Review your ML approach"]] },
+  samuel: { seek: [["talent", "6 engineers: backend, mobile, SRE"]], offer: [["jobs", "Engineering roles at Chapa"], ["mentorship", "Mentoring engineers moving into lead roles"]] },
+  martha: { seek: [["cofounder", "A CTO for Tena Health"], ["funding", "Seed round for 14→100 clinics"]], offer: [["customers", "Pilots in 14 rural clinics"]] },
+  eyob: { seek: [["collab", "Designers to pair with"]], offer: [["talent", "React/TypeScript, accessibility"]] },
+  sara: { seek: [["talent", "A developer to build our booking platform"], ["collab", "Photographers for heritage tours"]], offer: [["partners", "Tour partnerships in Lalibela & Simien"]] },
+  bethel: { seek: [["jobs", "An engineering internship"], ["mentorship", "A senior engineer to learn from"]], offer: [["talent", "Python & computer vision, hackathon winner"]] },
+  henok: { seek: [["partners", "Startups building on merchant payments"]], offer: [["intros", "Intros into Telebirr's merchant team"], ["advice", "QR payments & interoperability"]] },
+  tsion: { seek: [["customers", "Founders who care about craft"], ["collab", "A developer partner for web projects"]], offer: [["collab", "Brand identity & illustration"]] },
+  girma: { seek: [["talent", "Tech partner for coffee traceability"], ["customers", "International specialty buyers"]], offer: [["partners", "Direct-trade coffee supply"]] },
+  rahel: { seek: [["customers", "Startups hiring engineers"]], offer: [["intros", "Intros to 200+ vetted engineers"], ["advice", "Salary benchmarks & hiring process"]] },
+  abel: { seek: [["jobs", "SRE role at a fintech startup"]], offer: [["talent", "AWS, Terraform, Kubernetes"]] },
+  anna: { seek: [["funding", "Climate, agri & health teams outside Addis"]], offer: [["funding", "Impact cheques $200k–1M"], ["intros", "Intros to Nordic co-investors"]] },
+  tomas: { seek: [["funding", "Seed for diaspora remittances"], ["talent", "First engineer"]], offer: [["advice", "US fintech compliance"], ["intros", "DC diaspora investor network"]] },
+  elena: { seek: [["customers", "Teams that need field research"]], offer: [["feedback", "User research & usability tests"]] },
+  lucia: { seek: [["mentorship", "Volunteer mentors, 1 hr/month"], ["partners", "Companies to host interns"]], offer: [["talent", "Trained junior talent from our programs"]] },
+  michael: { seek: [["cofounder", "A designer co-founder"]], offer: [["talent", "Next.js & Django, nights and weekends"]] },
+  jonas: { seek: [["customers", "Brands & editorial clients"]], offer: [["collab", "Event & portrait photography"]] },
+  omar: { seek: [["partners", "Software to digitize customs paperwork"]], offer: [["advice", "Freight along the Djibouti corridor"]] },
+  daniel: { seek: [["partners", "Industry partners to deploy Amharic NLP"], ["talent", "Research interns"]], offer: [["advice", "Amharic & Tigrinya NLP"], ["mentorship", "Research supervision"]] },
+  kenji: { seek: [["partners", "Startups working on manufacturing software"]], offer: [["advice", "Lean manufacturing & kaizen"]] },
+  mei: { seek: [["funding", "Series A for PAYG solar"], ["talent", "A CFO and a data analyst"]], offer: [["advice", "PAYG finance & field ops"]] },
+  matias: { seek: [["collab", "Open source projects to join"]], offer: [["mentorship", "Rust & event-driven systems"]] },
+  sofia: { seek: [["customers", "Founders raising cross-border rounds"]], offer: [["advice", "Free first legal consult: incorporation & ESOPs"]] },
+};
+const soJ = (items: SO) => JSON.stringify(items.map(([c, t]) => ({ c, t })));
+
 type E = { slug: string; title: string; tagline: string; description: string; category: string; cover: string; venue: string; address: string; city: string; startsAt: Date; endsAt: Date; capacity?: number; tags: string[]; organizer: string; guests: number; live?: boolean; agenda?: Array<[string, number, number, string?, string?]>; announcements?: Array<[string, boolean]> };
 
 const now = new Date();
 const today = (h: number, m: number) => { const d = new Date(now); d.setHours(h, m, 0, 0); return d; };
+const yesterday = (h: number, m = 0) => { const d = today(h, m); d.setDate(d.getDate() - 1); return d; };
 const events: E[] = [
   {
     slug: "ethiopian-diaspora-investor-mixer", title: "Ethiopian Diaspora Investor Mixer", tagline: "Founders building in Ethiopia meet investors flying in for Meskel week.",
@@ -152,12 +192,30 @@ const events: E[] = [
     startsAt: at(2026, 8, 28, 19, 0), endsAt: at(2026, 8, 28, 23, 30),
   },
   {
+    slug: "addis-founders-breakfast", title: "Addis Founders Breakfast", tagline: "Firfir, coffee and forty founders before the workday starts.",
+    description: "A monthly breakfast for founders building in Addis. No stage, no slides — just tables of six and a prompt card on each.\n\nThis month's prompt: what's the one thing you need that someone in this room could give you?",
+    category: "business", cover: "coffee-cup", venue: "Kaldi's Coffee, Bole", address: "Bole Road", city: "Addis Ababa", tags: ["founders", "breakfast"], organizer: "hanna", guests: 18,
+    startsAt: yesterday(7, 30), endsAt: yesterday(10, 0),
+  },
+  {
     slug: "iconnect-launch-party", title: "iConnect Launch Party", tagline: "The first event where everyone already knew who to talk to.",
     description: "We launched iConnect with 60 friends of the project. Every guest joined by scanning the QR at the door, and by the end of the night 41 meetups had been set up in the app.\n\nThank you for being early.",
     category: "social", cover: "toast", venue: "Fendika Cultural Center", address: "Kazanchis", city: "Addis Ababa", tags: ["launch", "community"], organizer: "dawit", guests: 20,
     startsAt: at(2026, 9, 5, 18, 30), endsAt: at(2026, 9, 5, 22, 0),
   },
 ];
+
+const JOIN_QS: Record<string, Array<{ id: string; label: string; type: string; options: string[]; public: boolean }>> = {
+  "ethiopian-diaspora-investor-mixer": [
+    { id: "stage", label: "What stage is your company at?", type: "single", options: ["Idea", "Pre-seed", "Seed", "Series A+", "Not a founder"], public: true },
+    { id: "heard", label: "How did you hear about the mixer?", type: "single", options: ["Friend", "LinkedIn", "Telegram", "iConnect"], public: false },
+    { id: "sectors", label: "Which sectors are you into?", type: "multi", options: ["Fintech", "Agritech", "Health", "Logistics", "Climate"], public: true },
+  ],
+  "addis-tech-summit-2026": [
+    { id: "track", label: "Which track are you most excited about?", type: "single", options: ["Payments", "AI", "Hiring", "Founders"], public: false },
+    { id: "diet", label: "Any dietary needs?", type: "text", options: [], public: false },
+  ],
+};
 
 const goalPool = ["meet_founders", "find_job", "hire", "raise", "invest", "learn", "partners", "friends"];
 const intentsByStatus: Record<string, string[]> = {
@@ -170,6 +228,7 @@ const intentsByStatus: Record<string, string[]> = {
 
 async function main() {
   console.log("Resetting database…");
+  await db.kudos.deleteMany(); await db.meeting.deleteMany(); await db.questionHelper.deleteMany(); await db.questionVote.deleteMany(); await db.eventQuestion.deleteMany();
   await db.connection.deleteMany(); await db.announcement.deleteMany(); await db.agendaItem.deleteMany(); await db.meetupRequest.deleteMany();
   await db.message.deleteMany(); await db.attendance.deleteMany(); await db.event.deleteMany(); await db.session.deleteMany(); await db.verificationCode.deleteMany(); await db.user.deleteMany();
 
@@ -179,6 +238,7 @@ async function main() {
     const u = await db.user.create({ data: {
       email: p.email, name: p.name, passwordHash, emailVerified: true, image: av(p.key), headline: p.headline, title: p.title, company: p.company, city: p.city,
       industry: p.industry, bio: p.bio, status: p.status, roles: J(p.roles), skills: J(p.skills), interests: J(p.interests), lookingFor: J(p.lookingFor),
+      seeking: soJ(SEEK_OFFER[p.key]?.seek ?? []), offering: soJ(SEEK_OFFER[p.key]?.offer ?? []),
       linkedin: p.linkedin, website: p.website, onboarded: true, createdAt: new Date(now.getTime() - Math.floor(rand() * 60) * 864e5),
     } });
     users.set(p.key, { id: u.id, name: u.name });
@@ -191,7 +251,7 @@ async function main() {
     const org = users.get(e.organizer)!;
     const ev = await db.event.create({ data: {
       slug: e.slug, title: e.title, tagline: e.tagline, description: e.description, category: e.category, coverImage: cv(e.cover), venue: e.venue, address: e.address,
-      city: e.city, startsAt: e.startsAt, endsAt: e.endsAt, capacity: e.capacity ?? null, tags: J(e.tags), organizerId: org.id, createdAt: new Date(Math.min(now.getTime(), e.startsAt.getTime()) - 30 * 864e5),
+      city: e.city, startsAt: e.startsAt, endsAt: e.endsAt, capacity: e.capacity ?? null, tags: J(e.tags), organizerId: org.id, questions: JSON.stringify(JOIN_QS[e.slug] ?? []), createdAt: new Date(Math.min(now.getTime(), e.startsAt.getTime()) - 30 * 864e5),
     } });
     eventIds.set(e.slug, ev.id);
     const past = e.endsAt < now;
@@ -208,9 +268,18 @@ async function main() {
       const intents = intentsByStatus[p.status];
       const joinedAt = new Date(created + Math.pow(rand(), 0.6) * span);
       const checkedIn = (past && rand() < 0.75) || (live && rand() < 0.6) || (live && isOrg);
+      const answers: Record<string, string | string[]> = {};
+      for (const q of JOIN_QS[e.slug] ?? []) {
+        if (isOrg || rand() < 0.15) continue;
+        if (q.type === "single") answers[q.id] = q.id === "stage" ? (p.roles.includes("Founder") ? ["Pre-seed", "Seed", "Series A+"][Math.floor(rand() * 3)] : "Not a founder") : q.options[Math.floor(rand() * q.options.length)];
+        else if (q.type === "multi") answers[q.id] = pick(q.options, 1 + Math.floor(rand() * 2));
+        else if (rand() < 0.3) answers[q.id] = ["Vegetarian", "No pork", "Fasting — vegan please"][Math.floor(rand() * 3)];
+      }
       await db.attendance.create({ data: {
         userId: users.get(key)!.id, eventId: ev.id, joinedAt, goals: J(goals), intent: isOrg ? "Hosting this event" : rand() < 0.7 ? intents[Math.floor(rand() * intents.length)] : null,
         checkedInAt: checkedIn ? new Date(e.startsAt.getTime() + rand() * 45 * 60e3) : null,
+        goalTarget: isOrg ? null : rand() < 0.8 ? [3, 5, 5, 8][Math.floor(rand() * 4)] : null,
+        answers: JSON.stringify(answers),
       } });
     }
     for (const [title, s, en, speaker, location] of e.agenda ?? []) {
@@ -308,6 +377,91 @@ async function main() {
   await save("hanna", "kaleb", "ethiopian-diaspora-investor-mixer", "Strong. Terrace chat went well. Send offer draft Monday.");
   console.log("Created connections");
 
+
+  // ---- Questions board (live mixer) ----
+  const mixer = "ethiopian-diaspora-investor-mixer";
+  const mixerIds = new Set(attendeesByEvent.get(mixer)!);
+  const inMixer = (k: string) => mixerIds.has(k);
+  // Make sure the demo cast is at the mixer so the story holds together.
+  for (const k of ["meron", "hanna", "kaleb", "tomas", "sofia", "yonas", "samuel", "abel", "rahel", "bethel", "martha", "sara", "michael", "jonas"]) {
+    if (!inMixer(k)) { await db.attendance.create({ data: { userId: uid(k), eventId: eid(mixer), goals: J(["partners"]), goalTarget: 5, checkedInAt: h(3) } }); attendeesByEvent.get(mixer)!.push(k); mixerIds.add(k); }
+  }
+  const agendaPitches = await db.agendaItem.findFirst({ where: { eventId: eid(mixer), title: { contains: "pitches" } } });
+  const voters = attendeesByEvent.get(mixer)!;
+  const ask = async (author: string, kind: "STAGE" | "ROOM", body: string, votes: number, opts: { answered?: boolean; pinned?: boolean; agenda?: boolean; anonymous?: boolean; helpers?: string[]; minsAgo?: number } = {}) => {
+    const by = inMixer(author) ? author : voters[1];
+    const q = await db.eventQuestion.create({ data: { eventId: eid(mixer), authorId: uid(by), kind, body, anonymous: Boolean(opts.anonymous), agendaItemId: opts.agenda ? agendaPitches?.id : null,
+      answeredAt: opts.answered ? h(0.5) : null, pinned: Boolean(opts.pinned), createdAt: new Date(now.getTime() - (opts.minsAgo ?? 60) * 60e3) } });
+    for (const v of voters.filter((k) => k !== by).slice(0, votes)) await db.questionVote.create({ data: { questionId: q.id, userId: uid(v) } });
+    for (const k of (opts.helpers ?? []).filter((k) => inMixer(k) && k !== by)) await db.questionHelper.create({ data: { questionId: q.id, userId: uid(k) } });
+    return q;
+  };
+  await ask("yonas", "STAGE", "How are investors thinking about FX risk for companies earning in birr?", 11, { pinned: true, agenda: true, minsAgo: 90 });
+  await ask("tomas", "STAGE", "What traction do you want to see before a pre-seed cheque in Ethiopia vs Kenya?", 8, { agenda: true, minsAgo: 75 });
+  await ask("bethel", "STAGE", "Do diaspora angels invest in student founders, or should we wait until after graduation?", 5, { anonymous: true, minsAgo: 50 });
+  await ask("kaleb", "STAGE", "How do you price equity for an engineer joining as employee #3?", 3, { minsAgo: 40 });
+  await ask("martha", "STAGE", "Which health-tech models have actually worked outside the capital?", 6, { answered: true, minsAgo: 120 });
+  await ask("hanna", "ROOM", "Anyone know a good accountant who understands startup payroll in Addis?", 0, { helpers: ["sofia", "rahel"], minsAgo: 70 });
+  await ask("sara", "ROOM", "Looking for a photographer for a Lalibela shoot next month — recommendations?", 0, { helpers: ["jonas"], minsAgo: 35 });
+  await ask("michael", "ROOM", "Who's been through a Delaware flip? Would love 10 minutes of war stories.", 0, { minsAgo: 15 });
+  console.log("Created questions");
+
+  // ---- "We met" + kudos ----
+  const met = async (a: string, b: string, event: string, status: "CONFIRMED" | "PENDING", kudosAB?: string, kudosBA?: string, via = "tap") => {
+    const ids = attendeesByEvent.get(event)!;
+    if (!ids.includes(a) || !ids.includes(b) || a === b) return;
+    if (await db.meeting.findFirst({ where: { eventId: eid(event), OR: [{ requesterId: uid(a), otherId: uid(b) }, { requesterId: uid(b), otherId: uid(a) }] } })) return;
+    const m = await db.meeting.create({ data: { eventId: eid(event), requesterId: uid(a), otherId: uid(b), status, via, confirmedAt: status === "CONFIRMED" ? h(1 + rand() * 20) : null, createdAt: h(1 + rand() * 20) } });
+    if (status === "CONFIRMED" && kudosAB) await db.kudos.create({ data: { meetingId: m.id, fromId: uid(a), toId: uid(b), kind: kudosAB } });
+    if (status === "CONFIRMED" && kudosBA) await db.kudos.create({ data: { meetingId: m.id, fromId: uid(b), toId: uid(a), kind: kudosBA } });
+  };
+  await db.attendance.updateMany({ where: { eventId: eid(mixer), userId: uid("dawit") }, data: { goalTarget: null } });
+  await met("meron", "dawit", mixer, "CONFIRMED", "intro", "helpful");
+  await met("hanna", "kaleb", mixer, "CONFIRMED", "helpful", "insight", "scan");
+  await met("tomas", "sofia", mixer, "CONFIRMED", "helpful");
+  await met("samuel", "abel", mixer, "CONFIRMED", "fun", "helpful");
+  await met("meron", "yonas", mixer, "CONFIRMED", "insight", "intro");
+  await met("rahel", "kaleb", mixer, "CONFIRMED", "intro");
+  await met("hanna", "meron", mixer, "CONFIRMED");
+  await met("tomas", "dawit", mixer, "PENDING");
+  await met("rahel", "dawit", mixer, "PENDING");
+  const bf = "addis-founders-breakfast";
+  if (!attendeesByEvent.get(bf)!.includes("dawit")) {
+    await db.attendance.create({ data: { userId: uid("dawit"), eventId: eid(bf), goals: J(["meet_founders"]), goalTarget: 3, intent: "Meet three founders who run events", checkedInAt: yesterday(7, 40) } });
+    attendeesByEvent.get(bf)!.push("dawit");
+  } else {
+    await db.attendance.updateMany({ where: { eventId: eid(bf), userId: uid("dawit") }, data: { goalTarget: 3, intent: "Meet three founders who run events" } });
+  }
+  // Older events: give the demo cast some history (badges, giver score).
+  for (const ev of ["addis-startup-week-closing-party", "iconnect-launch-party", "addis-founders-breakfast"]) {
+    const ids = attendeesByEvent.get(ev)!;
+    for (const a of ids) for (const b of pick(ids.filter((k) => k !== a), 2 + Math.floor(rand() * 3))) await met(a, b, ev, "CONFIRMED", rand() < 0.5 ? (rand() < 0.5 ? "helpful" : "intro") : undefined, rand() < 0.3 ? "insight" : undefined);
+    if (ids.includes("dawit")) for (const other of ids.filter((k) => k !== "dawit").slice(0, 4)) await met("dawit", other, ev, "CONFIRMED", undefined, "intro");
+  }
+  console.log("Created meetings & kudos");
+
+  // ---- Post-event outcomes (yesterday's breakfast + launch party) ----
+  for (const ev of ["addis-founders-breakfast", "iconnect-launch-party", "addis-startup-week-closing-party"]) {
+    const atts = await db.attendance.findMany({ where: { eventId: eid(ev), user: { email: { not: "demo@iconnect.events" } } }, include: { user: true } });
+    const orgId = uid(events.find((e) => e.slug === ev)!.organizer);
+    for (const a of atts) {
+      if (a.userId === orgId || rand() < 0.3) continue;
+      const r = rand();
+      const outcome = r < 0.55 ? "YES" : r < 0.85 ? "PARTLY" : "NO";
+      const notes: Record<string, string[]> = {
+        YES: ["Met two engineers I'm interviewing next week.", "Found a pilot customer at my table!", "Got the intro I came for."],
+        PARTLY: ["Great chats, but no investors at my table.", "Good energy — wish there was more time for 1:1s."],
+        NO: ["Mostly people I already knew this time."],
+      };
+      await db.attendance.update({ where: { id: a.id }, data: { outcome, outcomeNote: rand() < 0.5 ? notes[outcome][Math.floor(rand() * notes[outcome].length)] : null, outcomeAt: new Date() } });
+    }
+  }
+  // An accepted meetup from yesterday that the demo user hasn't followed up on yet.
+  if (attendeesByEvent.get("addis-founders-breakfast")!.includes("dawit")) {
+    const other = attendeesByEvent.get("addis-founders-breakfast")!.find((k) => k !== "dawit" && k !== "hanna")!;
+    await meet("dawit", other, "addis-founders-breakfast", 45, "Coffee corner", "Five minutes after the prompt cards", "ACCEPTED");
+  }
+  console.log("Created outcomes");
   console.log(`\nDone. Log in as demo@iconnect.events / ${PASSWORD} (every seeded account uses the same password).`);
 }
 

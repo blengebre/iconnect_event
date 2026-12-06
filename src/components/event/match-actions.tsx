@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { sendMessage } from "@/actions/social";
 import { firstName } from "@/lib/utils";
 
-export function MatchActions({ userId, slug, icebreaker, name }: { userId: string; slug: string; icebreaker: string; name: string }) {
+export function MatchActions({ userId, slug, icebreaker, name, met }: { userId: string; slug: string; icebreaker: string; name: string; met?: React.ReactNode }) {
   const [sent, setSent] = useState(false);
   const [pending, start] = useTransition();
   const router = useRouter();
@@ -24,6 +24,9 @@ export function MatchActions({ userId, slug, icebreaker, name }: { userId: strin
           if (r?.error) toast.error(r.error); else { setSent(true); toast.success(`Sent to ${firstName(name)}`); router.push(`/messages/${userId}?event=${slug}`); }
         })}><Send size={14} /> {sent ? "Sent" : "Send it"}</Button>
         <Button size="sm" variant="secondary" href={`/messages/${userId}?event=${slug}`}><MessageCircle size={14} /> Write my own</Button>
+      </div>
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        {met}
         <Link href={`/u/${userId}?event=${slug}`} className="ml-auto inline-flex items-center gap-1 text-[13px] font-medium text-secondary hover:text-fg"><UserRound size={14} /> Profile</Link>
       </div>
     </div>

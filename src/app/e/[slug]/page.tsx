@@ -22,6 +22,11 @@ import { PersonCard } from "@/components/person-card";
 import { rankMatches, toMatchProfile } from "@/lib/matching";
 import { LeaveButton } from "@/components/event/leave-button";
 import { rolePlural } from "@/lib/constants";
+import { meetingStates } from "@/lib/meetings";
+import { GoalTracker } from "@/components/goal-tracker";
+import { OutcomePrompt } from "@/components/prompts";
+import { getQuestions } from "@/lib/questions";
+import { MessageCircleQuestion, ArrowBigUp, PencilLine } from "lucide-react";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -67,6 +72,13 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
     suggestions = rankMatches(me, others).slice(0, 3);
   }
   const byId = new Map(attendees.map((a) => [a.userId, a]));
+  const isGuest = isAttendee && !isOrganizer && user && attendance;
+  const [met, topQuestions] = await Promise.all([
+    isGuest ? meetingStates(user.id, event.id) : null,
+    isAttendee ? getQuestions(event.id, "STAGE").then((qs) => qs.filter((q) => !q.answeredAt).slice(0, 3)) : [],
+  ]);
+  const metCount = met ? [...met.values()].filter((m) => m.state === "met").length : 0;
+  const waiting = met ? [...met.values()].filter((m) => m.state === "waiting").length : 0;
 
   return (
     <Shell wide>
@@ -80,7 +92,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
             <div className="mx-auto max-w-7xl px-4 pb-8 sm:px-6 sm:pb-10">
               <div className="animate-fade-up max-w-3xl text-white">
                 <div className="mb-3 flex flex-wrap items-center gap-2">
-                  <Badge className="bg-accent font-bold uppercase tracking-[0.06em] text-white"><CategoryIcon id={event.category} size={12} /> {categoryLabel(event.category)}</Badge>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-accent px-2.5 py-1 text-xs font-bold uppercase tracking-[0.06em] text-white"><CategoryIcon id={event.category} size={12} /> {categoryLabel(event.category)}</span>
                   {phase === "live" && <Badge tone="red" className="live-dot bg-white text-red">Happening now</Badge>}
                   {phase === "past" && <Badge className="bg-white/15 text-white">This event has ended</Badge>}
                   {full && phase !== "past" && <Badge className="bg-white/15 text-white">Full</Badge>}
@@ -120,9 +132,17 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
                   <Button href={`/e/${event.slug}/matches`} size="sm"><Sparkles size={15} /> See who to meet</Button>
                   <Button href={`/e/${event.slug}/pass`} size="sm" variant="outline"><QrCode size={15} /> My pass</Button>
                   {isOrganizer && <Button href={`/dashboard/${event.slug}`} size="sm" variant="outline"><Settings size={15} /> Manage</Button>}
+                  {isGuest && phase !== "past" && <Button href={`/e/${event.slug}/join?edit=1`} size="sm" variant="ghost"><PencilLine size={15} /> My answers</Button>}
                 </div>
               </div>
             </section>
+          )}
+
+          {isGuest && phase === "past" && (
+            <OutcomePrompt eventId={event.id} eventTitle={event.title} goal={attendance.intent} dismissible={false} initial={{ outcome: attendance.outcome, note: attendance.outcomeNote }} />
+          )}
+          {isGuest && (phase !== "upcoming" || attendance.goalTarget) && (
+            <GoalTracker slug={event.slug} met={metCount} target={attendance.goalTarget} intent={attendance.intent} live={phase !== "past"} pending={waiting} />
           )}
 
           {/* Announcements */}
@@ -150,6 +170,28 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
               <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 {suggestions.map((m) => { const a = byId.get(m.userId)!; return <PersonCard key={m.userId} compact person={a.user} href={`/u/${a.userId}?event=${event.slug}`} match={{ ...m, reasons: m.reasons.slice(0, 1) }} checkedIn={Boolean(a.checkedInAt)} />; })}
               </div>
+            </section>
+          )}
+
+          {/* Questions preview */}
+          {isAttendee && (
+            <section>
+              <div className="mb-3 flex items-end justify-between">
+                <h2 className="flex items-center gap-2 font-display text-[24px] font-extrabold tracking-[-0.04em]"><MessageCircleQuestion size={20} className="text-accent" /> Top questions</h2>
+                <Link href={`/e/${event.slug}/questions`} className="inline-flex items-center gap-1 text-[14px] font-medium text-accent hover:underline">{topQuestions.length ? "Vote & ask" : "Ask one"} <ArrowRight size={14} /></Link>
+              </div>
+              {topQuestions.length ? (
+                <Card className="divide-y divide-separator">
+                  {topQuestions.map((q) => (
+                    <Link key={q.id} href={`/e/${event.slug}/questions`} className="flex items-start gap-3 p-4 hover:bg-sunken">
+                      <span className="numeral flex w-10 shrink-0 flex-col items-center text-[18px] text-accent"><ArrowBigUp size={18} />{q.votes}</span>
+                      <span className="text-[15px] font-medium leading-snug">{q.body}</span>
+                    </Link>
+                  ))}
+                </Card>
+              ) : (
+                <Card className="p-5 text-[14px] text-secondary">No questions yet. Ask the speakers something — or ask the room for a hand.</Card>
+              )}
             </section>
           )}
 

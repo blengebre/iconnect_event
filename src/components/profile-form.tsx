@@ -7,7 +7,8 @@ import { Field } from "@/components/ui/field";
 import { ChipGroup, RadioCards } from "@/components/ui/chips";
 import { TagInput } from "@/components/ui/tag-input";
 import { Avatar } from "@/components/ui/avatar";
-import { CITIES, INDUSTRIES, INTERESTS, LOOKING_FOR, ROLES, STATUSES } from "@/lib/constants";
+import { CITIES, INDUSTRIES, INTERESTS, LOOKING_FOR, ROLES, STATUSES, parseSO } from "@/lib/constants";
+import { SeekOfferEditor } from "@/components/so/seek-offer-editor";
 import { parseList, cn } from "@/lib/utils";
 import { Briefcase, Camera, Handshake, Sparkles, TrendingUp, Wallet, ArrowRight, ArrowLeft, Check } from "lucide-react";
 
@@ -17,14 +18,14 @@ const statusIcons: Record<string, React.ReactNode> = {
 
 export type ProfileUser = {
   name: string; image?: string | null; headline?: string | null; title?: string | null; company?: string | null; city?: string | null;
-  industry?: string | null; bio?: string | null; status: string; interests: string; skills: string; roles: string; lookingFor: string;
+  industry?: string | null; bio?: string | null; status: string; interests: string; skills: string; roles: string; lookingFor: string; seeking?: string; offering?: string;
   linkedin?: string | null; website?: string | null; twitter?: string | null; phone?: string | null;
 };
 
 const STEPS = [
   { id: "about", title: "Tell us about you", sub: "This is what people see when you join an event." },
   { id: "work", title: "What do you do?", sub: "Pick what fits. It helps us introduce you to the right people." },
-  { id: "looking", title: "What are you looking for?", sub: "Be honest — this is how good introductions happen." },
+  { id: "looking", title: "What are you seeking and offering?", sub: "Be specific — this is how good introductions happen." },
 ];
 
 export function ProfileForm({ user, mode, next }: { user: ProfileUser; mode: "onboarding" | "edit"; next?: string }) {
@@ -37,6 +38,7 @@ export function ProfileForm({ user, mode, next }: { user: ProfileUser; mode: "on
   const [skills, setSkills] = useState<string[]>(parseList(user.skills));
   const [interests, setInterests] = useState<string[]>(parseList(user.interests));
   const [lookingFor, setLookingFor] = useState<string[]>(parseList(user.lookingFor));
+  const [so, setSo] = useState(() => ({ seeking: parseSO(user.seeking), offering: parseSO(user.offering) }));
   const fileRef = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -108,7 +110,11 @@ export function ProfileForm({ user, mode, next }: { user: ProfileUser; mode: "on
 
       {/* Step 3: looking for */}
       <section className={cn("space-y-6", !show("looking") && "hidden")}>
-        {!isOnboarding && <h2 className="font-display text-[24px] font-extrabold tracking-[-0.04em]">What you&apos;re looking for</h2>}
+        {!isOnboarding && <h2 className="font-display text-[24px] font-extrabold tracking-[-0.04em]">Seeking &amp; offering</h2>}
+        <div>
+          <SeekOfferEditor seeking={so.seeking} offering={so.offering} onChange={setSo} />
+          <p className="mt-2 text-[13px] text-tertiary">We match what you seek with what others offer — the more specific, the better the intros. You can tweak these for each event.</p>
+        </div>
         <Field label="Right now I'm…">
           <RadioCards name="status" value={status} onChange={setStatus} columns={2} options={STATUSES.map((s) => ({ id: s.id, label: s.label, hint: s.hint, icon: statusIcons[s.id] }))} />
         </Field>

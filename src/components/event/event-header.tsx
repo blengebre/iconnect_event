@@ -11,7 +11,7 @@ import { EventTabs } from "./event-tabs";
 type Ev = { slug: string; title: string; coverImage: string; category: string; venue: string; city: string; startsAt: Date; endsAt: Date; _count: { attendances: number } };
 
 /** Compact header used on attendee sub-pages (guests, matches, pass). */
-export function EventSubHeader({ event, isOrganizer, active, pendingIntro }: { event: Ev; isOrganizer: boolean; active: "overview" | "guests" | "matches" | "pass"; pendingIntro?: number }) {
+export function EventSubHeader({ event, isOrganizer, active, pendingIntro }: { event: Ev; isOrganizer: boolean; active: "overview" | "guests" | "matches" | "questions" | "pass"; pendingIntro?: number }) {
   const phase = eventPhase(event.startsAt, event.endsAt);
   return (
     <div className="-mx-4 -mt-6 mb-6 sm:-mx-6">

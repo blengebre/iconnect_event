@@ -26,6 +26,8 @@ model User {
   skills        String    @default("[]")
   roles         String    @default("[]")
   lookingFor    String    @default("[]")
+  seeking       String    @default("[]")
+  offering      String    @default("[]")
   status        String    @default("NETWORKING")
   linkedin      String?
   website       String?
@@ -44,6 +46,13 @@ model User {
   meetupsReceived MeetupRequest[] @relation("MeetupTo")
   connections     Connection[]    @relation("ConnOwner")
   connectedBy     Connection[]    @relation("ConnTarget")
+  questions       EventQuestion[]
+  questionVotes   QuestionVote[]
+  questionHelps   QuestionHelper[]
+  meetingsStarted Meeting[]       @relation("MeetingRequester")
+  meetingsWith    Meeting[]       @relation("MeetingOther")
+  kudosGiven      Kudos[]         @relation("KudosFrom")
+  kudosReceived   Kudos[]         @relation("KudosTo")
 }
 
 model VerificationCode {
@@ -85,6 +94,7 @@ model Event {
   tags        String   @default("[]")
   isPublished Boolean  @default(true)
   checkInCode String   @unique @default(cuid())
+  questions   String   @default("[]")
   organizerId String
   organizer   User     @relation("Organizer", fields: [organizerId], references: [id])
   createdAt   DateTime @default(now())
@@ -96,6 +106,8 @@ model Event {
   announcements Announcement[]
   agenda        AgendaItem[]
   connections   Connection[]
+  eventQuestions EventQuestion[]
+  meetings      Meeting[]
 }
 
 model Attendance {
@@ -110,6 +122,14 @@ model Attendance {
   checkedInAt DateTime?
   passCode    String    @unique @default(cuid())
   hidden      Boolean   @default(false)
+  seeking     String?
+  offering    String?
+  answers     String    @default("{}")
+  goalTarget  Int?
+  question    String?
+  outcome     String?
+  outcomeNote String?
+  outcomeAt   DateTime?
 
   @@unique([userId, eventId])
   @@index([eventId])
@@ -144,6 +164,9 @@ model MeetupRequest {
   note       String?
   status     String   @default("PENDING")
   createdAt  DateTime @default(now())
+  questionId String?
+  fromMet    Boolean?
+  toMet      Boolean?
 
   @@index([toId, status])
   @@index([eventId])
@@ -169,6 +192,7 @@ model AgendaItem {
   location  String?
   startsAt  DateTime
   endsAt    DateTime
+  questions EventQuestion[]
 
   @@index([eventId])
 }
@@ -185,4 +209,84 @@ model Connection {
   createdAt DateTime @default(now())
 
   @@unique([ownerId, targetId])
+}
+
+/// Questions board: STAGE = for the speakers (upvoted, ranked by the host); ROOM = ask the other guests.
+model EventQuestion {
+  id           String      @id @default(cuid())
+  eventId      String
+  event        Event       @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  authorId     String
+  author       User        @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  kind         String      @default("STAGE")
+  body         String
+  anonymous    Boolean     @default(false)
+  agendaItemId String?
+  agendaItem   AgendaItem? @relation(fields: [agendaItemId], references: [id], onDelete: SetNull)
+  pinned       Boolean     @default(false)
+  hidden       Boolean     @default(false)
+  answeredAt   DateTime?
+  createdAt    DateTime    @default(now())
+
+  votes   QuestionVote[]
+  helpers QuestionHelper[]
+
+  @@index([eventId, kind])
+}
+
+model QuestionVote {
+  id         String        @id @default(cuid())
+  questionId String
+  question   EventQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  userId     String
+  user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt  DateTime      @default(now())
+
+  @@unique([questionId, userId])
+}
+
+model QuestionHelper {
+  id         String        @id @default(cuid())
+  questionId String
+  question   EventQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  userId     String
+  user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt  DateTime      @default(now())
+
+  @@unique([questionId, userId])
+}
+
+/// "We met": one person taps "I met them", the other confirms with one tap.
+model Meeting {
+  id          String    @id @default(cuid())
+  eventId     String?
+  event       Event?    @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  requesterId String
+  requester   User      @relation("MeetingRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  otherId     String
+  other       User      @relation("MeetingOther", fields: [otherId], references: [id], onDelete: Cascade)
+  status      String    @default("PENDING")
+  via         String    @default("tap")
+  createdAt   DateTime  @default(now())
+  confirmedAt DateTime?
+
+  kudos Kudos[]
+
+  @@unique([requesterId, otherId, eventId])
+  @@index([otherId, status])
+}
+
+model Kudos {
+  id        String   @id @default(cuid())
+  meetingId String
+  meeting   Meeting  @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  fromId    String
+  from      User     @relation("KudosFrom", fields: [fromId], references: [id], onDelete: Cascade)
+  toId      String
+  to        User     @relation("KudosTo", fields: [toId], references: [id], onDelete: Cascade)
+  kind      String
+  createdAt DateTime @default(now())
+
+  @@unique([meetingId, fromId])
+  @@index([toId])
 }

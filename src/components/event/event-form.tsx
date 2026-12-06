@@ -5,7 +5,8 @@ import { createEvent, updateEvent, type ActionState } from "@/actions/events";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { TagInput } from "@/components/ui/tag-input";
-import { CATEGORIES, CITIES } from "@/lib/constants";
+import { CATEGORIES, CITIES, parseJoinQuestions } from "@/lib/constants";
+import { JoinQuestionsEditor } from "@/components/event/join-questions-editor";
 import { cn, parseList } from "@/lib/utils";
 import { Check, Upload } from "lucide-react";
 import { CategoryIcon } from "@/components/category-icon";
@@ -20,7 +21,7 @@ export const COVER_LIBRARY = [
 
 type EventData = {
   id?: string; title: string; tagline?: string | null; description: string; category: string; coverImage: string; venue: string; address?: string | null; city: string;
-  mapUrl?: string | null; startsAt: Date; endsAt: Date; capacity?: number | null; tags: string; isPublished: boolean;
+  mapUrl?: string | null; startsAt: Date; endsAt: Date; capacity?: number | null; tags: string; isPublished: boolean; questions?: string;
 };
 
 function toLocal(d: Date) {
@@ -89,6 +90,14 @@ export function EventForm({ event }: { event?: EventData }) {
           <Field label="Map link" optional><input name="mapUrl" defaultValue={event?.mapUrl ?? ""} className="input" placeholder="https://maps.app.goo.gl/…" /></Field>
         </div>
         <Field label="Capacity" hint="Leave empty for unlimited." optional><input type="number" name="capacity" min={1} defaultValue={event?.capacity ?? ""} className="input max-w-[200px]" placeholder="120" /></Field>
+      </section>
+
+      <section className="space-y-4">
+        <div>
+          <h2 className="font-display text-[24px] font-extrabold tracking-[-0.04em]">Questions for guests</h2>
+          <p className="mt-1 text-[14px] text-secondary">Every guest already tells us what they&apos;re seeking, offering and what success looks like. Add up to {5} questions of your own — answers show in your dashboard and CSV export.</p>
+        </div>
+        <JoinQuestionsEditor initial={parseJoinQuestions(event?.questions)} />
       </section>
 
       <section className="space-y-3">

@@ -2,6 +2,7 @@
  * Deterministic, explainable people-matching.
  *
  * Score = weighted sum of
+ *  - exchange:   what A is seeking, B is offering (and vice versa) — the strongest signal
  *  - fit:        A's "looking for" satisfied by B's roles / status
  *  - mutual:     B's "looking for" satisfied by A (bonus when both directions match)
  *  - complement: HIRING <-> OPEN_TO_WORK, RAISING <-> INVESTING, plus event goals
@@ -11,7 +12,7 @@
  * Every component contributes a human-readable reason, so the UI can say
  * "why you two should talk" instead of a bare percentage.
  */
-import { LOOKING_FOR, lookingForLabel, statusLabel } from "./constants";
+import { LOOKING_FOR, SO_ANSWERS, lookingForLabel, parseSO, soLabel, statusLabel, type SOItem } from "./constants";
 import { firstName, parseList } from "./utils";
 
 export type MatchProfile = {
@@ -30,6 +31,8 @@ export type MatchProfile = {
   lookingFor: string[];
   goals: string[];
   intent?: string | null;
+  seeking: SOItem[];
+  offering: SOItem[];
 };
 
 export type MatchResult = {
@@ -43,8 +46,8 @@ export type MatchResult = {
 export function toMatchProfile(u: {
   id: string; name: string; headline?: string | null; title?: string | null; company?: string | null;
   bio?: string | null; industry?: string | null; city?: string | null; status: string;
-  interests: string; skills: string; roles: string; lookingFor: string;
-}, attendance?: { goals?: string; intent?: string | null } | null): MatchProfile {
+  interests: string; skills: string; roles: string; lookingFor: string; seeking?: string; offering?: string;
+}, attendance?: { goals?: string; intent?: string | null; seeking?: string | null; offering?: string | null } | null): MatchProfile {
   return {
     id: u.id,
     name: u.name,
@@ -61,6 +64,9 @@ export function toMatchProfile(u: {
     lookingFor: parseList(u.lookingFor),
     goals: parseList(attendance?.goals ?? "[]"),
     intent: attendance?.intent ?? null,
+    // Event-specific seeking/offering override the profile when set.
+    seeking: parseSO(attendance?.seeking ?? u.seeking),
+    offering: parseSO(attendance?.offering ?? u.offering),
   };
 }
 
@@ -76,7 +82,7 @@ function tokenize(s: string): string[] {
 }
 
 function profileText(p: MatchProfile) {
-  return [p.headline, p.title, p.company, p.bio, p.industry, p.intent, ...p.interests, ...p.skills, ...p.roles].filter(Boolean).join(" ");
+  return [p.headline, p.title, p.company, p.bio, p.industry, p.intent, ...p.interests, ...p.skills, ...p.roles, ...p.seeking.map((x) => x.t), ...p.offering.map((x) => x.t)].filter(Boolean).join(" ");
 }
 
 class TfIdf {
@@ -131,6 +137,23 @@ const GOAL_COMPLEMENTS: Record<string, string[]> = {
   find_job: ["hire"], hire: ["find_job"], raise: ["invest"], invest: ["raise"], partners: ["partners"], friends: ["friends"],
 };
 
+/** Pairs of (my seek, their offer) where their offer answers my seek. */
+export function exchanges(seeking: SOItem[], offering: SOItem[]) {
+  const out: Array<{ seek: SOItem; offer: SOItem }> = [];
+  for (const seek of seeking) {
+    const offer = offering.find((o) => (SO_ANSWERS[seek.c] ?? [seek.c]).includes(o.c));
+    if (offer) out.push({ seek, offer });
+  }
+  return out;
+}
+
+/** Offer labels are written first-person ("My time & skills"); restate them for a reason sentence. */
+function offerPhrase(c: string, whose: "their" | "your") {
+  return soLabel(c, "offer").replace(/\bmy\b/gi, whose).toLowerCase();
+}
+
+function quote(t: string) { return t ? `: \u201c${t}\u201d` : ""; }
+
 function overlap<T>(a: T[], b: T[]) { return a.filter((x) => b.includes(x)); }
 
 function joinNatural(items: string[]) {
@@ -143,6 +166,24 @@ export function scorePair(me: MatchProfile, other: MatchProfile, tfidf: TfIdf): 
   const reasons: Array<{ w: number; text: string }> = [];
   let score = 0;
   const o = firstName(other.name);
+
+  // 0. Exchange: they offer what I'm seeking / I offer what they're seeking
+  const gets = exchanges(me.seeking, other.offering);
+  const gives = exchanges(other.seeking, me.offering);
+  if (gets.length) {
+    score += Math.min(0.6, 0.35 * gets.length);
+    const { seek, offer } = gets[0];
+    reasons.push({ w: 6 + gets.length, text: `${o} offers ${offerPhrase(offer.c, "their")}${quote(offer.t)} \u2014 you're seeking ${soLabel(seek.c, "seek").toLowerCase()}.` });
+  }
+  if (gives.length) {
+    score += Math.min(0.45, 0.25 * gives.length);
+    const { seek, offer } = gives[0];
+    reasons.push({ w: 5 + gives.length, text: `You can help: ${o} is seeking ${soLabel(seek.c, "seek").toLowerCase()}${quote(seek.t)} and you offer ${offerPhrase(offer.c, "your")}.` });
+  }
+  if (gets.length && gives.length) {
+    score += 0.15;
+    reasons.push({ w: 6.5, text: "Two-way exchange \u2014 you can each help the other." });
+  }
 
   // 1. Fit: what I'm looking for, they are
   const fits = me.lookingFor.filter((lf) => satisfies(lf, other));
@@ -216,16 +257,25 @@ export function scorePair(me: MatchProfile, other: MatchProfile, tfidf: TfIdf): 
     if (terms.length && reasons.length < 3) reasons.push({ w: 0.7, text: `Your profiles overlap on ${joinNatural(terms)}.` });
   }
 
-  const pct = Math.round(Math.min(1, score / 1.35) * 100);
+  // Saturating curve: more evidence keeps adding, but only a very strong two-way fit nears the top.
+  const pct = Math.min(99, Math.round((1 - Math.exp(-score / 0.9)) * 100));
   const label: MatchResult["label"] = pct >= 75 ? "Great match" : pct >= 55 ? "Strong match" : pct >= 35 ? "Good match" : "Worth meeting";
   const topReasons = reasons.sort((a, b) => b.w - a.w).slice(0, 3).map((r) => r.text);
   if (!topReasons.length) topReasons.push(other.headline ? `${o} — ${other.headline}.` : `Say hello to ${o}.`);
 
-  return { userId: other.id, score: pct, label, reasons: topReasons, icebreaker: icebreakerFor(me, other, { fits, mutual, sharedInterests }) };
+  return { userId: other.id, score: pct, label, reasons: topReasons, icebreaker: icebreakerFor(me, other, { fits, mutual, sharedInterests, gets, gives }) };
 }
 
-function icebreakerFor(me: MatchProfile, other: MatchProfile, ctx: { fits: string[]; mutual: string[]; sharedInterests: string[] }) {
+function icebreakerFor(me: MatchProfile, other: MatchProfile, ctx: { fits: string[]; mutual: string[]; sharedInterests: string[]; gets: Array<{ seek: SOItem; offer: SOItem }>; gives: Array<{ seek: SOItem; offer: SOItem }> }) {
   const o = firstName(other.name);
+  if (ctx.gets.length) {
+    const { seek, offer } = ctx.gets[0];
+    return `Hi ${o}! I saw you offer ${offer.t ? `\u201c${offer.t}\u201d` : offerPhrase(offer.c, "their")} \u2014 I'm looking for ${seek.t ? seek.t.charAt(0).toLowerCase() + seek.t.slice(1) : soLabel(seek.c, "seek").toLowerCase()}. Could we grab five minutes?`;
+  }
+  if (ctx.gives.length) {
+    const { seek } = ctx.gives[0];
+    return `Hi ${o}! You mentioned you're seeking ${seek.t ? `\u201c${seek.t}\u201d` : soLabel(seek.c, "seek").toLowerCase()} \u2014 I might be able to help. Want to chat?`;
+  }
   if (COMPLEMENTS[me.status] === other.status) {
     if (me.status === "HIRING") return `Hi ${o}! I'm building the team at ${me.company ?? "my company"} and saw you're open to new roles. What are you looking for next?`;
     if (me.status === "OPEN_TO_WORK") return `Hi ${o}! I noticed ${other.company ?? "you're"} hiring. I'd love to hear what the team is working on.`;

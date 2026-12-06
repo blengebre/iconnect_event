@@ -73,7 +73,7 @@ export default async function PassPage({ params }: { params: Promise<{ slug: str
           {!attendance.checkedInAt && <SelfCheckIn passCode={attendance.passCode} slug={slug} />}
           <PrintButton label="Print badge" />
         </div>
-        <p className="no-print mt-4 max-w-sm text-center text-[13px] text-tertiary">Show this at the door. The host scans it to check you in.</p>
+        <p className="no-print mt-4 max-w-sm text-center text-[13px] text-tertiary">Show this at the door. The host scans it to check you in — and when you meet someone, let them scan it to confirm you met. No typing, no second tap.</p>
       </div>
     </Shell>
   );

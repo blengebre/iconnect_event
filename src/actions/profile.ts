@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { requireUser, safeNext } from "@/lib/auth";
 import { saveImage } from "@/lib/upload";
-import { STATUSES } from "@/lib/constants";
+import { STATUSES, parseSO } from "@/lib/constants";
 
 const listField = z.string().transform((s) => { try { const v = JSON.parse(s); return Array.isArray(v) ? v.map(String).slice(0, 30) : []; } catch { return []; } });
 const optionalUrl = z.string().trim().transform((s) => (s && !/^https?:\/\//i.test(s) ? `https://${s}` : s)).pipe(z.string().url().or(z.literal(""))).optional();
@@ -23,6 +23,8 @@ const schema = z.object({
   skills: listField,
   roles: listField,
   lookingFor: listField,
+  seeking: z.string().optional().transform((s) => parseSO(s)),
+  offering: z.string().optional().transform((s) => parseSO(s)),
   linkedin: optionalUrl,
   website: optionalUrl,
   twitter: z.string().trim().max(60).optional(),
@@ -50,6 +52,7 @@ export async function saveProfile(_prev: ProfileState, formData: FormData): Prom
       name: d.name, headline: d.headline || null, title: d.title || null, company: d.company || null, city: d.city || null,
       industry: d.industry || null, bio: d.bio || null, status: d.status,
       interests: JSON.stringify(d.interests), skills: JSON.stringify(d.skills), roles: JSON.stringify(d.roles), lookingFor: JSON.stringify(d.lookingFor),
+      seeking: JSON.stringify(d.seeking.map((x) => ({ c: x.c, t: x.t.trim() }))), offering: JSON.stringify(d.offering.map((x) => ({ c: x.c, t: x.t.trim() }))),
       linkedin: d.linkedin || null, website: d.website || null, twitter: d.twitter || null, phone: d.phone || null,
       onboarded: true, ...(image ? { image } : {}),
     },
