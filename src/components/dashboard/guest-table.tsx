@@ -8,7 +8,7 @@ import { Badge, StatusBadge } from "@/components/ui/badge";
 import { removeGuest, setCheckedIn } from "@/actions/events";
 import { cn } from "@/lib/utils";
 
-type Row = { id: string; userId: string; name: string; image?: string | null; headline?: string | null; title?: string | null; company?: string | null; status: string; roles: string[]; intent?: string | null; joinedAt: string; checkedInAt: string | null; passCode: string; isOrganizer: boolean; answers?: Array<{ label: string; answer: string }>; seeking?: string; offering?: string; goal?: string };
+type Row = { id: string; userId: string; name: string; image?: string | null; headline?: string | null; title?: string | null; company?: string | null; status: string; roles: string[]; intent?: string | null; joinedAt: string; checkedInAt: string | null; passCode: string; isOrganizer: boolean; answers?: Array<{ label: string; answer: string }>; seeking?: string; offering?: string; goal?: string; returning?: string };
 
 export function GuestTable({ rows, slug }: { rows: Row[]; slug: string }) {
   const [q, setQ] = useState("");
@@ -27,7 +27,7 @@ export function GuestTable({ rows, slug }: { rows: Row[]; slug: string }) {
             <li key={r.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
               <Link href={`/u/${r.userId}?event=${slug}`}><Avatar name={r.name} src={r.image} size={40} /></Link>
               <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2"><Link href={`/u/${r.userId}?event=${slug}`} className="text-[15px] font-medium hover:underline">{r.name}</Link><StatusBadge status={r.status} size="xs" />{r.isOrganizer && <Badge size="xs" tone="accent">Host</Badge>}{r.roles.slice(0, 2).map((x) => <Badge key={x} size="xs">{x}</Badge>)}</div>
+                <div className="flex flex-wrap items-center gap-2"><Link href={`/u/${r.userId}?event=${slug}`} className="text-[15px] font-medium hover:underline">{r.name}</Link><StatusBadge status={r.status} size="xs" />{r.isOrganizer && <Badge size="xs" tone="accent">Host</Badge>}{r.returning && <span data-returning-chip title="Came to your events before" className="rounded-full bg-sunken px-2 py-0.5 text-[11px] font-bold text-secondary">{r.returning}</span>}{r.roles.slice(0, 2).map((x) => <Badge key={x} size="xs">{x}</Badge>)}</div>
                 <div className="truncate text-[13px] text-secondary">{r.headline || [r.title, r.company].filter(Boolean).join(" · ")}{r.intent ? ` — “${r.intent}”` : ""}</div>
                 {(r.seeking || r.offering || r.goal) && <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[12px]">{r.seeking && <span><b className="text-accent">Seeking</b> <span className="text-secondary">{r.seeking}</span></span>}{r.offering && <span><b className="text-emerald">Offering</b> <span className="text-secondary">{r.offering}</span></span>}{r.goal && <span className="text-tertiary">{r.goal}</span>}</div>}
                 {r.answers && r.answers.length > 0 && <div className="mt-1.5 flex flex-wrap gap-1.5">{r.answers.map((a) => <span key={a.label} title={a.label} className="max-w-full truncate rounded-full bg-sunken px-2 py-0.5 text-[11px]"><span className="text-tertiary">{a.label.length > 28 ? a.label.slice(0, 27) + "…" : a.label}</span> <b>{a.answer}</b></span>)}</div>}

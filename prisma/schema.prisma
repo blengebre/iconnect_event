@@ -58,6 +58,7 @@ model User {
   circles          CircleMember[]
   circleMessages   CircleMessage[]
   circleRecords    CircleRecord[]
+  circleReads      CircleRead[]
 }
 
 model VerificationCode {
@@ -341,6 +342,7 @@ model Circle {
   members  CircleMember[]
   messages CircleMessage[]
   records  CircleRecord[]
+  reads    CircleRead[]
 
   @@index([eventId])
   @@index([eventId, round])
@@ -390,4 +392,18 @@ model CircleMessage {
   createdAt DateTime @default(now())
 
   @@index([circleId, createdAt])
+}
+
+/// A guest's place in a circle's group chat after the event: what they've read, and whether they hid it.
+model CircleRead {
+  id         String   @id @default(cuid())
+  circleId   String
+  circle     Circle   @relation(fields: [circleId], references: [id], onDelete: Cascade)
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lastReadAt DateTime @default(now())
+  hidden     Boolean  @default(false)
+
+  @@unique([circleId, userId])
+  @@index([userId])
 }

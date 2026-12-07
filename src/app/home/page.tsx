@@ -8,14 +8,16 @@ import { Button } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/avatar";
 import { StatusBadge } from "@/components/ui/badge";
 import { upcomingEventsWhere } from "@/lib/events";
-import { CalendarDays, MessageCircle, Handshake, ArrowRight, Search } from "lucide-react";
+import { CalendarDays, MessageCircle, Handshake, ArrowRight, Search, CircleDashed } from "lucide-react";
 import { relativeTime, truncate, firstName } from "@/lib/utils";
 import { CITIES, STATUSES } from "@/lib/constants";
 import { StatusSwitcher } from "@/components/status-switcher";
 import { FlashToast } from "@/components/event/toasts";
 import { Suspense } from "react";
 import { getPrompts } from "@/lib/prompts";
-import { getUserStats, earnedBadges, giverScore, profileStrength } from "@/lib/gamification";
+import { getUserStats, earnedBadges, giverScore, levelOf, profileStrength } from "@/lib/gamification";
+import { LevelCard } from "@/components/levels";
+import { getGroups } from "@/lib/groups";
 import { MetButton, KudosPicker } from "@/components/met-button";
 import { OutcomePrompt, MeetupFollowup } from "@/components/prompts";
 import { StrengthMeter } from "@/components/badges";
@@ -33,7 +35,8 @@ export default async function HomePage() {
     db.meetupRequest.findMany({ where: { OR: [{ toId: user.id, status: "PENDING" }, { fromId: user.id, status: "ACCEPTED", proposedAt: { gte: new Date() } }, { toId: user.id, status: "ACCEPTED", proposedAt: { gte: new Date() } }] }, orderBy: { proposedAt: "asc" }, take: 4, include: { from: { select: { id: true, name: true, image: true } }, to: { select: { id: true, name: true, image: true } }, event: { select: { slug: true, title: true } } } }),
     db.event.findMany({ where: { ...upcomingEventsWhere(), attendances: { none: { userId: user.id } } }, orderBy: { startsAt: "asc" }, take: 6, include: { _count: { select: { attendances: true } }, attendances: { take: 4, include: { user: { select: { name: true, image: true } } } } } }),
   ]);
-  const [prompts, stats] = await Promise.all([getPrompts(user.id), getUserStats(user.id)]);
+  const [prompts, stats, allGroups] = await Promise.all([getPrompts(user.id), getUserStats(user.id), getGroups(user.id)]);
+  const groups = allGroups.filter((g) => !g.hidden).slice(0, 3);
   const badges = earnedBadges(stats).filter((b) => b.earned);
   const strength = profileStrength(user);
   const todo = prompts.confirmations.length + prompts.meetups.length + prompts.thank.length;
@@ -154,6 +157,22 @@ export default async function HomePage() {
               )}
             </Card>
 
+            {groups.length > 0 && (
+              <Card className="p-4" data-home-groups>
+                <div className="mb-3 flex items-center justify-between gap-3">
+                  <h3 className="flex items-center gap-2 text-[15px] font-semibold text-fg"><CircleDashed size={16} className="text-accent" /> Your groups</h3>
+                  <Link href="/groups" className="text-[13px] font-medium text-accent hover:underline">All</Link>
+                </div>
+                <ul className="space-y-2">{groups.map((g) => (
+                  <li key={g.id}><Link href={`/groups/${g.id}`} className="-mx-2 flex items-center gap-2.5 rounded-[12px] p-2 transition hover:bg-sunken">
+                    <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full bg-accent-tint text-[13px] font-bold text-accent">{g.people.length}</span>
+                    <div className="min-w-0 flex-1"><div className="truncate text-[14px] font-medium text-fg">{g.name} <span className="text-[11px] font-normal text-secondary">· {g.event.title}</span></div><div className="truncate text-[13px] text-secondary">{g.last ? `${g.last.mine ? "You" : g.last.sender.split(" ")[0]}: ${truncate(g.last.body, 40)}` : "Say hello"}</div></div>
+                    {g.unread > 0 && <span className="min-w-[20px] shrink-0 rounded-full bg-accent px-1.5 py-0.5 text-center text-[11px] font-bold text-white">{g.unread}</span>}
+                  </Link></li>
+                ))}</ul>
+              </Card>
+            )}
+
             <Card className="p-4">
               <div className="mb-3 flex items-center justify-between gap-3">
                 <h3 className="flex items-center gap-2 text-[15px] font-semibold text-fg"><Handshake size={16} className="text-accent" /> Meetups</h3>
@@ -184,6 +203,7 @@ export default async function HomePage() {
                   <div className="mt-1"><StatusBadge status={user.status} size="xs" showNetworking /></div>
                 </div>
               </div>
+              <div className="border-t border-separator p-4"><LevelCard level={levelOf(stats)} streak={stats.streak} self compact /></div>
               <div className="grid grid-cols-3 divide-x divide-separator border-y border-separator text-center">
                 {[["Giver score", giverScore(stats)], ["Met", stats.meetings], ["Badges", badges.length]].map(([l, v]) => (
                   <div key={l as string} className="px-1 py-3"><div className="numeral text-[22px] leading-none">{v}</div><div className="mt-1 text-[10px] font-semibold uppercase tracking-wide text-tertiary">{l}</div></div>

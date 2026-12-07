@@ -3,6 +3,7 @@ import { cache } from "react";
 import { db } from "./db";
 import { parseList } from "./utils";
 import { parseSO } from "./constants";
+import { levelFor, monthStreak, xpFor } from "./levels";
 
 export type BadgeDef = { id: string; label: string; hint: string; emoji: string; tone: "accent" | "gold" | "emerald" | "ink" | "blue" | "purple" };
 
@@ -19,12 +20,13 @@ export const BADGES: BadgeDef[] = [
   { id: "generous", label: "Generous", hint: "Gave 10 kudos", emoji: "💛", tone: "gold" },
   { id: "high_five", label: "High Five", hint: "Met everyone on your 5 to meet at an event", emoji: "🖐️", tone: "emerald" },
   { id: "full_circle", label: "Full Circle", hint: "Met everyone in your circle at an event", emoji: "⭕", tone: "purple" },
+  { id: "on_a_roll", label: "On a Roll", hint: "Went to events 3 months in a row", emoji: "🔥", tone: "accent" },
 ];
 
 /** Raw counts that drive badges and the giver score. One round-trip of parallel queries. */
 export const getUserStats = cache(async (userId: string) => {
   const [attendances, meetings, kudosReceived, kudosGiven, introKudos, helps, hosted, sharp, picks, seats, pastSeats] = await Promise.all([
-    db.attendance.findMany({ where: { userId }, select: { eventId: true, checkedInAt: true, goalTarget: true, outcome: true, event: { select: { city: true, organizerId: true } } } }),
+    db.attendance.findMany({ where: { userId }, select: { eventId: true, checkedInAt: true, goalTarget: true, outcome: true, event: { select: { city: true, organizerId: true, startsAt: true } } } }),
     db.meeting.findMany({ where: { status: "CONFIRMED", OR: [{ requesterId: userId }, { otherId: userId }] }, select: { eventId: true, requesterId: true, otherId: true } }),
     db.kudos.count({ where: { toId: userId } }),
     db.kudos.count({ where: { fromId: userId } }),
@@ -53,9 +55,14 @@ export const getUserStats = cache(async (userId: string) => {
     const others = s.ids.filter((id) => id !== userId);
     return others.length >= 2 && others.every((id) => metAt.has(`${s.eventId}:${id}`));
   }).length;
+  // Attended: joined as a guest and the event has started.
+  const now = new Date();
+  const attended = guestAttendances.filter((a) => a.event.startsAt <= now);
   return {
     highFives,
     fullCircles,
+    eventsAttended: attended.length,
+    streak: monthStreak(attended.map((a) => a.event.startsAt), now),
     eventsJoined: guestAttendances.length,
     checkins: attendances.filter((a) => a.checkedInAt).length,
     cities: new Set(attendances.map((a) => a.event.city)).size,
@@ -84,6 +91,7 @@ export function earnedBadges(s: UserStats) {
     generous: s.kudosGiven >= 10,
     high_five: s.highFives >= 1,
     full_circle: s.fullCircles >= 1,
+    on_a_roll: s.streak.best >= 3,
   };
   const progress: Record<string, [number, number]> = {
     first_checkin: [Math.min(1, s.checkins), 1], regular: [Math.min(5, s.eventsJoined), 5], connector: [Math.min(10, s.meetings), 10],
@@ -91,8 +99,14 @@ export function earnedBadges(s: UserStats) {
     sharp_question: [Math.min(5, s.topQuestionVotes), 5], helper: [Math.min(3, s.helps), 3], goal_getter: [Math.min(1, s.goalsReached), 1], generous: [Math.min(10, s.kudosGiven), 10],
     high_five: [Math.min(1, s.highFives), 1],
     full_circle: [Math.min(1, s.fullCircles), 1],
+    on_a_roll: [Math.min(3, s.streak.best), 3],
   };
   return BADGES.map((b) => ({ ...b, earned: has[b.id], progress: progress[b.id] }));
+}
+
+/** Lifetime XP and the level it puts someone at. */
+export function levelOf(s: UserStats) {
+  return levelFor(xpFor(s));
 }
 
 /** Giver score rewards helping others, not just showing up. */
