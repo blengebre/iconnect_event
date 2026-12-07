@@ -5,25 +5,26 @@ import { useEffect, useRef, useState } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 import { logout } from "@/actions/auth";
-import { CalendarDays, Compass, LogOut, MessageCircle, Settings, Users, UserRound, Handshake, Plus, CircleDashed } from "lucide-react";
+import { CalendarDays, Compass, LogOut, MessageCircle, Settings, Users, UserRound, Handshake, Plus, CircleDashed, Bell } from "lucide-react";
 import { ThemeToggle } from "@/components/theme";
 
 const links = [
   { href: "/home", label: "Home", icon: CalendarDays },
   { href: "/explore", label: "Explore", icon: Compass },
+  { href: "/notifications", label: "Alerts", icon: Bell, badge: "notifs" as const },
   { href: "/messages", label: "Messages", icon: MessageCircle, badge: "unread" as const },
   { href: "/groups", label: "Groups", icon: CircleDashed, badge: "groups" as const },
   { href: "/meetups", label: "Meetups", icon: Handshake, badge: "meetups" as const },
   { href: "/connections", label: "People", icon: Users },
 ];
 
-export function NavLinks({ unread, pendingMeetups, groups = 0, light }: { unread: number; pendingMeetups: number; groups?: number; light?: boolean }) {
+export function NavLinks({ unread, pendingMeetups, groups = 0, notifs = 0, light }: { unread: number; pendingMeetups: number; groups?: number; notifs?: number; light?: boolean }) {
   const path = usePathname();
   return (
     <nav className="hidden items-center gap-1 md:flex">
       {links.map((l) => {
         const active = path === l.href || path.startsWith(l.href + "/");
-        const count = l.badge === "unread" ? unread : l.badge === "meetups" ? pendingMeetups : l.badge === "groups" ? groups : 0;
+        const count = l.badge === "unread" ? unread : l.badge === "meetups" ? pendingMeetups : l.badge === "groups" ? groups : l.badge === "notifs" ? notifs : 0;
         return (
           <Link key={l.href} href={l.href} className={cn(
             "relative rounded-[10px] px-3 py-2 text-[14px] font-medium transition-all duration-150 ease-out",
@@ -38,13 +39,13 @@ export function NavLinks({ unread, pendingMeetups, groups = 0, light }: { unread
   );
 }
 
-export function SidebarNav({ unread, pendingMeetups, groups = 0 }: { unread: number; pendingMeetups: number; groups?: number }) {
+export function SidebarNav({ unread, pendingMeetups, groups = 0, notifs = 0 }: { unread: number; pendingMeetups: number; groups?: number; notifs?: number }) {
   const path = usePathname();
   return (
     <nav className="space-y-1">
       {links.map((l) => {
         const active = path === l.href || path.startsWith(l.href + "/");
-        const count = l.badge === "unread" ? unread : l.badge === "meetups" ? pendingMeetups : l.badge === "groups" ? groups : 0;
+        const count = l.badge === "unread" ? unread : l.badge === "meetups" ? pendingMeetups : l.badge === "groups" ? groups : l.badge === "notifs" ? notifs : 0;
         return (
           <Link key={l.href} href={l.href} className={cn(
             "group flex items-center gap-3 rounded-full px-4 py-2.5 text-[15px] font-semibold transition-all duration-150 ease-out",
@@ -67,14 +68,15 @@ export function SidebarNav({ unread, pendingMeetups, groups = 0 }: { unread: num
   );
 }
 
-export function MobileTabBar({ unread, pendingMeetups, groups = 0 }: { unread: number; pendingMeetups: number; groups?: number }) {
+export function MobileTabBar({ unread, pendingMeetups, groups = 0, notifs = 0 }: { unread: number; pendingMeetups: number; groups?: number; notifs?: number }) {
   const path = usePathname();
+  const mobileLinks = links.filter((l) => l.href !== "/connections");
   return (
     <nav className="chrome fixed inset-x-0 bottom-0 z-40 border-t border-separator pb-[env(safe-area-inset-bottom)] md:hidden no-print">
       <div className="flex items-stretch justify-around">
-        {links.map((l) => {
+        {mobileLinks.map((l) => {
           const active = path === l.href || path.startsWith(l.href + "/");
-          const count = l.badge === "unread" ? unread : l.badge === "meetups" ? pendingMeetups : l.badge === "groups" ? groups : 0;
+          const count = l.badge === "unread" ? unread : l.badge === "meetups" ? pendingMeetups : l.badge === "groups" ? groups : l.badge === "notifs" ? notifs : 0;
           return (
             <Link key={l.href} href={l.href} className={cn("relative flex flex-1 flex-col items-center gap-0.5 py-2 text-[10px] font-semibold", active ? "text-accent" : "text-secondary")}>
               <l.icon size={22} strokeWidth={active ? 2.4 : 2} />

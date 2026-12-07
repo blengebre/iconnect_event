@@ -1,17 +1,17 @@
 import Link from "next/link";
 import { Bell, Plus } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
-import { db } from "@/lib/db";
 import { Logo } from "./logo";
 import { UserMenu } from "./nav-client";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme";
+import { getUnreadCount } from "@/lib/notifications";
 
 export async function AppNav({ transparent = false }: { transparent?: boolean }) {
   const user = await getCurrentUser();
-  let unread = 0;
+  let notifs = 0;
   if (user) {
-    unread = await db.message.count({ where: { recipientId: user.id, readAt: null } });
+    notifs = await getUnreadCount(user.id);
   }
   return (
     <header className={`no-print ${transparent ? "absolute inset-x-0 top-0 z-40" : "sticky top-0 z-40 border-b border-separator bg-elevated/90 backdrop-blur-md"}`}>
@@ -25,9 +25,9 @@ export async function AppNav({ transparent = false }: { transparent?: boolean })
             <span className="hidden sm:contents"><Button href="/events/new" size="sm"><Plus size={15} strokeWidth={2.6} /> Create event</Button></span>
           )}
           {!transparent && user && (
-            <Link href="/messages" aria-label="Messages" className="relative inline-flex h-10 w-10 items-center justify-center rounded-full bg-sunken text-fg transition hover:bg-separator-strong">
+            <Link href="/notifications" aria-label="Notifications" className="relative inline-flex h-10 w-10 items-center justify-center rounded-full bg-sunken text-fg transition hover:bg-separator-strong">
               <Bell size={17} />
-              {unread > 0 && <span className="absolute -right-0.5 -top-0.5 min-w-[18px] rounded-full bg-accent px-1 text-center text-[10px] font-bold leading-[18px] text-white ring-2 ring-elevated">{unread > 9 ? "9+" : unread}</span>}
+              {notifs > 0 && <span className="absolute -right-0.5 -top-0.5 min-w-[18px] rounded-full bg-accent px-1 text-center text-[10px] font-bold leading-[18px] text-white ring-2 ring-elevated">{notifs > 9 ? "9+" : notifs}</span>}
             </Link>
           )}
 
