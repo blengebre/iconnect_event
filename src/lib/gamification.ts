@@ -23,7 +23,7 @@ export const BADGES: BadgeDef[] = [
 
 /** Raw counts that drive badges and the giver score. One round-trip of parallel queries. */
 export const getUserStats = cache(async (userId: string) => {
-  const [attendances, meetings, kudosReceived, kudosGiven, introKudos, helps, hosted, sharp, picks, seats] = await Promise.all([
+  const [attendances, meetings, kudosReceived, kudosGiven, introKudos, helps, hosted, sharp, picks, seats, pastSeats] = await Promise.all([
     db.attendance.findMany({ where: { userId }, select: { eventId: true, checkedInAt: true, goalTarget: true, outcome: true, event: { select: { city: true, organizerId: true } } } }),
     db.meeting.findMany({ where: { status: "CONFIRMED", OR: [{ requesterId: userId }, { otherId: userId }] }, select: { eventId: true, requesterId: true, otherId: true } }),
     db.kudos.count({ where: { toId: userId } }),
@@ -34,6 +34,8 @@ export const getUserStats = cache(async (userId: string) => {
     db.eventQuestion.findFirst({ where: { authorId: userId, votes: { some: {} } }, orderBy: { votes: { _count: "desc" } }, select: { _count: { select: { votes: true } } } }),
     db.meetPick.findMany({ where: { userId, status: "ACTIVE" }, select: { eventId: true, targetId: true } }),
     db.circleMember.findMany({ where: { userId, event: { circlesEnabled: true } }, select: { eventId: true, circle: { select: { members: { select: { userId: true } } } } } }),
+    // Circles from earlier rounds count too.
+    db.circleRecord.findMany({ where: { userId, event: { circlesEnabled: true } }, select: { eventId: true, circle: { select: { records: { select: { userId: true } } } } } }),
   ]);
   const guestAttendances = attendances.filter((a) => a.event.organizerId !== userId);
   const meetingsByEvent = meetings.reduce<Record<string, number>>((m, x) => { if (x.eventId) m[x.eventId] = (m[x.eventId] ?? 0) + 1; return m; }, {});
@@ -43,8 +45,12 @@ export const getUserStats = cache(async (userId: string) => {
   const picksByEvent = picks.reduce<Record<string, string[]>>((m, p) => ((m[p.eventId] ??= []).push(p.targetId), m), {});
   const highFives = Object.entries(picksByEvent).filter(([e, ids]) => ids.length >= 3 && ids.every((id) => metAt.has(`${e}:${id}`))).length;
   // Full circle: met every other person in your circle at an event (needs 2+ others).
-  const fullCircles = seats.filter((s) => {
-    const others = s.circle.members.map((m) => m.userId).filter((id) => id !== userId);
+  const groups = [
+    ...seats.map((s) => ({ eventId: s.eventId, ids: s.circle.members.map((m) => m.userId) })),
+    ...pastSeats.map((s) => ({ eventId: s.eventId, ids: s.circle.records.map((r) => r.userId) })),
+  ];
+  const fullCircles = groups.filter((s) => {
+    const others = s.ids.filter((id) => id !== userId);
     return others.length >= 2 && others.every((id) => metAt.has(`${s.eventId}:${id}`));
   }).length;
   return {

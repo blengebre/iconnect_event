@@ -2,7 +2,9 @@
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
-import { circleAccess, makeCircles, placeGuest } from "@/lib/circles";
+import { circleAccess, makeCircles, placeGuest, startNextRound } from "@/lib/circles";
+import { CHALLENGES, isChallengeId } from "@/lib/challenge-defs";
+import { parseList } from "@/lib/utils";
 import { circleName, CIRCLE_SIZES } from "@/lib/circle-groups";
 
 type Result = { ok?: boolean; error?: string };
@@ -27,7 +29,7 @@ export async function setCircles(eventId: string, enabled: boolean, size?: numbe
   const circleSize = size && (CIRCLE_SIZES as readonly number[]).includes(size) ? size : event.circleSize;
   const updated = await db.event.update({ where: { id: eventId }, data: { circlesEnabled: enabled, circleSize } });
   let made: number | undefined;
-  if (enabled && (await db.circle.count({ where: { eventId } })) === 0) made = await makeCircles(updated);
+  if (enabled && (await db.circle.count({ where: { eventId, round: updated.circleRound } })) === 0) made = await makeCircles(updated);
   refresh(event.slug);
   return { ok: true, made };
 }
@@ -59,7 +61,7 @@ export async function moveToCircle(eventId: string, userId: string, circleId: st
   const event = await hostEvent(eventId);
   if (!event) return { error: "Only the host can change circles." };
   const circle = await db.circle.findUnique({ where: { id: circleId } });
-  if (!circle || circle.eventId !== eventId) return { error: "That circle is gone. Refresh the page." };
+  if (!circle || circle.eventId !== eventId || circle.round !== event.circleRound) return { error: "That circle is gone. Refresh the page." };
   const guest = await db.attendance.findUnique({ where: { userId_eventId: { userId, eventId } } });
   if (!guest) return { error: "That guest left the event." };
   await db.circleMember.upsert({
@@ -95,9 +97,9 @@ export async function updateCircle(circleId: string, data: { spot?: string; name
 export async function addCircle(eventId: string): Promise<Result> {
   const event = await hostEvent(eventId);
   if (!event) return { error: "Only the host can change circles." };
-  const last = await db.circle.findFirst({ where: { eventId }, orderBy: { position: "desc" } });
+  const last = await db.circle.findFirst({ where: { eventId, round: event.circleRound }, orderBy: { position: "desc" } });
   const position = (last?.position ?? 0) + 1;
-  await db.circle.create({ data: { eventId, name: circleName(position), spot: `Table ${position}`, position } });
+  await db.circle.create({ data: { eventId, round: event.circleRound, name: circleName(position), spot: `Table ${position}`, position } });
   refresh(event.slug);
   return { ok: true };
 }
@@ -110,6 +112,42 @@ export async function deleteCircle(circleId: string): Promise<Result> {
   if (!event) return { error: "Only the host can change circles." };
   if (circle._count.members > 0) return { error: "Move everyone out first." };
   await db.circle.delete({ where: { id: circleId } });
+  refresh(event.slug);
+  return { ok: true };
+}
+
+const ROUND_MINUTES = [5, 10, 15, 20, 30, 45, 60];
+const minutesOrNull = (m: number | null) => (m && ROUND_MINUTES.includes(m) ? m : null);
+
+/** End this round and regroup everyone with people they haven't sat with yet. */
+export async function startRound(eventId: string, minutes: number | null): Promise<Result & { round?: number; made?: number }> {
+  const event = await hostEvent(eventId);
+  if (!event) return { error: "Only the host can change circles." };
+  if (!event.circlesEnabled) return { error: "Turn circles on first." };
+  const r = await startNextRound(event, minutesOrNull(minutes));
+  refresh(event.slug);
+  revalidatePath(`/e/${event.slug}/screen`);
+  return { ok: true, ...r };
+}
+
+/** Start, restart or stop the timer for the current round. */
+export async function setRoundTimer(eventId: string, minutes: number | null): Promise<Result> {
+  const event = await hostEvent(eventId);
+  if (!event) return { error: "Only the host can change circles." };
+  const m = minutesOrNull(minutes);
+  await db.event.update({ where: { id: eventId }, data: { circleRoundEndsAt: m ? new Date(Date.now() + m * 60e3) : null } });
+  refresh(event.slug);
+  return { ok: true };
+}
+
+/** Switch one room challenge on or off for this event. */
+export async function setChallenge(eventId: string, id: string, on: boolean): Promise<Result> {
+  const event = await hostEvent(eventId);
+  if (!event) return { error: "Only the host can change challenges." };
+  if (!isChallengeId(id)) return { error: "Unknown challenge." };
+  const off = new Set(parseList(event.challengesOff).filter(isChallengeId));
+  if (on) off.delete(id); else off.add(id);
+  await db.event.update({ where: { id: eventId }, data: { challengesOff: JSON.stringify(CHALLENGES.map((c) => c.id).filter((c) => off.has(c))) } });
   refresh(event.slug);
   return { ok: true };
 }

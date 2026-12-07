@@ -232,7 +232,7 @@ const intentsByStatus: Record<string, string[]> = {
 
 async function main() {
   console.log("Resetting database…");
-  await db.circleMessage.deleteMany(); await db.circleMember.deleteMany(); await db.circle.deleteMany();
+  await db.circleMessage.deleteMany(); await db.circleRecord.deleteMany(); await db.circleMember.deleteMany(); await db.circle.deleteMany();
   await db.meetPick.deleteMany(); await db.kudos.deleteMany(); await db.meeting.deleteMany(); await db.questionHelper.deleteMany(); await db.questionVote.deleteMany(); await db.eventQuestion.deleteMany();
   await db.connection.deleteMany(); await db.announcement.deleteMany(); await db.agendaItem.deleteMany(); await db.meetupRequest.deleteMany();
   await db.message.deleteMany(); await db.attendance.deleteMany(); await db.event.deleteMany(); await db.session.deleteMany(); await db.verificationCode.deleteMany(); await db.user.deleteMany();
@@ -497,6 +497,8 @@ async function main() {
     return made;
   };
   const mixerCircles = await seedCircles(mixer, 5);
+  // Round 1 is under way with 14 minutes on the clock (the projector screen and guests' circle cards show it).
+  await db.event.update({ where: { slug: mixer }, data: { circleRound: 1, circleRoundEndsAt: new Date(now.getTime() + 14 * 60e3), challengesOff: "[]" } });
   // One circle where everyone met everyone (a Full Circle for each of them).
   const fullCircle = mixerCircles.find((c) => !c.ids.includes(uid("meron"))) ?? mixerCircles[0];
   for (let i = 0; i < fullCircle.ids.length; i++) for (let j = i + 1; j < fullCircle.ids.length; j++) {

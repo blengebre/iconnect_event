@@ -14,6 +14,9 @@ import { Button } from "@/components/ui/button";
 import { MetButton } from "@/components/met-button";
 import { CircleHeader } from "@/components/circles/your-circle";
 import { CircleChat } from "@/components/circles/circle-chat";
+import { ChallengesCard } from "@/components/circles/challenges";
+import { RoundWatcher } from "@/components/circles/round-clock";
+import { getStandings, standingFor } from "@/lib/challenges";
 
 export const metadata = { title: "Your circle" };
 
@@ -22,9 +25,9 @@ async function loadMessages(circleId: string) {
   return rows.reverse();
 }
 
-export default async function CirclePage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ c?: string }> }) {
+export default async function CirclePage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ c?: string; past?: string }> }) {
   const { slug } = await params;
-  const { c } = await searchParams;
+  const { c, past } = await searchParams;
   const ctx = await getEventContext(slug);
   if (!ctx) notFound();
   if (!ctx.user) redirect(`/login?next=${encodeURIComponent(`/e/${slug}/circle`)}`);
@@ -34,7 +37,7 @@ export default async function CirclePage({ params, searchParams }: { params: Pro
 
   // Host: look into any circle (read the chat, post as host). No "I met" here.
   if (isOrganizer) {
-    const circles = await db.circle.findMany({ where: { eventId: event.id }, orderBy: { position: "asc" }, select: { id: true, name: true } });
+    const circles = await db.circle.findMany({ where: { eventId: event.id, round: event.circleRound }, orderBy: { position: "asc" }, select: { id: true, name: true } });
     const circle = circles.find((x) => x.id === c) ?? circles[0];
     if (!circle) {
       return (
@@ -92,10 +95,15 @@ export default async function CirclePage({ params, searchParams }: { params: Pro
       </Shell>
     );
   }
-  const messages = await loadMessages(mine.circle.id);
+  // A circle from an earlier round, if the guest picked one; its chat stays open to them.
+  const earlier = mine.earlier.find((x) => x.id === past) ?? null;
+  const chatCircle = earlier ?? mine.circle;
+  const [messages, standings] = await Promise.all([loadMessages(chatCircle.id), getStandings(event)]);
+  const standing = standingFor(standings, user.id);
   const people = Object.fromEntries([
     ...messages.map((m) => [m.sender.id, { name: m.sender.name, image: m.sender.image, host: m.sender.id === event.organizerId }] as const),
     ...mine.mates.map((m) => [m.attendee.userId, { name: m.attendee.user.name, image: m.attendee.user.image ?? null }] as const),
+    ...(earlier ? (await getAttendees(event.id)).map((a) => [a.userId, { name: a.user.name, image: a.user.image ?? null }] as const) : []),
     // The host can post in any circle, so their name and label are known even before they write.
     [event.organizerId, { name: event.organizer.name, image: event.organizer.image ?? null, host: true }] as const,
     [user.id, { name: user.name, image: user.image ?? null }] as const,
@@ -105,8 +113,10 @@ export default async function CirclePage({ params, searchParams }: { params: Pro
   return (
     <Shell wide>
       <EventSubHeader event={event} isOrganizer={false} active="circle" />
+      <RoundWatcher slug={slug} round={mine.round} endsAt={mine.endsAt?.toISOString() ?? null} />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <section data-circle className="self-start overflow-hidden rounded-[28px] border border-separator bg-elevated shadow-sm">
+        <div className="min-w-0 space-y-6">
+        <section data-circle className="overflow-hidden rounded-[28px] border border-separator bg-elevated shadow-sm">
           <CircleHeader mine={mine} />
           <ul className="divide-y divide-separator">
             {mine.mates.map((m) => {
@@ -134,8 +144,19 @@ export default async function CirclePage({ params, searchParams }: { params: Pro
           </ul>
           {phase === "upcoming" && <p className="border-t border-separator bg-sunken/60 px-5 py-3 text-[12px] text-tertiary">Once the event starts, tap “I met” as you meet each person. Your circle is done when everyone has met everyone.</p>}
         </section>
-        <ChatPanel>
-          <CircleChat circleId={mine.circle.id} circleName={mine.circle.name} meId={user.id} people={people}
+        {standing && <div id="challenges" className="scroll-mt-28"><ChallengesCard {...standing} challenges={standings.challenges} /></div>}
+        </div>
+        <ChatPanel title={earlier ? `${earlier.name} · round ${earlier.round}` : undefined} tabs={mine.earlier.length ? (
+          <div className="flex flex-wrap gap-1.5 border-b border-separator px-3 py-2">
+            {[{ id: mine.circle.id, name: mine.circle.name, round: mine.round, now: true }, ...mine.earlier.map((x) => ({ ...x, now: false })).reverse()].map((x) => (
+              <Link key={x.id} href={x.now ? `/e/${slug}/circle` : `/e/${slug}/circle?past=${x.id}`} scroll={false}
+                className={x.id === chatCircle.id ? "rounded-full bg-fg px-3 py-1 text-[12px] font-semibold text-bg" : "rounded-full bg-sunken px-3 py-1 text-[12px] font-semibold text-secondary hover:text-fg"}>
+                {x.now ? `Now · ${x.name}` : `Round ${x.round} · ${x.name}`}
+              </Link>
+            ))}
+          </div>
+        ) : undefined}>
+          <CircleChat key={chatCircle.id} circleId={chatCircle.id} circleName={chatCircle.name} meId={user.id} people={people}
             initial={messages.map((m) => ({ id: m.id, senderId: m.senderId, body: m.body, createdAt: m.createdAt.toISOString() }))} />
         </ChatPanel>
       </div>
@@ -143,10 +164,11 @@ export default async function CirclePage({ params, searchParams }: { params: Pro
   );
 }
 
-function ChatPanel({ children }: { children: React.ReactNode }) {
+function ChatPanel({ children, title, tabs }: { children: React.ReactNode; title?: string; tabs?: React.ReactNode }) {
   return (
     <section aria-label="Circle chat" className="flex h-[70dvh] min-h-[420px] flex-col overflow-hidden rounded-[28px] border border-separator bg-elevated shadow-sm lg:sticky lg:top-24">
-      <div className="flex items-center gap-2 border-b border-separator px-4 py-3 text-[15px] font-semibold"><MessageCircle size={16} className="text-accent" /> Circle chat</div>
+      <div className="flex items-center gap-2 border-b border-separator px-4 py-3 text-[15px] font-semibold"><MessageCircle size={16} className="text-accent" /> {title ?? "Circle chat"}</div>
+      {tabs}
       {children}
     </section>
   );
