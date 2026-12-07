@@ -13,7 +13,8 @@ import { SupplyDemand, Results } from "@/components/dashboard/insights";
 import { getQuestions } from "@/lib/questions";
 import { Button } from "@/components/ui/button";
 import { fiveStats } from "@/lib/five";
-import { Sparkles, Megaphone, ArrowBigUp, Download } from "lucide-react";
+import { Sparkles, Megaphone, ArrowBigUp, Download, Repeat } from "lucide-react";
+import { ordinalEvent, returningGuests } from "@/lib/returning";
 
 export default async function DashboardOverview({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -25,6 +26,12 @@ export default async function DashboardOverview({ params }: { params: Promise<{ 
     fiveStats(event.id),
   ]);
   const guests = attendees.filter((a) => a.userId !== event.organizerId);
+  const back = await returningGuests(event, guests.map((a) => a.userId));
+  const regulars = guests
+    .map((a) => ({ a, yours: back.byUser.get(a.userId)?.yours ?? 0 }))
+    .filter((x) => x.yours > 0)
+    .sort((x, y) => y.yours - x.yours)
+    .slice(0, 5);
   const metBy = meetings.reduce<Record<string, number>>((m, x) => { m[x.requesterId] = (m[x.requesterId] ?? 0) + 1; m[x.otherId] = (m[x.otherId] ?? 0) + 1; return m; }, {});
   const withGoal = guests.filter((a) => a.goalTarget);
   const goalHit = withGoal.filter((a) => (metBy[a.userId] ?? 0) >= (a.goalTarget ?? 0)).length;
@@ -109,6 +116,33 @@ export default async function DashboardOverview({ params }: { params: Promise<{ 
             <p className="mb-3 mt-0.5 text-[13px] text-secondary">Share on WhatsApp, Telegram or email. Shows a rich preview card.</p>
             <CopyField value={url} />
             <div className="mt-3 grid grid-cols-2 gap-2"><Button href={`/e/${slug}/poster`} variant="secondary" size="sm">Print QR poster</Button><Button href={`/dashboard/${slug}/announcements`} variant="secondary" size="sm"><Megaphone size={14} /> Announce</Button></div>
+          </Card>
+          <Card className="p-5" data-returning>
+            <h3 className="flex items-center gap-2 text-[15px] font-semibold"><Repeat size={15} className="text-accent" /> Returning guests</h3>
+            <p className="mt-1 text-[13px] text-secondary">
+              {back.total ? <><b className="font-semibold text-fg">{back.returning + back.regulars} of {back.total}</b> came to one of your events before.</> : "Shows once guests join."}
+            </p>
+            {back.total > 0 && (
+              <div className="mt-3">
+                <BreakdownBars total={back.total} tone="ink" data={[
+                  { label: "Regulars (3rd+ event)", value: back.regulars },
+                  { label: "Back for a 2nd event", value: back.returning },
+                  { label: "New to your events", value: back.newToYou },
+                  { label: "First event on iConnect", value: back.newToApp },
+                ]} />
+              </div>
+            )}
+            {regulars.length > 0 && (
+              <ul className="mt-4 space-y-1 border-t border-separator pt-3">
+                {regulars.map(({ a, yours }) => (
+                  <li key={a.userId}><Link href={`/u/${a.userId}?event=${slug}`} className="-mx-2 flex items-center gap-2.5 rounded-xl p-2 hover:bg-sunken">
+                    <Avatar name={a.user.name} src={a.user.image} size={30} />
+                    <span className="min-w-0 flex-1 truncate text-[14px] font-medium">{a.user.name}</span>
+                    <span className="shrink-0 rounded-full bg-sunken px-2 py-0.5 text-[11px] font-bold text-secondary">{ordinalEvent(yours + 1)}</span>
+                  </Link></li>
+                ))}
+              </ul>
+            )}
           </Card>
           <Card className="p-5">
             <div className="flex items-center justify-between"><h3 className="text-[15px] font-semibold">Recent joins</h3><Link href={`/dashboard/${slug}/guests`} className="text-[13px] font-medium text-accent hover:underline">All guests</Link></div>

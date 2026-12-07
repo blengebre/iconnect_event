@@ -17,6 +17,7 @@ import { CircleChat } from "@/components/circles/circle-chat";
 import { ChallengesCard } from "@/components/circles/challenges";
 import { RoundWatcher } from "@/components/circles/round-clock";
 import { getStandings, standingFor } from "@/lib/challenges";
+import { markGroupRead } from "@/lib/groups";
 
 export const metadata = { title: "Your circle" };
 
@@ -98,7 +99,7 @@ export default async function CirclePage({ params, searchParams }: { params: Pro
   // A circle from an earlier round, if the guest picked one; its chat stays open to them.
   const earlier = mine.earlier.find((x) => x.id === past) ?? null;
   const chatCircle = earlier ?? mine.circle;
-  const [messages, standings] = await Promise.all([loadMessages(chatCircle.id), getStandings(event)]);
+  const [messages, standings] = await Promise.all([loadMessages(chatCircle.id), getStandings(event), markGroupRead(chatCircle.id, user.id)]);
   const standing = standingFor(standings, user.id);
   const people = Object.fromEntries([
     ...messages.map((m) => [m.sender.id, { name: m.sender.name, image: m.sender.image, host: m.sender.id === event.organizerId }] as const),

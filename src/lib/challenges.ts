@@ -30,7 +30,6 @@ function rankBy<T extends { score: number; rank: number }>(rows: T[]) {
  */
 export const getStandings = cache(async (event: EventLike) => {
   const challenges = activeChallenges(event.challengesOff);
-  const on = new Set(challenges.map((c) => c.id));
   const everyone = await getAttendees(event.id);
   const guests = everyone.filter((a) => a.userId !== event.organizerId);
   const profiles = new Map(everyone.map((a) => [a.userId, toMatchProfile(a.user, a)]));

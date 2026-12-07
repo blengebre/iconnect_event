@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { circleAccess, makeCircles, placeGuest, startNextRound } from "@/lib/circles";
 import { CHALLENGES, isChallengeId } from "@/lib/challenge-defs";
+import { markGroupRead } from "@/lib/groups";
 import { parseList } from "@/lib/utils";
 import { circleName, CIRCLE_SIZES } from "@/lib/circle-groups";
 
@@ -159,5 +160,21 @@ export async function postCircleMessage(circleId: string, body: string): Promise
   const access = await circleAccess(circleId, user.id);
   if (!access) return { error: "You're not in this circle." };
   const msg = await db.circleMessage.create({ data: { circleId, senderId: user.id, body: text } });
+  await markGroupRead(circleId, user.id);
   return { ok: true, id: msg.id, createdAt: msg.createdAt.toISOString() };
+}
+
+/** Hide a group from your list (or bring it back). You stay a member and can open it any time. */
+export async function setGroupHidden(circleId: string, hidden: boolean): Promise<Result> {
+  const user = await requireUser();
+  const access = await circleAccess(circleId, user.id);
+  if (!access || access.host) return { error: "You're not in this group." };
+  await db.circleRead.upsert({
+    where: { circleId_userId: { circleId, userId: user.id } },
+    create: { circleId, userId: user.id, hidden },
+    update: { hidden },
+  });
+  revalidatePath("/groups");
+  revalidatePath(`/groups/${circleId}`);
+  return { ok: true };
 }

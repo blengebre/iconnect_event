@@ -232,7 +232,7 @@ const intentsByStatus: Record<string, string[]> = {
 
 async function main() {
   console.log("Resetting database…");
-  await db.circleMessage.deleteMany(); await db.circleRecord.deleteMany(); await db.circleMember.deleteMany(); await db.circle.deleteMany();
+  await db.circleRead.deleteMany(); await db.circleMessage.deleteMany(); await db.circleRecord.deleteMany(); await db.circleMember.deleteMany(); await db.circle.deleteMany();
   await db.meetPick.deleteMany(); await db.kudos.deleteMany(); await db.meeting.deleteMany(); await db.questionHelper.deleteMany(); await db.questionVote.deleteMany(); await db.eventQuestion.deleteMany();
   await db.connection.deleteMany(); await db.announcement.deleteMany(); await db.agendaItem.deleteMany(); await db.meetupRequest.deleteMany();
   await db.message.deleteMany(); await db.attendance.deleteMany(); await db.event.deleteMany(); await db.session.deleteMany(); await db.verificationCode.deleteMany(); await db.user.deleteMany();
@@ -438,6 +438,16 @@ async function main() {
   } else {
     await db.attendance.updateMany({ where: { eventId: eid(bf), userId: uid("dawit") }, data: { goalTarget: 3, intent: "Meet three founders who run events" } });
   }
+  // Returning guests: the demo user and Meron went to an event every month this autumn
+  // (a streak, the On a Roll badge and a few levels' worth of XP).
+  for (const [key, slugs] of [["dawit", ["fintech-night-addis", "lalibela-heritage-tourism-forum"]], ["meron", ["women-in-tech-ethiopia-meetup", "bahir-dar-agritech-expo", "addis-founders-breakfast"]]] as const) {
+    for (const slug of slugs) {
+      const ev = events.find((e) => e.slug === slug)!;
+      if (ev.startsAt > now || attendeesByEvent.get(slug)!.includes(key)) continue;
+      await db.attendance.create({ data: { userId: uid(key), eventId: eid(slug), goals: J(["meet_founders"]), checkedInAt: new Date(ev.startsAt.getTime() + 20 * 60e3) } });
+      attendeesByEvent.get(slug)!.push(key);
+    }
+  }
   // Older events: give the demo cast some history (badges, giver score).
   for (const ev of ["addis-startup-week-closing-party", "iconnect-launch-party", "addis-founders-breakfast"]) {
     const ids = attendeesByEvent.get(ev)!;
@@ -524,7 +534,26 @@ async function main() {
   const dawitCircle = coffee.find((c) => c.ids.includes(uid("dawit")));
   const other = dawitCircle?.ids.find((id) => id !== uid("dawit"));
   if (dawitCircle && other) await say(dawitCircle.id, [[other, "Looking forward to tomorrow! Anyone want to share a taxi from Bole?", 180]]);
-  console.log("Created circles");
+  // Yesterday's breakfast sat people at tables of six, and those tables kept chatting
+  // afterwards: the demo user's table shows up under Groups with unread messages.
+  const breakfast = await seedCircles("addis-founders-breakfast", 6);
+  const bfEnd = events.find((e) => e.slug === "addis-founders-breakfast")!.endsAt;
+  const sinceEnd = Math.max(30, Math.round((now.getTime() - bfEnd.getTime()) / 60e3));
+  const read = (circleId: string, userId: string, minsAgo: number) => db.circleRead.create({ data: { circleId, userId, lastReadAt: new Date(now.getTime() - minsAgo * 60e3) } });
+  const dawitTable = breakfast.find((c) => c.ids.includes(uid("dawit")));
+  if (dawitTable) {
+    const [a, b, c] = dawitTable.ids.filter((id) => id !== uid("dawit"));
+    await say(dawitTable.id, [
+      ...(a ? [[a, "Morning all — I'm the one with the green notebook, near the window.", sinceEnd + 140] as [string, string, number]] : []),
+      [uid("dawit"), "Found you! Grabbing a macchiato first.", sinceEnd + 130],
+      ...(b ? [[b, "Thanks for a great table yesterday. Here's the supplier list I promised: shared drive link coming tonight.", Math.round(sinceEnd * 0.6)] as [string, string, number]] : []),
+      ...(c ? [[c, "Same time next month? I'll bring the pilot numbers.", Math.round(sinceEnd * 0.2)] as [string, string, number]] : []),
+    ]);
+    await read(dawitTable.id, uid("dawit"), sinceEnd);
+  }
+  if (dawitCircle) await read(dawitCircle.id, uid("dawit"), 170);
+  if (meronCircle) await read(meronCircle.id, uid("meron"), 100);
+  console.log("Created circles & groups");
 
   // ---- Post-event outcomes (yesterday's breakfast + launch party) ----
   for (const ev of ["addis-founders-breakfast", "iconnect-launch-party", "addis-startup-week-closing-party"]) {

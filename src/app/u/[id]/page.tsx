@@ -16,7 +16,8 @@ import { MeetupButton } from "@/components/meetup-button";
 import { rankMatches, toMatchProfile } from "@/lib/matching";
 import { SO_ANSWERS, answerText, parseAnswers, parseJoinQuestions } from "@/lib/constants";
 import { SeekOfferView } from "@/components/so/seek-offer-view";
-import { getUserStats, earnedBadges, giverScore, profileStrength } from "@/lib/gamification";
+import { getUserStats, earnedBadges, giverScore, levelOf, profileStrength } from "@/lib/gamification";
+import { LevelCard, LevelChip } from "@/components/levels";
 import { BadgeShelf, StrengthMeter } from "@/components/badges";
 import { meetingStates, NO_MEETING } from "@/lib/meetings";
 import { MetButton } from "@/components/met-button";
@@ -53,6 +54,7 @@ export default async function ProfilePage({ params, searchParams }: { params: Pr
   const earned = badges.filter((b) => b.earned);
   const strength = profileStrength(person);
   const giver = giverScore(stats);
+  const level = levelOf(stats);
   // What they offer that answers what I seek, and what they seek that I can offer.
   const highlightOffer = isSelf ? [] : [...new Set(meProfile.seeking.flatMap((x) => SO_ANSWERS[x.c] ?? [x.c]))];
   const highlightSeek = isSelf ? [] : Object.entries(SO_ANSWERS).filter(([, offers]) => meProfile.offering.some((o) => offers.includes(o.c))).map(([k]) => k);
@@ -87,6 +89,7 @@ export default async function ProfilePage({ params, searchParams }: { params: Pr
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="font-display text-[36px] font-extrabold tracking-[-0.04em]">{person.name}</h1>
                 <StatusBadge status={person.status} />
+                <LevelChip level={level} />
               </div>
               {person.headline && <p className="mt-1 text-[17px] text-fg/90">{person.headline}</p>}
               <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[14px] text-secondary">
@@ -147,6 +150,7 @@ export default async function ProfilePage({ params, searchParams }: { params: Pr
           </div>
           <div className="space-y-6">
             <Card className="overflow-hidden">
+              <div className="border-b border-separator"><LevelCard level={level} streak={stats.streak} self={isSelf} /></div>
               <div className="grid grid-cols-3 divide-x divide-separator border-b border-separator text-center">
                 {[["Giver score", giver], ["Met", stats.meetings], ["Kudos", stats.kudosReceived]].map(([l, v]) => (
                   <div key={l as string} className="px-2 py-4"><div className="numeral text-[26px] leading-none">{v}</div><div className="mt-1 text-[11px] font-semibold uppercase tracking-wide text-tertiary">{l}</div></div>
