@@ -1,18 +1,31 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { db } from "@/lib/db";
+import { getCurrentUser } from "@/lib/auth";
 import { Shell } from "@/components/nav/shell";
 import { EventCard } from "@/components/event/event-card";
 import { EmptyState } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { CATEGORIES, CITIES } from "@/lib/constants";
 import { cn } from "@/lib/utils";
-import { CalendarDays, Search } from "lucide-react";
+import { CalendarDays, Search, ArrowRight } from "lucide-react";
 import { CategoryIcon } from "@/components/category-icon";
 
-export const metadata = { title: "Explore events" };
+export async function generateMetadata({ searchParams }: { searchParams: Promise<{ category?: string; city?: string }> }): Promise<Metadata> {
+  const sp = await searchParams;
+  const cat = CATEGORIES.find((c) => c.id === sp.category);
+  const parts = [cat?.label, sp.city, "Events"].filter(Boolean);
+  const title = parts.join(" ") + " — Explore";
+  const description = `Discover ${cat?.label?.toLowerCase() ?? ""} events${sp.city ? ` in ${sp.city}` : " across Ethiopia"}. Free to browse, easy to join.`;
+  return {
+    title,
+    description,
+    openGraph: { title, description, type: "website" },
+  };
+}
 
 export default async function ExplorePage({ searchParams }: { searchParams: Promise<{ category?: string; city?: string; when?: string; q?: string }> }) {
-  const sp = await searchParams;
+  const [sp, user] = await Promise.all([searchParams, getCurrentUser()]);
   const showPast = sp.when === "past";
   const q = sp.q?.trim().toLowerCase() || "";
   const found = await db.event.findMany({
@@ -72,6 +85,13 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
         <EmptyState icon={<CalendarDays size={22} />} title="No events match" body="Try another category or city, or host one yourself." action={<Button href="/events/new">Host an event</Button>} />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{events.map((e, i) => <EventCard key={e.id} event={e} priority={i < 3} />)}</div>
+      )}
+      {!user && events.length > 0 && (
+        <section className="mt-12 rounded-[28px] bg-accent-tint p-8 text-center">
+          <h2 className="font-display text-[28px] font-extrabold tracking-[-0.04em]">Join the community</h2>
+          <p className="mx-auto mt-2 max-w-md text-[15px] text-secondary">Sign up for free to get matched with the right people, save events, and check in with a QR code.</p>
+          <Button href="/signup" size="lg" className="mt-5">Get started <ArrowRight size={16} /></Button>
+        </section>
       )}
     </Shell>
   );
