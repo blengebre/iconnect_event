@@ -578,6 +578,27 @@ async function main() {
     await meet("dawit", other, "addis-founders-breakfast", 45, "Coffee corner", "Five minutes after the prompt cards", "ACCEPTED");
   }
   console.log("Created outcomes");
+
+  // --- Notifications for the demo user (Dawit) ---
+  const demoId = uid("dawit");
+  const notifs = [
+    { userId: demoId, kind: "event_joined", title: "New attendee", body: "Hanna Tesfaye joined Addis Founders Breakfast", href: `/dashboard/addis-founders-breakfast`, imageUrl: av("hanna"), createdAt: daysAgo(1, 8, 12) },
+    { userId: demoId, kind: "meeting_confirmed", title: "Meeting confirmed", body: "Kaleb Girma confirmed your 1:1 at table 5", href: `/e/addis-founders-breakfast/connect`, imageUrl: av("kaleb"), createdAt: daysAgo(1, 9, 5) },
+    { userId: demoId, kind: "kudos", title: "Kudos received!", body: "Selamawit Bekele gave you kudos: Great Connector", href: `/e/addis-founders-breakfast/connect`, imageUrl: av("selam"), createdAt: daysAgo(0, 10, 30) },
+    { userId: demoId, kind: "new_message", title: "New message", body: "Meron Tadesse: Hey Dawit, great event yesterday! Wanted to follow up on…", href: `/messages`, imageUrl: av("meron"), createdAt: daysAgo(0, 11, 15) },
+    { userId: demoId, kind: "circle_match", title: "Circle formed!", body: "You're in Circle: Innovators for iConnect Launch Party", href: `/e/iconnect-launch-party/circle`, createdAt: daysAgo(0, 14, 0) },
+    { userId: demoId, kind: "event_joined", title: "New attendee", body: "Liya Mekonnen joined iConnect Launch Party", href: `/dashboard/iconnect-launch-party`, imageUrl: av("liya"), createdAt: daysAgo(0, 15, 20) },
+    { userId: demoId, kind: "meetup_accepted", title: "Meetup accepted", body: "Yonas Haile accepted your meetup for Addis Startup Week Closing Party", href: `/e/addis-startup-week-closing-party/connect`, imageUrl: av("yonas"), createdAt: daysAgo(0, 16, 45) },
+    { userId: demoId, kind: "event_joined", title: "New attendee", body: "Bereket Assefa joined Addis Startup Week Closing Party", href: `/dashboard/addis-startup-week-closing-party`, imageUrl: av("bereket") },
+  ];
+  for (const n of notifs) {
+    await db.notification.create({ data: n });
+  }
+  // Mark the first three as already read
+  const created = await db.notification.findMany({ where: { userId: demoId }, orderBy: { createdAt: "asc" }, take: 3 });
+  for (const c of created) await db.notification.update({ where: { id: c.id }, data: { readAt: new Date() } });
+  console.log("Created notifications");
+
   console.log(`\nDone. Log in as demo@iconnect.events / ${PASSWORD} (every seeded account uses the same password).`);
 }
 

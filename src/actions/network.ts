@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { KUDOS, OUTCOMES } from "@/lib/constants";
+import { notify } from "@/lib/notifications";
 
 type Result = { ok?: boolean; error?: string; status?: "PENDING" | "CONFIRMED" };
 
@@ -37,9 +38,16 @@ async function recordMet(userId: string, otherId: string, eventId: string, via: 
     if (existing.status === "DECLINED") await db.meeting.update({ where: { id: existing.id }, data: { status: "PENDING", createdAt: new Date() } });
     return { ok: true, status: "PENDING" };
   }
-  await db.meeting.create({
+  const newMeeting = await db.meeting.create({
     data: { eventId, requesterId: userId, otherId, via, status: confirmNow ? "CONFIRMED" : "PENDING", confirmedAt: confirmNow ? new Date() : null },
   });
+  const requesterUser = await db.user.findUnique({ where: { id: userId }, select: { name: true, image: true } });
+  const ev = await db.event.findUnique({ where: { id: eventId }, select: { slug: true, title: true } });
+  if (confirmNow) {
+    notify(otherId, "meeting_confirmed", { title: "Meeting confirmed!", body: `You and ${requesterUser?.name ?? "someone"} confirmed you met at ${ev?.title ?? "an event"}.`, href: `/e/${ev?.slug}`, imageUrl: requesterUser?.image });
+  } else {
+    notify(otherId, "meeting_request", { title: `${requesterUser?.name ?? "Someone"} says you met`, body: `Confirm to count it toward your goals at ${ev?.title ?? "an event"}.`, href: "/home", imageUrl: requesterUser?.image });
+  }
   return { ok: true, status: confirmNow ? "CONFIRMED" : "PENDING" };
 }
 
@@ -63,9 +71,12 @@ export async function metByPass(passCode: string): Promise<Result> {
 
 export async function respondMeeting(id: string, confirm: boolean): Promise<Result> {
   const user = await requireUser();
-  const m = await db.meeting.findUnique({ where: { id }, include: { event: { select: { slug: true } } } });
+  const m = await db.meeting.findUnique({ where: { id }, include: { event: { select: { slug: true, title: true } }, requester: { select: { name: true } } } });
   if (!m || m.otherId !== user.id || m.status !== "PENDING") return { error: "Nothing to confirm." };
   await db.meeting.update({ where: { id }, data: confirm ? { status: "CONFIRMED", confirmedAt: new Date() } : { status: "DECLINED" } });
+  if (confirm) {
+    notify(m.requesterId, "meeting_confirmed", { title: "Meeting confirmed!", body: `${user.name} confirmed you met at ${m.event?.title ?? "an event"}.`, href: m.event ? `/e/${m.event.slug}` : "/home", imageUrl: user.image });
+  }
   refresh(m.event?.slug);
   return { ok: true, status: confirm ? "CONFIRMED" : undefined };
 }
@@ -81,6 +92,8 @@ export async function giveKudos(meetingId: string, kind: string): Promise<Result
     create: { meetingId, fromId: user.id, toId, kind },
     update: { kind },
   });
+  const kudoLabel = KUDOS.find((k) => k.id === kind)?.label ?? kind;
+  notify(toId, "kudos", { title: `${user.name} sent you kudos`, body: `"${kudoLabel}" — keep up the great work!`, href: `/u/${toId}`, imageUrl: user.image });
   refresh(m.event?.slug);
   return { ok: true };
 }

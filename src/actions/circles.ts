@@ -7,6 +7,7 @@ import { CHALLENGES, isChallengeId } from "@/lib/challenge-defs";
 import { markGroupRead } from "@/lib/groups";
 import { parseList } from "@/lib/utils";
 import { circleName, CIRCLE_SIZES } from "@/lib/circle-groups";
+import { notifyMany } from "@/lib/notifications";
 
 type Result = { ok?: boolean; error?: string };
 
@@ -30,7 +31,13 @@ export async function setCircles(eventId: string, enabled: boolean, size?: numbe
   const circleSize = size && (CIRCLE_SIZES as readonly number[]).includes(size) ? size : event.circleSize;
   const updated = await db.event.update({ where: { id: eventId }, data: { circlesEnabled: enabled, circleSize } });
   let made: number | undefined;
-  if (enabled && (await db.circle.count({ where: { eventId, round: updated.circleRound } })) === 0) made = await makeCircles(updated);
+  if (enabled && (await db.circle.count({ where: { eventId, round: updated.circleRound } })) === 0) {
+    made = await makeCircles(updated);
+    if (made) {
+      const members = await db.circleMember.findMany({ where: { eventId }, select: { userId: true } });
+      notifyMany(members.map((m) => m.userId), "circle_match", { title: "You've been placed in a circle!", body: `Your group at ${event.title} is ready. Meet your circle now.`, href: `/e/${event.slug}/circle` });
+    }
+  }
   refresh(event.slug);
   return { ok: true, made };
 }

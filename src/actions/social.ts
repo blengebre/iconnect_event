@@ -2,6 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
+import { notify } from "@/lib/notifications";
 
 /** Two users can interact only if they share at least one event. */
 export async function sharesEvent(a: string, b: string) {
@@ -19,6 +20,7 @@ export async function sendMessage(recipientId: string, body: string, eventId?: s
   if (!text) return { error: "Empty message." };
   if (!(await sharesEvent(user.id, recipientId))) return { error: "You can only message people from your events." };
   const msg = await db.message.create({ data: { senderId: user.id, recipientId, body: text, eventId: eventId || null } });
+  notify(recipientId, "new_message", { title: `${user.name} sent you a message`, body: text.length > 80 ? text.slice(0, 77) + "…" : text, href: `/messages/${user.id}`, imageUrl: user.image });
   return { ok: true, id: msg.id };
 }
 
@@ -54,6 +56,9 @@ export async function respondMeetup(id: string, status: "ACCEPTED" | "DECLINED" 
   const other = m.fromId === user.id ? m.toId : m.fromId;
   const text = status === "ACCEPTED" ? `Accepted your meetup at ${m.spot}. See you there!` : status === "DECLINED" ? `Sorry, I can't make the meetup at ${m.spot}.` : `Cancelled the meetup at ${m.spot}.`;
   await db.message.create({ data: { senderId: user.id, recipientId: other, eventId: m.eventId, body: text } });
+  if (status === "ACCEPTED") {
+    notify(other, "meetup_accepted", { title: `${user.name} accepted your meetup`, body: `See you at ${m.spot}!`, href: "/meetups", imageUrl: user.image });
+  }
   revalidatePath("/meetups");
 }
 

@@ -7,6 +7,7 @@ import { requireOnboardedUser, requireUser } from "@/lib/auth";
 import { saveImage } from "@/lib/upload";
 import { CATEGORIES, parseJoinQuestions, parseSO, type JoinAnswers } from "@/lib/constants";
 import { slugify } from "@/lib/utils";
+import { notify } from "@/lib/notifications";
 
 export type ActionState = { error?: string; ok?: boolean };
 
@@ -165,6 +166,9 @@ export async function joinEvent(_prev: ActionState, formData: FormData): Promise
   // The join question goes straight onto the questions board so others can upvote or help.
   if (question && question.length >= 5 && question !== before?.question) {
     await db.eventQuestion.create({ data: { eventId: event.id, authorId: user.id, kind: questionKind, body: question } });
+  }
+  if (!before && event.organizerId !== user.id) {
+    notify(event.organizerId, "event_joined", { title: "New attendee", body: `${user.name ?? "Someone"} joined ${event.title}`, href: `/dashboard/${event.slug}`, imageUrl: user.image });
   }
   revalidatePath(`/e/${slug}`, "layout");
   revalidatePath(`/dashboard/${slug}`, "layout");

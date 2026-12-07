@@ -59,6 +59,7 @@ model User {
   circleMessages   CircleMessage[]
   circleRecords    CircleRecord[]
   circleReads      CircleRead[]
+  notifications    Notification[]
 }
 
 model VerificationCode {
@@ -406,4 +407,21 @@ model CircleRead {
 
   @@unique([circleId, userId])
   @@index([userId])
+}
+
+/// In-app notifications: a feed of things that happened to the user.
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      String
+  title     String
+  body      String
+  href      String?
+  imageUrl  String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, readAt])
+  @@index([userId, createdAt])
 }
