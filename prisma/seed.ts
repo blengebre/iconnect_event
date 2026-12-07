@@ -11,7 +11,8 @@ const PASSWORD = "iconnect2026";
 let seed = 20260920;
 const rand = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
 const pick = <T,>(arr: T[], n: number) => { const a = [...arr]; const out: T[] = []; while (out.length < n && a.length) out.push(a.splice(Math.floor(rand() * a.length), 1)[0]); return out; };
-const at = (y: number, m: number, d: number, h: number, min = 0) => new Date(y, m - 1, d, h, min);
+const daysAgo = (n: number, h: number, m = 0) => { const d = new Date(now); d.setDate(d.getDate() - n); d.setHours(h, m, 0, 0); return d; };
+const daysOut = (n: number, h: number, m = 0) => { const d = new Date(now); d.setDate(d.getDate() + n); d.setHours(h, m, 0, 0); return d; };
 const J = (a: string[]) => JSON.stringify(a);
 const av = (k: string) => `/images/avatars/${k}.jpg`;
 const cv = (k: string) => `/images/covers/${k}.jpg`;
@@ -121,79 +122,79 @@ const events: E[] = [
     slug: "meskel-eve-bonfire-networking", title: "Meskel Eve Bonfire & Networking", tagline: "Demera, candles, and the whole Addis tech scene in one square.",
     description: "Before the big bonfire at Meskel Square, we gather the tech and creative community for an early evening of networking with a view of the demera.\n\nOpen to everyone: founders, engineers, designers, creators, students. Wear white if you like. We'll have a spot marked with iConnect flags on the eastern stands.\n\nJoin via the QR so you can see who's coming and find your people in the crowd.",
     category: "social", cover: "meskel-square", venue: "Meskel Square, Eastern stands", address: "Meskel Square", city: "Addis Ababa", tags: ["meskel", "community", "outdoors"], organizer: "dawit", guests: 22,
-    startsAt: at(2026, 9, 26, 16, 0), endsAt: at(2026, 9, 26, 19, 30),
+    startsAt: daysAgo(49, 16, 0), endsAt: daysAgo(49, 19, 30),
     announcements: [["Look for the green iConnect flags on the eastern stands. We're near the top, row 14.", true]],
   },
   {
-    slug: "women-in-tech-ethiopia-meetup", title: "Women in Tech Ethiopia — October Meetup", tagline: "Talks, mentoring circles and hiring tables, every first Saturday.",
+    slug: "women-in-tech-ethiopia-meetup", title: "Women in Tech Ethiopia — Monthly Meetup", tagline: "Talks, mentoring circles and hiring tables, every first Saturday.",
     description: "Our monthly meetup for women building, designing, researching and leading in Ethiopian tech.\n\nThis month: a talk on negotiating your first senior role, three mentoring circles (engineering, product, founding), and a hiring table where companies that are actively hiring can meet candidates.\n\nAllies welcome at the hiring table and the talk. Mentoring circles are for women only.",
     category: "tech", cover: "women-in-tech", venue: "iceaddis", address: "Bole Road, next to Millennium Hall", city: "Addis Ababa", capacity: 80, tags: ["women in tech", "mentoring", "hiring"], organizer: "selam", guests: 18,
-    startsAt: at(2026, 10, 3, 14, 0), endsAt: at(2026, 10, 3, 17, 30),
+    startsAt: daysAgo(42, 14, 0), endsAt: daysAgo(42, 17, 30),
     agenda: [["Talk: Negotiating your first senior role", 0, 0.75, "Rahel Demissie", "Main hall"], ["Mentoring circles", 0.75, 2, undefined, "Breakout rooms"], ["Hiring table & open networking", 2, 3.5, undefined, "Courtyard"]],
   },
   {
     slug: "addis-tech-summit-2026", title: "Addis Tech Summit 2026", tagline: "Two days, 1,200 people, everyone who's building something in Ethiopia.",
     description: "The largest gathering of Ethiopia's technology ecosystem. Keynotes from founders who've scaled across Africa, a startup expo with 60 booths, investor office hours, and a hiring hall with 30 companies.\n\nDay one is talks and the expo. Day two is workshops and one-on-one meetings.\n\nWith iConnect, you can see the guest list before you arrive, book meetups at specific booths, and get matched with the people you should meet across both days.",
     category: "tech", cover: "addis-skyline-night", venue: "Millennium Hall", address: "Bole Road", city: "Addis Ababa", capacity: 1200, tags: ["summit", "startups", "hiring", "investors"], organizer: "dawit", guests: 28,
-    startsAt: at(2026, 10, 8, 8, 30), endsAt: at(2026, 10, 9, 18, 0),
+    startsAt: daysAgo(35, 8, 30), endsAt: daysAgo(34, 18, 0),
     agenda: [["Registration & coffee", 0, 1, undefined, "Main entrance"], ["Opening keynote: Building for the next 100 million users", 1, 1.75, "Meron Tadesse", "Main stage"], ["Panel: Payments interoperability in Ethiopia", 2, 3, "Henok Mulugeta, Samuel Worku", "Main stage"], ["Startup expo opens", 3, 9, undefined, "Expo hall"], ["Investor office hours", 4, 7, undefined, "Room B"], ["Day 2: Workshops", 24, 30, undefined, "Rooms A–D"]],
-    announcements: [["Early-bird registration closes Oct 1. Tell your team to join via the link so they show up on the guest list.", true]],
+    announcements: [["Early-bird registration closes soon. Tell your team to join via the link so they show up on the guest list.", true]],
   },
   {
     slug: "entoto-sunrise-hike-network", title: "Entoto Sunrise Hike & Network", tagline: "Two hours uphill with people worth talking to.",
     description: "We meet at the Entoto Park gate at 6:15, walk up through the eucalyptus to the viewpoint, and have coffee and breakfast at the top while the city wakes up.\n\nGreat for people who hate loud networking events. The conversations on the way up are the point. Moderate pace, about 6km round trip.\n\nBring water, a light jacket, and something you want advice on.",
     category: "outdoors", cover: "entoto-view", venue: "Entoto Park, Main gate", address: "Entoto Road", city: "Addis Ababa", capacity: 30, tags: ["hiking", "morning", "small group"], organizer: "liya", guests: 14,
-    startsAt: at(2026, 10, 11, 6, 15), endsAt: at(2026, 10, 11, 9, 30),
+    startsAt: daysAgo(32, 6, 15), endsAt: daysAgo(32, 9, 30),
   },
   {
     slug: "design-addis-product-design-meetup", title: "Design Addis: Product Design Meetup", tagline: "Critique night. Bring a screen, leave with better ones.",
     description: "A working session for product and brand designers. Three teams show live work — a mobile banking onboarding flow, a logistics dispatch dashboard, and a coffee export brand — and the room critiques.\n\nEngineers who care about design are very welcome; half the best feedback usually comes from you.\n\nAfterwards: pizza, and a Figma plugin swap.",
     category: "design", cover: "wireframes", venue: "ALX Tech Hub", address: "Bole Medhanialem", city: "Addis Ababa", capacity: 50, tags: ["design", "critique", "figma"], organizer: "selam", guests: 15,
-    startsAt: at(2026, 10, 15, 18, 0), endsAt: at(2026, 10, 15, 21, 0),
+    startsAt: daysAgo(21, 18, 0), endsAt: daysAgo(21, 21, 0),
     agenda: [["Critique 1: Mobile banking onboarding", 0, 0.75, "Selamawit Bekele"], ["Critique 2: Dispatch dashboard", 0.75, 1.5, "Hanna Tesfaye"], ["Critique 3: Coffee export brand", 1.5, 2.25, "Tsion Fikre"], ["Pizza & plugin swap", 2.25, 3]],
   },
   {
     slug: "taste-of-addis-culinary-founders-dinner", title: "Taste of Addis: Culinary Founders Dinner", tagline: "A long table, a big mesob, and the people reinventing Ethiopian food.",
     description: "Restaurant owners, food-tech founders, coffee exporters, chefs and the investors who love them, around one long table.\n\nWe eat family style — a proper mesob with doro wat, kitfo, shiro and fresh injera — and every course comes with a two-minute story from someone at the table.\n\nSeats are limited to 36. Tell us what you're working on when you join so we can seat you next to the right person.",
     category: "culture", cover: "injera", venue: "Kategna Restaurant", address: "Bole, behind Edna Mall", city: "Addis Ababa", capacity: 36, tags: ["food", "dinner", "founders"], organizer: "girma", guests: 13,
-    startsAt: at(2026, 10, 17, 19, 0), endsAt: at(2026, 10, 17, 22, 30),
+    startsAt: daysAgo(17, 19, 0), endsAt: daysAgo(17, 22, 30),
   },
   {
     slug: "fintech-night-addis", title: "Fintech Night Addis", tagline: "Payments, lending, remittances — and everyone building them.",
     description: "A monthly evening for the fintech community. This edition: interoperability and what the new national switch means for startups, a fireside chat with a mobile money product lead, and a demo corner for early-stage teams.\n\nBanks, telcos, startups and regulators all show up. Come with questions.",
     category: "business", cover: "addis-lights", venue: "Hyatt Regency Addis, Rooftop", address: "Meskel Square", city: "Addis Ababa", capacity: 150, tags: ["fintech", "payments", "regulation"], organizer: "henok", guests: 20,
-    startsAt: at(2026, 10, 22, 18, 30), endsAt: at(2026, 10, 22, 21, 30),
+    startsAt: daysAgo(14, 18, 30), endsAt: daysAgo(14, 21, 30),
     agenda: [["Fireside: Merchant payments at scale", 0.25, 1, "Henok Mulugeta, Samuel Worku", "Rooftop stage"], ["Demo corner", 1, 2, undefined, "East side"], ["Networking", 2, 3, undefined, "Rooftop"]],
   },
   {
     slug: "bahir-dar-agritech-expo", title: "Bahir Dar AgriTech Expo", tagline: "Where farmers, founders and funders meet on the shores of Lake Tana.",
     description: "Two days of demos and deals for agricultural technology in the Amhara region. Drone mapping, cold chain, USSD marketplaces, irrigation sensors, and the cooperatives that use them.\n\nDay one: expo and field visits to two cooperatives outside the city. Day two: investor matchmaking and a policy roundtable with the regional bureau.\n\nTransport from Addis available; ask the organizer.",
     category: "impact", cover: "bahirdar-lake", venue: "Bahir Dar University, Peda Campus", address: "Bahir Dar", city: "Bahir Dar", tags: ["agritech", "expo", "cooperatives"], organizer: "yonas", guests: 12,
-    startsAt: at(2026, 10, 29, 9, 0), endsAt: at(2026, 10, 30, 17, 0),
+    startsAt: daysAgo(7, 9, 0), endsAt: daysAgo(6, 17, 0),
   },
   {
     slug: "lake-hawassa-startup-retreat", title: "Lake Hawassa Startup Retreat", tagline: "Three days by the lake to work on the business, not in it.",
-    description: "Twenty founders, a lakeside resort, and a schedule built around deep work and honest conversations.\n\nMornings are silent work blocks. Afternoons are peer sessions — pricing, hiring, fundraising — led by founders who've done it. Evenings are fish at the lake and nothing structured.\n\nApplications close October 20. You'll be matched with a peer group of four before you arrive.",
+    description: "Twenty founders, a lakeside resort, and a schedule built around deep work and honest conversations.\n\nMornings are silent work blocks. Afternoons are peer sessions — pricing, hiring, fundraising — led by founders who've done it. Evenings are fish at the lake and nothing structured.\n\nApplications close three days before. You'll be matched with a peer group of four before you arrive.",
     category: "tech", cover: "hawassa-sunset", venue: "Haile Resort Hawassa", address: "Lakeside, Hawassa", city: "Hawassa", capacity: 24, tags: ["retreat", "founders", "deep work"], organizer: "martha", guests: 11,
-    startsAt: at(2026, 11, 6, 15, 0), endsAt: at(2026, 11, 8, 12, 0),
+    startsAt: daysOut(3, 15, 0), endsAt: daysOut(5, 12, 0),
   },
   {
     slug: "great-ethiopian-run-warm-up-social", title: "Great Ethiopian Run Warm-up Social", tagline: "Pre-race pasta night for the startup runners.",
     description: "The night before the 10k, we carb-load together. Runners from tech companies across Addis, plus anyone cheering. Swap bibs, plan meeting points, and talk about anything but work for once.\n\nWear your company shirt if you have one. Prize for the best one.",
     category: "outdoors", cover: "friends-outside", venue: "Ghion Hotel, Garden", address: "Ras Desta Damtew Street", city: "Addis Ababa", tags: ["running", "social", "10k"], organizer: "liya", guests: 12,
-    startsAt: at(2026, 11, 14, 18, 0), endsAt: at(2026, 11, 14, 21, 0),
+    startsAt: daysOut(8, 18, 0), endsAt: daysOut(8, 21, 0),
   },
   {
     slug: "lalibela-heritage-tourism-forum", title: "Lalibela Heritage & Tourism Forum", tagline: "Building the future of Ethiopian tourism, in the town that defines it.",
     description: "Tour operators, hoteliers, guides, travel-tech founders and heritage experts gather in Lalibela for a day on the future of tourism after the reopening.\n\nSessions on digital booking, responsible tourism, guide training, and what international travelers actually search for. Ends with a guided walk to Bete Giyorgis at golden hour.",
     category: "culture", cover: "lalibela", venue: "Maribela Hotel, Conference room", address: "Lalibela", city: "Lalibela", tags: ["tourism", "heritage", "travel tech"], organizer: "sara", guests: 10,
-    startsAt: at(2026, 11, 20, 9, 0), endsAt: at(2026, 11, 20, 18, 0),
+    startsAt: daysOut(13, 9, 0), endsAt: daysOut(13, 18, 0),
   },
   {
     slug: "addis-startup-week-closing-party", title: "Addis Startup Week — Closing Party", tagline: "Five days of talks, one night to celebrate.",
     description: "The closing party for Addis Startup Week 2026. Music, drinks and 300 people from every corner of the ecosystem.\n\nThanks to everyone who came, spoke and volunteered. See you next year.",
     category: "social", cover: "party-lights", venue: "Skylight Hotel, Terrace", address: "Bole Airport Road", city: "Addis Ababa", tags: ["party", "startup week"], organizer: "dawit", guests: 26,
-    startsAt: at(2026, 8, 28, 19, 0), endsAt: at(2026, 8, 28, 23, 30),
+    startsAt: daysAgo(70, 19, 0), endsAt: daysAgo(70, 23, 30),
   },
   {
     slug: "addis-founders-breakfast", title: "Addis Founders Breakfast", tagline: "Firfir, coffee and forty founders before the workday starts.",
@@ -205,7 +206,7 @@ const events: E[] = [
     slug: "iconnect-launch-party", title: "iConnect Launch Party", tagline: "The first event where everyone already knew who to talk to.",
     description: "We launched iConnect with 60 friends of the project. Every guest joined by scanning the QR at the door, and by the end of the night 41 meetups had been set up in the app.\n\nThank you for being early.",
     category: "social", cover: "toast", venue: "Fendika Cultural Center", address: "Kazanchis", city: "Addis Ababa", tags: ["launch", "community"], organizer: "dawit", guests: 20,
-    startsAt: at(2026, 9, 5, 18, 30), endsAt: at(2026, 9, 5, 22, 0),
+    startsAt: daysAgo(63, 18, 30), endsAt: daysAgo(63, 22, 0),
   },
 ];
 
@@ -377,7 +378,7 @@ async function main() {
   const save = async (owner: string, target: string, event: string, note: string) => db.connection.create({ data: { ownerId: uid(owner), targetId: uid(target), eventId: eid(event), note } });
   await save("dawit", "meron", "ethiopian-diaspora-investor-mixer", "Wants intros to fintech + agritech founders. Cheques $25–100k. Follow up after Meskel.");
   await save("dawit", "hanna", "iconnect-launch-party", "Hiring backend. Introduced her to Kaleb — check if it worked out.");
-  await save("dawit", "samuel", "iconnect-launch-party", "Could sponsor the summit hiring hall. Ask in October.");
+  await save("dawit", "samuel", "iconnect-launch-party", "Could sponsor the summit hiring hall. Ask before the summit.");
   await save("dawit", "sofia", "addis-startup-week-closing-party", "Offered a free legal clinic at the next meetup.");
   await save("meron", "yonas", "ethiopian-diaspora-investor-mixer", "Field visit at Bahir Dar expo. Ask for the cold-chain numbers.");
   await save("hanna", "kaleb", "ethiopian-diaspora-investor-mixer", "Strong. Terrace chat went well. Send offer draft Monday.");
