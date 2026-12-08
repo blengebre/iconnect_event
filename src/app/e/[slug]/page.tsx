@@ -153,7 +153,6 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <Button href={`/e/${event.slug}/matches`} size="sm"><Sparkles size={15} /> See who to meet</Button>
-                  <Button href={`/e/${event.slug}/pass`} size="sm" variant="outline"><QrCode size={15} /> My pass</Button>
                   {isOrganizer && <Button href={`/dashboard/${event.slug}`} size="sm" variant="outline"><Settings size={15} /> Manage</Button>}
                   {isGuest && circle && <Button href={`/e/${event.slug}/circle`} size="sm" variant="outline">My circle · {circle.circle.name}</Button>}
                   {isGuest && phase !== "past" && <Button href={`/e/${event.slug}/join?edit=1`} size="sm" variant="ghost"><PencilLine size={15} /> My answers</Button>}
