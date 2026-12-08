@@ -148,17 +148,17 @@ export default async function HomePage() {
           </div>
 
           <aside className="space-y-4 pt-1">
-            <Card className="p-4">
-              <div className="mb-3 flex items-center justify-between gap-3">
-                <h3 className="flex items-center gap-2 text-[15px] font-semibold text-fg"><MessageCircle size={16} className="text-accent" /> Unread</h3>
-                <Link href="/messages" className="text-[13px] font-medium text-accent hover:underline">All</Link>
-              </div>
-              {unread.length === 0 ? <p className="text-[14px] text-secondary">You&apos;re all caught up.</p> : (
+            {unread.length > 0 && (
+              <Card className="p-4">
+                <div className="mb-3 flex items-center justify-between gap-3">
+                  <h3 className="flex items-center gap-2 text-[15px] font-semibold text-fg"><MessageCircle size={16} className="text-accent" /> Unread</h3>
+                  <Link href="/messages" className="text-[13px] font-medium text-accent hover:underline">All</Link>
+                </div>
                 <ul className="space-y-2">{unread.map((m) => (
                   <li key={m.id}><Link href={`/messages/${m.sender.id}`} className="-mx-2 flex items-center gap-2.5 rounded-[12px] p-2 transition hover:bg-sunken"><Avatar name={m.sender.name} src={m.sender.image} size={34} /><div className="min-w-0 flex-1"><div className="truncate text-[14px] font-medium text-fg">{m.sender.name}</div><div className="truncate text-[13px] text-secondary">{truncate(m.body, 48)}</div></div><span className="shrink-0 text-[11px] text-tertiary">{relativeTime(m.createdAt)}</span></Link></li>
                 ))}</ul>
-              )}
-            </Card>
+              </Card>
+            )}
 
             {groups.length > 0 && (
               <Card className="p-4" data-home-groups>
@@ -176,17 +176,17 @@ export default async function HomePage() {
               </Card>
             )}
 
-            <Card className="p-4">
-              <div className="mb-3 flex items-center justify-between gap-3">
-                <h3 className="flex items-center gap-2 text-[15px] font-semibold text-fg"><Handshake size={16} className="text-accent" /> Meetups</h3>
-                <Link href="/meetups" className="text-[13px] font-medium text-accent hover:underline">All</Link>
-              </div>
-              {meetups.length === 0 ? <p className="text-[14px] text-secondary">No meetups planned. Propose one from someone&apos;s profile.</p> : (
+            {meetups.length > 0 && (
+              <Card className="p-4">
+                <div className="mb-3 flex items-center justify-between gap-3">
+                  <h3 className="flex items-center gap-2 text-[15px] font-semibold text-fg"><Handshake size={16} className="text-accent" /> Meetups</h3>
+                  <Link href="/meetups" className="text-[13px] font-medium text-accent hover:underline">All</Link>
+                </div>
                 <ul className="space-y-2">{meetups.map((m) => { const other = m.fromId === user.id ? m.to : m.from; return (
                   <li key={m.id}><Link href="/meetups" className="-mx-2 flex items-center gap-2.5 rounded-[12px] p-2 transition hover:bg-sunken"><Avatar name={other.name} src={other.image} size={34} /><div className="min-w-0 flex-1"><div className="truncate text-[14px] font-medium text-fg">{other.name} <span className="text-[11px] font-normal text-secondary">{m.status === "PENDING" ? "wants to meet" : "confirmed"}</span></div><div className="truncate text-[13px] text-secondary">{m.spot} · {m.proposedAt.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}</div></div></Link></li>
                 ); })}</ul>
-              )}
-            </Card>
+              </Card>
+            )}
 
             {hosting.length > 0 && (
               <Card className="p-4">
@@ -213,11 +213,10 @@ export default async function HomePage() {
                 ))}
               </div>
               <div className="p-4">
-                {badges.length > 0 && <div className="mb-3 flex flex-wrap gap-1.5">{badges.map((b) => <span key={b.id} title={b.hint} className="rounded-full bg-sunken px-2 py-1 text-[12px] font-semibold">{b.emoji} {b.label}</span>)}</div>}
-                <StrengthMeter {...strength} />
-                <div className="mt-3 grid grid-cols-2 gap-2">
-                  <Button href="/me" variant="secondary" size="sm" className="justify-center">Edit profile</Button>
-                  <Button href={`/u/${user.id}`} variant="outline" size="sm" className="justify-center">Badges</Button>
+                {strength.score < 100 && <div className="mb-3"><StrengthMeter {...strength} /></div>}
+                <div className="grid grid-cols-2 gap-2">
+                  <Button href={`/u/${user.id}`} variant="secondary" size="sm" className="justify-center">View profile</Button>
+                  <Button href="/me" variant="outline" size="sm" className="justify-center">Edit</Button>
                 </div>
               </div>
             </Card>
