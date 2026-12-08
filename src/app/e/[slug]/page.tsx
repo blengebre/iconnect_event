@@ -34,6 +34,7 @@ import { getStandings, standingFor } from "@/lib/challenges";
 import { OutcomePrompt } from "@/components/prompts";
 import { TonightStrip, type TonightItem } from "@/components/event/tonight-strip";
 import { getQuestions } from "@/lib/questions";
+import { EventJsonLd } from "@/components/event/json-ld";
 import { MessageCircleQuestion, ArrowBigUp, PencilLine } from "lucide-react";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -105,6 +106,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
 
   return (
     <Shell wide>
+      <EventJsonLd event={event} />
       <Suspense><FlashToast /></Suspense>
       {/* Hero */}
       <div className="-mx-4 -mt-6 sm:-mx-6">
