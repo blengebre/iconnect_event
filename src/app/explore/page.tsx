@@ -41,37 +41,37 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
 
   return (
     <Shell wide>
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="eyebrow text-accent">Across Ethiopia</p>
           <h1 className="mt-2 text-[44px] font-extrabold leading-[0.95] tracking-[-0.045em] sm:text-[56px]">Explore events</h1>
-          <p className="mt-2 text-[16px] text-secondary">Find your people at meetups, summits and gatherings.</p>
+          <p className="mt-3 text-[16px] leading-relaxed text-secondary">Find your people at meetups, summits and gatherings.</p>
         </div>
         <div className="flex rounded-full bg-sunken p-1 text-[13px] font-semibold">
-          <Link href={link({ when: undefined })} className={cn("rounded-full px-4 py-2", !showPast ? "bg-fg text-bg" : "text-secondary hover:text-fg")}>Upcoming</Link>
-          <Link href={link({ when: "past" })} className={cn("rounded-full px-4 py-2", showPast ? "bg-fg text-bg" : "text-secondary hover:text-fg")}>Past</Link>
+          <Link href={link({ when: undefined })} className={cn("rounded-full px-4 py-2 transition-colors duration-200", !showPast ? "bg-fg text-bg shadow-sm" : "text-secondary hover:text-fg")}>Upcoming</Link>
+          <Link href={link({ when: "past" })} className={cn("rounded-full px-4 py-2 transition-colors duration-200", showPast ? "bg-fg text-bg shadow-sm" : "text-secondary hover:text-fg")}>Past</Link>
         </div>
       </div>
-      <form action="/explore" className="mb-5 flex items-center gap-2 rounded-full border-[1.5px] border-separator-strong bg-elevated py-1.5 pl-5 pr-1.5 focus-within:border-fg">
+      <form action="/explore" className="mb-6 flex items-center gap-2 rounded-full border-[1.5px] border-separator-strong bg-elevated py-1.5 pl-5 pr-1.5 shadow-sm transition-shadow duration-200 focus-within:border-fg focus-within:shadow-md">
         <Search size={18} className="shrink-0 text-tertiary" />
         <input name="q" defaultValue={sp.q ?? ""} aria-label="Search events" placeholder="Search events, venues, topics" className="h-10 w-full border-0 bg-transparent text-[15px] outline-none placeholder:text-tertiary" />
         {sp.category && <input type="hidden" name="category" value={sp.category} />}
         {sp.city && <input type="hidden" name="city" value={sp.city} />}
         {sp.when && <input type="hidden" name="when" value={sp.when} />}
-        <button className="focus-ring h-10 shrink-0 rounded-full bg-accent px-5 text-[14px] font-semibold text-white hover:bg-accent-hover">Search</button>
+        <button className="focus-ring h-10 shrink-0 rounded-full bg-accent px-5 text-[14px] font-semibold text-white transition-colors duration-200 hover:bg-accent-hover">Search</button>
       </form>
-      <div className="no-scrollbar mb-3 flex gap-1.5 overflow-x-auto pb-1">
-        <Link href={link({ category: undefined })} className={cn("shrink-0 rounded-full border px-3.5 py-1.5 text-[13px] font-medium", !sp.category ? "border-fg bg-fg text-bg" : "border-separator-strong bg-elevated text-secondary hover:bg-sunken")}>All</Link>
-        {CATEGORIES.map((c) => <Link key={c.id} href={link({ category: c.id })} className={cn("shrink-0 rounded-full border px-3.5 py-1.5 text-[13px] font-medium", sp.category === c.id ? "border-fg bg-fg text-bg" : "border-separator-strong bg-elevated text-secondary hover:bg-sunken")}><CategoryIcon id={c.id} size={13} className="mr-1.5 inline" />{c.label}</Link>)}
+      <div className="no-scrollbar mb-3 flex gap-2 overflow-x-auto pb-1">
+        <Link href={link({ category: undefined })} className={cn("shrink-0 rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition-all duration-200", !sp.category ? "border-fg bg-fg text-bg shadow-sm" : "border-separator-strong bg-elevated text-secondary hover:bg-sunken hover:border-fg/20")}>All</Link>
+        {CATEGORIES.map((c) => <Link key={c.id} href={link({ category: c.id })} className={cn("shrink-0 rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition-all duration-200", sp.category === c.id ? "border-fg bg-fg text-bg shadow-sm" : "border-separator-strong bg-elevated text-secondary hover:bg-sunken hover:border-fg/20")}><CategoryIcon id={c.id} size={13} className="mr-1.5 inline" />{c.label}</Link>)}
       </div>
-      <div className="no-scrollbar mb-6 flex gap-1.5 overflow-x-auto pb-1">
-        <Link href={link({ city: undefined })} className={cn("shrink-0 rounded-full px-3 py-1 text-[13px]", !sp.city ? "bg-accent-tint font-semibold text-accent-fg" : "text-secondary hover:bg-sunken")}>Anywhere</Link>
-        {[...new Set([...cities.map((c) => c.city), ...CITIES])].slice(0, 9).map((c) => <Link key={c} href={link({ city: c })} className={cn("shrink-0 rounded-full px-3 py-1 text-[13px]", sp.city === c ? "bg-accent-tint font-semibold text-accent-fg" : "text-secondary hover:bg-sunken")}>{c}</Link>)}
+      <div className="no-scrollbar mb-7 flex gap-2 overflow-x-auto pb-1">
+        <Link href={link({ city: undefined })} className={cn("shrink-0 rounded-full px-3.5 py-1.5 text-[13px] transition-colors duration-200", !sp.city ? "bg-accent-tint font-semibold text-accent-fg" : "text-secondary hover:bg-sunken")}>Anywhere</Link>
+        {[...new Set([...cities.map((c) => c.city), ...CITIES])].slice(0, 9).map((c) => <Link key={c} href={link({ city: c })} className={cn("shrink-0 rounded-full px-3.5 py-1.5 text-[13px] transition-colors duration-200", sp.city === c ? "bg-accent-tint font-semibold text-accent-fg" : "text-secondary hover:bg-sunken")}>{c}</Link>)}
       </div>
       {events.length === 0 ? (
         <EmptyState icon={<CalendarDays size={22} />} title="No events match" body="Try another category or city, or host one yourself." action={<Button href="/events/new">Host an event</Button>} />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{events.map((e, i) => <EventCard key={e.id} event={e} priority={i < 3} />)}</div>
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{events.map((e, i) => <EventCard key={e.id} event={e} priority={i < 3} />)}</div>
       )}
     </Shell>
   );

@@ -15,7 +15,7 @@ const tones: Record<Tone, string> = {
 
 export function Badge({ children, tone = "neutral", className, size = "sm" }: { children: React.ReactNode; tone?: Tone; className?: string; size?: "xs" | "sm" | "md" }) {
   return (
-    <span className={cn("inline-flex items-center gap-1 rounded-full font-medium whitespace-nowrap", size === "xs" ? "px-2 py-0.5 text-[11px]" : size === "md" ? "px-3 py-1.5 text-[13px]" : "px-2.5 py-1 text-xs", tones[tone], className)}>
+    <span className={cn("inline-flex items-center gap-1 rounded-full font-medium whitespace-nowrap transition-colors duration-200", size === "xs" ? "px-2 py-0.5 text-[11px]" : size === "md" ? "px-3 py-1.5 text-[13px]" : "px-2.5 py-1 text-xs", tones[tone], className)}>
       {children}
     </span>
   );

@@ -97,8 +97,8 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
       {/* Hero */}
       <div className="-mx-4 -mt-6 sm:-mx-6">
         <div className="relative h-[54vh] min-h-[380px] max-h-[560px] overflow-hidden">
-          <Image src={event.coverImage} alt="" fill priority sizes="100vw" className="object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/10" />
+          <Image src={event.coverImage} alt="" fill priority sizes="100vw" className="object-cover brightness-[0.95]" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/5" />
           <div className="absolute inset-x-0 bottom-0">
             <div className="mx-auto max-w-7xl px-4 pb-8 sm:px-6 sm:pb-10">
               <div className="animate-fade-up max-w-3xl text-white">
@@ -108,9 +108,9 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
                   {phase === "past" && <Badge className="bg-white/15 text-white">This event has ended</Badge>}
                   {full && phase !== "past" && <Badge className="bg-white/15 text-white">Full</Badge>}
                 </div>
-                <h1 className="text-[40px] font-extrabold leading-[0.95] tracking-[-0.05em] sm:text-[68px]">{event.title}</h1>
-                {event.tagline && <p className="mt-3 max-w-2xl text-[17px] text-white/85 sm:text-[19px]">{event.tagline}</p>}
-                <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-[14px] text-white/90 sm:text-[15px]">
+                <h1 className="text-[40px] font-extrabold leading-[0.93] tracking-[-0.05em] sm:text-[72px]">{event.title}</h1>
+                {event.tagline && <p className="mt-4 max-w-2xl text-[17px] leading-relaxed text-white/80 sm:text-[20px]">{event.tagline}</p>}
+                <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-[14px] text-white/85 sm:text-[15px]">
                   <span className="inline-flex items-center gap-1.5"><CalendarDays size={16} /> {formatEventDate(event.startsAt, event.endsAt)}</span>
                   <span className="inline-flex items-center gap-1.5"><MapPin size={16} /> {event.venue}, {event.city}</span>
                   <span className="inline-flex items-center gap-1.5"><Users size={16} /> {pluralize(event._count.attendances, "person", "people")} going</span>
@@ -130,7 +130,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
         <div className="min-w-0 space-y-10">
           {/* Attendee greeting */}
           {isAttendee && user && (
-            <section className="animate-fade-up rounded-[28px] bg-accent-tint p-5 sm:p-6">
+            <section className="animate-fade-up rounded-[28px] bg-accent-tint p-5 shadow-sm sm:p-7">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
                   <Avatar name={user.name} src={user.image} size={44} />
@@ -318,7 +318,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
 
         {/* Sidebar */}
         <aside className="lg:sticky lg:top-24 lg:self-start">
-          <Card className="overflow-hidden p-5">
+          <Card className="overflow-hidden p-6">
             {isAttendee ? (
               <>
                 <div className="flex items-center gap-2 text-[15px] font-semibold text-accent"><span className="h-2 w-2 rounded-full bg-accent" /> {isOrganizer ? "You're the host" : "You're going"}</div>
