@@ -17,6 +17,7 @@ import { Suspense } from "react";
 import { getPrompts } from "@/lib/prompts";
 import { getUserStats, earnedBadges, giverScore, levelOf, profileStrength } from "@/lib/gamification";
 import { LevelCard } from "@/components/levels";
+import { RewardWatcher } from "@/components/reward/reward-watcher";
 import { getGroups } from "@/lib/groups";
 import { MetButton, KudosPicker } from "@/components/met-button";
 import { OutcomePrompt, MeetupFollowup } from "@/components/prompts";
@@ -38,6 +39,7 @@ export default async function HomePage() {
   const [prompts, stats, allGroups] = await Promise.all([getPrompts(user.id), getUserStats(user.id), getGroups(user.id)]);
   const groups = allGroups.filter((g) => !g.hidden).slice(0, 3);
   const badges = earnedBadges(stats).filter((b) => b.earned);
+  const level = levelOf(stats);
   const strength = profileStrength(user);
   const todo = prompts.confirmations.length + prompts.meetups.length + prompts.thank.length;
   const pastCount = await db.attendance.count({ where: { userId: user.id, event: { endsAt: { lt: new Date() } } } });
@@ -54,6 +56,7 @@ export default async function HomePage() {
   return (
     <Shell>
       <Suspense><FlashToast /></Suspense>
+      <RewardWatcher userId={user.id} xp={level.xp} level={level.level} levelName={level.name} badges={badges.map((b) => ({ id: b.id, label: b.label, emoji: b.emoji }))} />
 
       <div className="mx-auto max-w-[1200px]">
         <section className="relative overflow-hidden rounded-[36px] bg-[#0a0a0b] text-white dark:ring-1 dark:ring-white/10">
@@ -203,7 +206,7 @@ export default async function HomePage() {
                   <div className="mt-1"><StatusBadge status={user.status} size="xs" showNetworking /></div>
                 </div>
               </div>
-              <div className="border-t border-separator p-4"><LevelCard level={levelOf(stats)} streak={stats.streak} self compact /></div>
+              <div className="border-t border-separator p-4"><LevelCard level={level} streak={stats.streak} self compact /></div>
               <div className="grid grid-cols-3 divide-x divide-separator border-y border-separator text-center">
                 {[["Giver score", giverScore(stats)], ["Met", stats.meetings], ["Badges", badges.length]].map(([l, v]) => (
                   <div key={l as string} className="px-1 py-3"><div className="numeral text-[22px] leading-none">{v}</div><div className="mt-1 text-[10px] font-semibold uppercase tracking-wide text-tertiary">{l}</div></div>

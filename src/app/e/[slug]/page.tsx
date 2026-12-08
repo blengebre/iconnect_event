@@ -32,6 +32,7 @@ import { ScoreStrip } from "@/components/circles/challenges";
 import { RoundWatcher } from "@/components/circles/round-clock";
 import { getStandings, standingFor } from "@/lib/challenges";
 import { OutcomePrompt } from "@/components/prompts";
+import { TonightStrip, type TonightItem } from "@/components/event/tonight-strip";
 import { getQuestions } from "@/lib/questions";
 import { MessageCircleQuestion, ArrowBigUp, PencilLine } from "lucide-react";
 
@@ -90,6 +91,17 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
   const standing = circle && user ? standingFor(await getStandings(event), user.id) : null;
   const metCount = met ? [...met.values()].filter((m) => m.state === "met").length : 0;
   const waiting = met ? [...met.values()].filter((m) => m.state === "waiting").length : 0;
+
+  // A light day-of checklist for guests, built from state we already loaded.
+  const tonightItems: TonightItem[] = isGuest && phase === "live" ? [
+    { id: "checkin", label: attendance.checkedInAt ? "Checked in" : "Check in at the door", done: Boolean(attendance.checkedInAt), xp: 10, href: `/e/${event.slug}/pass` },
+    five?.picks.length
+      ? { id: "meet", label: `Meet your ${five.picks.length} to meet`, done: five.metCount >= five.picks.length, progress: [five.metCount, five.picks.length], xp: 10, href: `/e/${event.slug}/matches` }
+      : { id: "meet", label: "Meet someone new", done: metCount >= 1, xp: 10, href: `/e/${event.slug}/matches` },
+    ...(event.circlesEnabled && circle && circle.mates.length > 0
+      ? [{ id: "circle", label: "Meet your circle", done: circle.metCount >= circle.mates.length, progress: [circle.metCount, circle.mates.length] as [number, number], xp: 25, href: `/e/${event.slug}/circle` }]
+      : []),
+  ] : [];
 
   return (
     <Shell wide>
@@ -156,6 +168,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
           {isGuest && (phase !== "upcoming" || attendance.goalTarget) && (
             <GoalTracker slug={event.slug} met={metCount} target={attendance.goalTarget} intent={attendance.intent} live={phase !== "past"} pending={waiting} />
           )}
+          {tonightItems.length > 0 && <TonightStrip eventId={event.id} items={tonightItems} />}
 
           {/* Announcements */}
           {isAttendee && announcements.length > 0 && (
