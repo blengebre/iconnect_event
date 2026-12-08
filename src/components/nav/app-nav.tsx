@@ -14,7 +14,7 @@ export async function AppNav({ transparent = false }: { transparent?: boolean })
     unread = await db.message.count({ where: { recipientId: user.id, readAt: null } });
   }
   return (
-    <header className={`no-print ${transparent ? "absolute inset-x-0 top-0 z-40" : "sticky top-0 z-40 border-b border-separator bg-elevated/90 backdrop-blur-md"}`}>
+    <header className={`no-print ${transparent ? "absolute inset-x-0 top-0 z-40" : "chrome sticky top-0 z-40 border-b border-separator"}`}>
       <div className="mx-auto flex h-[68px] max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6">
         <div className="flex items-center gap-4 lg:gap-6">
           <Logo light={transparent} href={user ? "/home" : "/"} />
@@ -25,7 +25,7 @@ export async function AppNav({ transparent = false }: { transparent?: boolean })
             <span className="hidden sm:contents"><Button href="/events/new" size="sm"><Plus size={15} strokeWidth={2.6} /> Create event</Button></span>
           )}
           {!transparent && user && (
-            <Link href="/messages" aria-label="Messages" className="relative inline-flex h-10 w-10 items-center justify-center rounded-full bg-sunken text-fg transition hover:bg-separator-strong">
+            <Link href="/messages" aria-label="Messages" className="relative inline-flex h-10 w-10 items-center justify-center rounded-full text-fg transition-colors duration-200 hover:bg-sunken">
               <Bell size={17} />
               {unread > 0 && <span className="absolute -right-0.5 -top-0.5 min-w-[18px] rounded-full bg-accent px-1 text-center text-[10px] font-bold leading-[18px] text-white ring-2 ring-elevated">{unread > 9 ? "9+" : unread}</span>}
             </Link>
@@ -48,14 +48,16 @@ export async function AppNav({ transparent = false }: { transparent?: boolean })
 
 export function Footer() {
   return (
-    <footer className="no-print mt-20 bg-[#121110] text-white">
+    <footer className="no-print mt-20 bg-[#0f0e0d] text-white">
       <div className="tricolor h-1.5" />
-      <div className="mx-auto flex max-w-[1440px] flex-col items-center justify-between gap-4 px-4 py-10 text-[13px] text-white/60 sm:flex-row sm:px-6">
-        <div className="flex items-center gap-3"><Logo light /> <span>Every guest, connected.</span></div>
-        <div className="flex items-center gap-6 font-medium">
-          <Link href="/explore" className="hover:text-white">Explore</Link>
-          <Link href="/events/new" className="hover:text-white">Host an event</Link>
-          <span className="text-white/40">Made in Addis Ababa</span>
+      <div className="mx-auto max-w-[1440px] px-4 py-14 sm:px-6">
+        <div className="flex flex-col items-center justify-between gap-6 sm:flex-row">
+          <div className="flex items-center gap-3"><Logo light /> <span className="text-[14px] text-white/50">Every guest, connected.</span></div>
+          <div className="flex items-center gap-8 text-[14px] font-medium text-white/60">
+            <Link href="/explore" className="transition-colors hover:text-white">Explore</Link>
+            <Link href="/events/new" className="transition-colors hover:text-white">Host an event</Link>
+            <span className="text-white/30">Made in Addis Ababa</span>
+          </div>
         </div>
       </div>
     </footer>

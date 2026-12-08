@@ -56,31 +56,31 @@ export default async function HomePage() {
       <Suspense><FlashToast /></Suspense>
 
       <div className="mx-auto max-w-[1200px]">
-        <section className="relative overflow-hidden rounded-[32px] bg-[#121110] text-white dark:ring-1 dark:ring-white/10">
-          <div className="absolute -right-20 -top-24 h-36 w-36 rounded-full bg-accent sm:-right-16 sm:-top-20 sm:h-64 sm:w-64" aria-hidden />
-          <div className="absolute right-40 top-24 h-24 w-24 rounded-full bg-gold max-lg:hidden" aria-hidden />
-          <div className="absolute -bottom-16 right-10 h-40 w-40 rounded-full bg-emerald max-sm:hidden" aria-hidden />
-          <div className="relative px-6 py-8 sm:px-9 sm:py-10 lg:px-11">
+        <section className="relative overflow-hidden rounded-[36px] bg-[#0a0a0b] text-white dark:ring-1 dark:ring-white/10">
+          <div className="absolute -right-24 -top-28 h-[280px] w-[280px] rounded-full bg-accent/20 blur-[80px] sm:h-[360px] sm:w-[360px]" aria-hidden />
+          <div className="absolute right-40 top-24 h-28 w-28 rounded-full bg-gold/15 blur-[40px] max-lg:hidden" aria-hidden />
+          <div className="absolute -bottom-20 right-10 h-[200px] w-[200px] rounded-full bg-emerald/15 blur-[60px] max-sm:hidden" aria-hidden />
+          <div className="relative px-6 py-9 sm:px-10 sm:py-11 lg:px-12">
             <p className="eyebrow text-gold">Your community</p>
             <h1 className="mt-3 max-w-[640px] text-[44px] font-extrabold leading-[0.92] tracking-[-0.05em] sm:text-[58px] lg:text-[68px]">{greeting},<br />{firstName(user.name)}.</h1>
-            <div className="mt-4 flex flex-wrap items-center gap-2 text-[15px] text-white/75">
+            <div className="mt-4 flex flex-wrap items-center gap-2 text-[15px] text-white/70">
               <span>Right now you&apos;re</span>
               <StatusSwitcher current={user.status} options={STATUSES.map((s) => ({ id: s.id, label: s.label }))} />
             </div>
 
-            <form action="/explore" className="mt-8 flex max-w-[680px] items-center gap-2 rounded-full bg-white py-1.5 pl-5 pr-1.5 text-[#121110] shadow-lg">
+            <form action="/explore" className="mt-8 flex max-w-[680px] items-center gap-2 rounded-full bg-white/95 py-1.5 pl-5 pr-1.5 text-[#0f0e0d] shadow-[0_8px_32px_-4px_rgba(0,0,0,0.3)] backdrop-blur-sm">
               <Search size={18} className="shrink-0 text-[#8e8a83]" />
               <input name="q" aria-label="Search events" placeholder="Search events, venues, topics" className="h-10 w-full border-0 bg-transparent text-[15px] outline-none placeholder:text-[#8e8a83]" />
               <select name="city" aria-label="City" defaultValue={user.city ?? ""} className="hidden h-10 min-w-[150px] rounded-full border-0 bg-[#ecebe5] px-4 text-[14px] font-semibold outline-none sm:block">
                 <option value="">Anywhere</option>
                 {CITIES.map((c) => <option key={c} value={c}>{c}</option>)}
               </select>
-              <button className="focus-ring h-10 shrink-0 rounded-full bg-accent px-5 text-[14px] font-semibold text-white hover:bg-accent-hover">Search</button>
+              <button className="focus-ring h-10 shrink-0 rounded-full bg-accent px-5 text-[14px] font-semibold text-white transition-colors duration-200 hover:bg-accent-hover">Search</button>
             </form>
           </div>
         </section>
 
-        <div className="mt-8 grid gap-8 xl:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="mt-10 grid gap-8 xl:grid-cols-[minmax(0,1fr)_320px]">
           <div className="space-y-8">
             <section>
               <SectionTitle sub={myEvents.length ? "Here are the gatherings you’re joined to." : "Nothing on the calendar yet"} action={pastCount > 0 ? <span className="text-[13px] font-medium text-secondary">{pastCount} past</span> : undefined}>Your upcoming events</SectionTitle>

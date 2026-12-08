@@ -5,7 +5,7 @@ const palette = ["bg-blue-tint text-blue", "bg-green-tint text-green", "bg-orang
 
 export function Avatar({ name, src, size = 40, className, ring }: { name: string; src?: string | null; size?: number; className?: string; ring?: boolean }) {
   const idx = name.split("").reduce((a, c) => a + c.charCodeAt(0), 0) % palette.length;
-  const base = cn("relative inline-block shrink-0 overflow-hidden rounded-full align-middle select-none", ring && "ring-2 ring-elevated", className);
+  const base = cn("relative inline-block shrink-0 overflow-hidden rounded-full align-middle select-none transition-transform duration-200", ring && "ring-2 ring-elevated", className);
   if (src) {
     return (
       <span className={base} style={{ width: size, height: size }}>

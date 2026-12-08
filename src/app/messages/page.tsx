@@ -31,11 +31,11 @@ export default async function MessagesPage() {
   return (
     <Shell>
       <div className="mx-auto max-w-2xl">
-        <h1 className="mb-6 font-display text-[40px] font-extrabold tracking-[-0.04em]">Messages</h1>
+        <h1 className="mb-8 font-display text-[40px] font-extrabold tracking-[-0.04em]">Messages</h1>
         {list.length === 0 ? (
           <EmptyState icon={<MessageCircle size={22} />} title="No conversations yet" body="Join an event and say hello to someone from the guest list." action={<Button href="/explore">Explore events</Button>} />
         ) : (
-          <ul className="divide-y divide-separator overflow-hidden rounded-3xl border border-separator bg-elevated">
+          <ul className="divide-y divide-separator overflow-hidden rounded-[24px] border border-separator bg-elevated shadow-sm">
             {list.map(({ other, last, unread }) => (
               <li key={other.id}>
                 <Link href={`/messages/${other.id}`} className="flex items-center gap-3.5 px-4 py-3.5 transition hover:bg-sunken">
