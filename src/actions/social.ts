@@ -2,6 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
+import { sendNewMessageEmail } from "@/lib/email";
 
 /** Two users can interact only if they share at least one event. */
 export async function sharesEvent(a: string, b: string) {
@@ -19,6 +20,10 @@ export async function sendMessage(recipientId: string, body: string, eventId?: s
   if (!text) return { error: "Empty message." };
   if (!(await sharesEvent(user.id, recipientId))) return { error: "You can only message people from your events." };
   const msg = await db.message.create({ data: { senderId: user.id, recipientId, body: text, eventId: eventId || null } });
+  const recipient = await db.user.findUnique({ where: { id: recipientId }, select: { email: true, name: true } });
+  if (recipient?.email) {
+    sendNewMessageEmail(recipient.email, recipient.name, user.name || "Someone", text.slice(0, 200)).catch(() => {});
+  }
   return { ok: true, id: msg.id };
 }
 

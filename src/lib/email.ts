@@ -1,6 +1,7 @@
 import "server-only";
 import { Resend } from "resend";
 import { APP_NAME } from "./constants";
+import { appUrl } from "./utils";
 
 export function emailConfigured() {
   return Boolean(process.env.RESEND_API_KEY);
@@ -28,20 +29,26 @@ function codeBlock(code: string) {
   return `<div style="font-size:34px;letter-spacing:10px;font-weight:700;background:#f7f3ec;border-radius:12px;padding:18px 20px;text-align:center;margin:20px 0;font-family:ui-monospace,Menlo,monospace">${code}</div>`;
 }
 
-type SendResult = { delivered: true } | { delivered: false; devCode: string };
+type SendResult = { delivered: true } | { delivered: false; devCode?: string };
 
-async function deliver(to: string, subject: string, text: string, html: string, code: string): Promise<SendResult> {
+async function deliver(to: string, subject: string, text: string, html: string, code?: string): Promise<SendResult> {
   if (!emailConfigured()) {
-    if (process.env.NODE_ENV === "production") {
-      throw new Error("Email delivery is not configured. Please contact the event organizer.");
-    }
+    if (process.env.NODE_ENV === "production") return { delivered: false };
     console.log(`\n[${APP_NAME}] Email to ${to} — ${subject}\n${text}\n`);
-    return { delivered: false, devCode: code };
+    return { delivered: false, ...(code ? { devCode: code } : {}) };
   }
   const from = process.env.EMAIL_FROM || "iConnect Events <onboarding@resend.dev>";
   const { error } = await resend().emails.send({ from, to, subject, text, html });
   if (error) throw new Error(error.message);
   return { delivered: true };
+}
+
+function button(href: string, label: string) {
+  return `<a href="${href}" style="display:inline-block;background:#c4451c;color:#fff;font-weight:600;font-size:14px;text-decoration:none;border-radius:8px;padding:12px 24px;margin:16px 0">${label}</a>`;
+}
+
+function escHtml(s: string) {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
 export async function sendVerificationEmail(to: string, code: string, name?: string) {
@@ -56,4 +63,66 @@ export async function sendPasswordResetEmail(to: string, code: string, name?: st
   const text = `Hi${name ? ` ${name}` : ""},\n\nUse this code to reset your password: ${code}. It expires in 15 minutes.`;
   const html = layout("Reset your password", `<p style="font-size:15px;line-height:1.6">Hi${name ? ` ${name}` : ""}, enter this code on the reset page to choose a new password. It expires in 15 minutes.</p>${codeBlock(code)}`);
   return deliver(to, subject, text, html, code);
+}
+
+// ---------------------------------------------------------------------------
+// Transactional notification emails
+// ---------------------------------------------------------------------------
+
+export async function sendJoinNotificationEmail(
+  organizerEmail: string,
+  organizerName: string | null,
+  guestName: string,
+  eventTitle: string,
+  eventSlug: string,
+  attendeeCount: number,
+) {
+  const hi = organizerName ? ` ${escHtml(organizerName)}` : "";
+  const subject = `${guestName} joined your event "${eventTitle}"`;
+  const text = `Hi${organizerName ? ` ${organizerName}` : ""},\n\n${guestName} just registered for ${eventTitle}. You now have ${attendeeCount} attendee${attendeeCount === 1 ? "" : "s"}.`;
+  const html = layout(
+    "New attendee",
+    `<p style="font-size:15px;line-height:1.6">Hi${hi}, <strong>${escHtml(guestName)}</strong> just registered for <strong>${escHtml(eventTitle)}</strong>.</p>` +
+      `<p style="font-size:15px;line-height:1.6;color:#6b625a">You now have ${attendeeCount} attendee${attendeeCount === 1 ? "" : "s"}.</p>` +
+      button(appUrl(`/dashboard/${eventSlug}`), "View dashboard"),
+  );
+  return deliver(organizerEmail, subject, text, html);
+}
+
+export async function sendNewMessageEmail(
+  recipientEmail: string,
+  recipientName: string | null,
+  senderName: string,
+  preview: string,
+) {
+  const hi = recipientName ? ` ${escHtml(recipientName)}` : "";
+  const subject = `New message from ${senderName} on ${APP_NAME}`;
+  const text = `Hi${recipientName ? ` ${recipientName}` : ""},\n\n${senderName} sent you a message:\n\n"${preview}"`;
+  const html = layout(
+    "New message",
+    `<p style="font-size:15px;line-height:1.6">Hi${hi}, <strong>${escHtml(senderName)}</strong> sent you a message:</p>` +
+      `<div style="background:#f7f3ec;border-radius:12px;padding:16px 20px;margin:12px 0;font-size:14px;line-height:1.5;color:#3c2814">${escHtml(preview)}</div>` +
+      button(appUrl("/messages"), "Open messages"),
+  );
+  return deliver(recipientEmail, subject, text, html);
+}
+
+export async function sendEventReminderEmail(
+  attendeeEmail: string,
+  attendeeName: string | null,
+  eventTitle: string,
+  eventSlug: string,
+  startsAt: Date,
+) {
+  const hi = attendeeName ? ` ${escHtml(attendeeName)}` : "";
+  const when = startsAt.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }) + " at " + startsAt.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  const subject = `Reminder: ${eventTitle} is tomorrow`;
+  const text = `Hi${attendeeName ? ` ${attendeeName}` : ""},\n\nJust a reminder — ${eventTitle} is happening ${when}. See you there!`;
+  const html = layout(
+    "Event tomorrow",
+    `<p style="font-size:15px;line-height:1.6">Hi${hi}, just a reminder — <strong>${escHtml(eventTitle)}</strong> is happening <strong>${escHtml(when)}</strong>.</p>` +
+      `<p style="font-size:15px;line-height:1.6;color:#6b625a">Make sure your profile is up to date so other attendees can find you.</p>` +
+      button(appUrl(`/e/${eventSlug}`), "View event"),
+  );
+  return deliver(attendeeEmail, subject, text, html);
 }
