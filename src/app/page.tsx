@@ -12,8 +12,6 @@ import { Reveal } from "@/components/landing/reveal";
 import { PhoneFrame, BrowserFrame } from "@/components/landing/frames";
 import { ArrowRight, Check, QrCode, Sparkles, MessageCircle, Coffee } from "lucide-react";
 
-const STRIP = ["Coffee ceremonies", "Investor mixers", "Tech summits", "Design meetups", "Founder dinners", "Workshops", "Meskel bonfires", "Hackathons"];
-
 export default async function LandingPage() {
   const [user, events] = await Promise.all([
     getCurrentUser(),
@@ -96,16 +94,7 @@ export default async function LandingPage() {
         </section>
       )}
 
-      {/* 3. Marquee strip */}
-      <section className="overflow-hidden bg-accent py-6 text-white" aria-label="Kinds of events">
-        <div className="marquee flex w-max gap-12 whitespace-nowrap font-display text-[28px] font-extrabold tracking-[-0.03em] sm:text-[36px]">
-          {[...STRIP, ...STRIP].map((t, i) => (
-            <span key={i} className="inline-flex items-center gap-12">{t}<span className="h-2.5 w-2.5 rounded-full bg-gold/80" aria-hidden /></span>
-          ))}
-        </div>
-      </section>
-
-      {/* 4. Statement */}
+      {/* Statement */}
       <section id="meet" className="mx-auto max-w-[1240px] px-5 py-28 sm:px-6 sm:py-40">
         <Reveal>
           <p className="eyebrow text-accent">The idea</p>
@@ -116,40 +105,25 @@ export default async function LandingPage() {
         </Reveal>
       </section>
 
-      {/* 5. Showcase A: For guests */}
+      {/* Showcase: for guests */}
       <section className="mx-auto max-w-[1240px] px-5 sm:px-6">
         <div className="grid items-center gap-14 overflow-hidden rounded-[40px] bg-accent-tint px-6 py-16 sm:px-14 sm:py-24 lg:grid-cols-2">
           <Reveal className="order-2 lg:order-1"><PhoneFrame src="/images/screens/matches-mobile.png" alt="People you should meet, ranked with reasons" /></Reveal>
           <Reveal className="order-1 lg:order-2" delay={0.1}>
             <p className="eyebrow text-accent">For guests</p>
             <h2 className="mt-4 text-[40px] font-extrabold leading-[0.96] tracking-[-0.045em] sm:text-[60px]">Know who<br />to meet.</h2>
-            <p className="mt-6 max-w-lg text-[18px] leading-relaxed text-secondary">A ranked shortlist of the room, each with a reason and a one-tap opener.</p>
+            <p className="mt-6 max-w-lg text-[18px] leading-relaxed text-secondary">A ranked shortlist of the room, each with a reason and a one-tap opener — then filter the full guest list and reach anyone.</p>
             <ul className="mt-9 grid gap-3 sm:grid-cols-3">
               {[["Explainable", "Every match says why."], ["Deterministic", "Same room, same ranking."], ["Private", "Only guests see the list."]].map(([t, b]) => (
                 <li key={t} className="rounded-2xl bg-elevated p-4 shadow-sm transition-shadow duration-200 hover:shadow-md"><div className="text-[15px] font-bold">{t}</div><div className="mt-1.5 text-[14px] leading-relaxed text-secondary">{b}</div></li>
               ))}
             </ul>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* 6. Showcase B: In the room */}
-      <section className="mx-auto max-w-[1240px] px-5 pt-6 sm:px-6">
-        <div className="grid items-center gap-14 overflow-hidden rounded-[40px] bg-gold-tint px-6 py-16 sm:px-14 sm:py-24 lg:grid-cols-2">
-          <Reveal>
-            <p className="eyebrow text-yellow">In the room</p>
-            <h2 className="mt-4 text-[40px] font-extrabold leading-[0.96] tracking-[-0.045em] sm:text-[60px]">A guest list<br />that works.</h2>
-            <p className="mt-6 max-w-lg text-[18px] leading-relaxed text-secondary">Filter by hiring, open to work, raising or investing. Message anyone. Propose a coffee.</p>
-            <div className="mt-9 flex flex-wrap gap-2.5">
-              {[[QrCode, "QR badge for every guest"], [MessageCircle, "Message anyone"], [Coffee, "Propose a coffee"]].map(([Icon, t]) => {
+            <div className="mt-6 flex flex-wrap gap-2.5">
+              {[[QrCode, "QR badge"], [MessageCircle, "Message anyone"], [Coffee, "Propose a coffee"]].map(([Icon, t]) => {
                 const I = Icon as typeof QrCode;
                 return <span key={t as string} className="inline-flex items-center gap-2 rounded-full bg-elevated px-4 py-2.5 text-[14px] font-semibold shadow-sm transition-shadow duration-200 hover:shadow-md"><I size={16} className="text-accent" /> {t as string}</span>;
               })}
             </div>
-          </Reveal>
-          <Reveal delay={0.1} className="relative flex justify-center pb-10">
-            <PhoneFrame src="/images/screens/guests-mobile.png" alt="The guest list with filters" className="!mx-0" />
-            <PhoneFrame src="/images/screens/pass-mobile.png" alt="A personal event badge with QR" className="absolute -bottom-2 -right-2 !mx-0 hidden w-[200px] rotate-[6deg] sm:block lg:-right-6" />
           </Reveal>
         </div>
       </section>
