@@ -55,7 +55,7 @@ export default async function JoinPage({ params, searchParams }: { params: Promi
             <Avatar name={user.name} src={user.image} size={44} />
             <div><div className="text-[15px] font-semibold">{user.name}</div><div className="text-[13px] text-secondary">{user.headline || user.email}</div></div>
           </div>
-          <h1 className="font-display text-[36px] font-extrabold leading-[1.02] tracking-[-0.04em]">{editing ? "Your answers for" : "Joining"} {event.title}</h1>
+          <h1 className="font-display text-[28px] font-extrabold leading-[1.02] tracking-[-0.04em] sm:text-[36px]">{editing ? "Your answers for" : "Joining"} {event.title}</h1>
           <p className="mt-2 text-[15px] text-secondary">A minute now means the right introductions later. Everything is optional.</p>
           <JoinForm slug={slug} questions={parseJoinQuestions(event.questions)} initial={initial} editing={editing} hasAgenda={hasAgenda} />
         </div>

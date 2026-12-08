@@ -126,6 +126,12 @@
 .grid > *, .flex > * { min-width: 0; }
 html, body { overflow-x: clip; }
 
+/* Remove 300ms tap delay on touch devices. */
+a, button, [role="button"], input, select, textarea { touch-action: manipulation; }
+
+/* Horizontal scroll areas: allow swipe without blocking vertical scroll. */
+.no-scrollbar, .overflow-x-auto { -webkit-overflow-scrolling: touch; }
+
 html {
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;

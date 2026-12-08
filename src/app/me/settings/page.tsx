@@ -13,7 +13,7 @@ export default async function SettingsPage() {
   return (
     <Shell>
       <div className="mx-auto max-w-2xl space-y-6">
-        <h1 className="font-display text-[40px] font-extrabold tracking-[-0.04em]">Settings</h1>
+        <h1 className="font-display text-[32px] font-extrabold tracking-[-0.04em] sm:text-[40px]">Settings</h1>
         <Card className="divide-y divide-separator">
           <Row label="Email" value={user.email} />
           <Row label="Sign-in methods" value={[user.passwordHash && "Email", user.googleId && "Google"].filter(Boolean).join(" · ") || "—"} />

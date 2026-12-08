@@ -70,9 +70,9 @@ export default async function ProfilePage({ params, searchParams }: { params: Pr
       <div className="mx-auto max-w-3xl">
         <Card className="overflow-hidden">
           <div className="h-28 bg-gradient-to-br from-accent-tint via-sunken to-blue-tint" />
-          <div className="px-6 pb-6">
-            <div className="-mt-12 flex flex-wrap items-end justify-between gap-4">
-              <Avatar name={person.name} src={person.image} size={104} ring />
+          <div className="px-4 pb-5 sm:px-6 sm:pb-6">
+            <div className="-mt-12 flex flex-wrap items-end justify-between gap-3">
+              <Avatar name={person.name} src={person.image} size={80} ring className="sm:h-[104px] sm:w-[104px]" />
               <div className="flex flex-wrap gap-2">
                 {isSelf ? (
                   <Button href="/me" variant="secondary" size="sm"><Pencil size={14} /> Edit profile</Button>
@@ -87,7 +87,7 @@ export default async function ProfilePage({ params, searchParams }: { params: Pr
             </div>
             <div className="mt-4">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="font-display text-[36px] font-extrabold tracking-[-0.04em]">{person.name}</h1>
+                <h1 className="font-display text-[28px] font-extrabold tracking-[-0.04em] sm:text-[36px]">{person.name}</h1>
                 <StatusBadge status={person.status} />
                 <LevelChip level={level} />
               </div>

@@ -76,7 +76,7 @@ export function MobileTabBar({ unread, pendingMeetups, groups = 0 }: { unread: n
           const active = path === l.href || path.startsWith(l.href + "/");
           const count = l.badge === "unread" ? unread : l.badge === "meetups" ? pendingMeetups : l.badge === "groups" ? groups : 0;
           return (
-            <Link key={l.href} href={l.href} className={cn("relative flex flex-1 flex-col items-center gap-0.5 py-2 text-[10px] font-semibold", active ? "text-accent" : "text-secondary")}>
+            <Link key={l.href} href={l.href} className={cn("relative flex min-h-[48px] flex-1 flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] font-semibold", active ? "text-accent" : "text-secondary")}>
               <l.icon size={22} strokeWidth={active ? 2.4 : 2} />
               {l.label}
               {count > 0 && <span className="absolute right-[calc(50%-18px)] top-1 min-w-[16px] rounded-full bg-accent px-1 text-center text-[10px] font-bold leading-4 text-white">{count}</span>}

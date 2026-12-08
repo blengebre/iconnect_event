@@ -53,7 +53,7 @@ export default async function MeetupsPage() {
   return (
     <Shell>
       <div className="mx-auto max-w-2xl space-y-10">
-        <div><h1 className="font-display text-[40px] font-extrabold tracking-[-0.04em]">Meetups</h1><p className="mt-1 text-[15px] text-secondary">In-person meetups you&apos;ve proposed or been invited to.</p></div>
+        <div><h1 className="font-display text-[32px] font-extrabold tracking-[-0.04em] sm:text-[40px]">Meetups</h1><p className="mt-1 text-[15px] text-secondary">In-person meetups you&apos;ve proposed or been invited to.</p></div>
         {all.length === 0 && <EmptyState icon={<Handshake size={22} />} title="No meetups yet" body="Tap “Meet up” on a guest's profile." />}
         {incoming.length > 0 && <section><SectionTitle sub="Waiting for your answer">Requests for you</SectionTitle><div className={cn("space-y-3")}>{incoming.map((m) => <Row key={m.id} m={m} />)}</div></section>}
         {upcoming.length > 0 && <section><SectionTitle sub="Confirmed">Coming up</SectionTitle><div className="space-y-3">{upcoming.map((m) => <Row key={m.id} m={m} />)}</div></section>}

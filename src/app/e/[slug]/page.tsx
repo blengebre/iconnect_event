@@ -96,7 +96,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
       <Suspense><FlashToast /></Suspense>
       {/* Hero */}
       <div className="-mx-4 -mt-6 sm:-mx-6">
-        <div className="relative h-[54vh] min-h-[380px] max-h-[560px] overflow-hidden">
+        <div className="relative h-[54vh] min-h-[300px] max-h-[560px] overflow-hidden sm:min-h-[380px]">
           <Image src={event.coverImage} alt="" fill priority sizes="100vw" className="object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/10" />
           <div className="absolute inset-x-0 bottom-0">
@@ -108,7 +108,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
                   {phase === "past" && <Badge className="bg-white/15 text-white">This event has ended</Badge>}
                   {full && phase !== "past" && <Badge className="bg-white/15 text-white">Full</Badge>}
                 </div>
-                <h1 className="text-[40px] font-extrabold leading-[0.95] tracking-[-0.05em] sm:text-[68px]">{event.title}</h1>
+                <h1 className="text-[32px] font-extrabold leading-[0.95] tracking-[-0.05em] sm:text-[68px]">{event.title}</h1>
                 {event.tagline && <p className="mt-3 max-w-2xl text-[17px] text-white/85 sm:text-[19px]">{event.tagline}</p>}
                 <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-[14px] text-white/90 sm:text-[15px]">
                   <span className="inline-flex items-center gap-1.5"><CalendarDays size={16} /> {formatEventDate(event.startsAt, event.endsAt)}</span>
@@ -130,21 +130,21 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
         <div className="min-w-0 space-y-10">
           {/* Attendee greeting */}
           {isAttendee && user && (
-            <section className="animate-fade-up rounded-[28px] bg-accent-tint p-5 sm:p-6">
-              <div className="flex flex-wrap items-center justify-between gap-4">
+            <section className="animate-fade-up rounded-[28px] bg-accent-tint p-4 sm:p-6">
+              <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4">
                 <div className="flex items-center gap-3">
                   <Avatar name={user.name} src={user.image} size={44} />
-                  <div>
-                    <div className="text-[16px] font-semibold">{isOrganizer ? "You're hosting this event" : `You're in, ${user.name.split(" ")[0]}`}</div>
-                    <div className="text-[13px] text-secondary">{attendance?.checkedInAt ? "Checked in · " : ""}{five?.picks.length ? (five.metCount ? `${five.metCount} of your ${five.picks.length} to meet, met` : `Your ${five.picks.length} to meet are ready`) : suggestions.length ? `${suggestions.length} people we think you should meet` : "Explore who's here"}</div>
+                  <div className="min-w-0">
+                    <div className="truncate text-[16px] font-semibold">{isOrganizer ? "You're hosting this event" : `You're in, ${user.name.split(" ")[0]}`}</div>
+                    <div className="truncate text-[13px] text-secondary">{attendance?.checkedInAt ? "Checked in · " : ""}{five?.picks.length ? (five.metCount ? `${five.metCount} of your ${five.picks.length} to meet, met` : `Your ${five.picks.length} to meet are ready`) : suggestions.length ? `${suggestions.length} people we think you should meet` : "Explore who's here"}</div>
                   </div>
                 </div>
-                <div className="flex flex-wrap gap-2">
-                  <Button href={`/e/${event.slug}/matches`} size="sm"><Sparkles size={15} /> See who to meet</Button>
-                  <Button href={`/e/${event.slug}/pass`} size="sm" variant="outline"><QrCode size={15} /> My pass</Button>
-                  {isOrganizer && <Button href={`/dashboard/${event.slug}`} size="sm" variant="outline"><Settings size={15} /> Manage</Button>}
-                  {isGuest && circle && <Button href={`/e/${event.slug}/circle`} size="sm" variant="outline">My circle · {circle.circle.name}</Button>}
-                  {isGuest && phase !== "past" && <Button href={`/e/${event.slug}/join?edit=1`} size="sm" variant="ghost"><PencilLine size={15} /> My answers</Button>}
+                <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
+                  <Button href={`/e/${event.slug}/matches`} size="sm" className="shrink-0"><Sparkles size={15} /> See who to meet</Button>
+                  <Button href={`/e/${event.slug}/pass`} size="sm" variant="outline" className="shrink-0"><QrCode size={15} /> My pass</Button>
+                  {isOrganizer && <Button href={`/dashboard/${event.slug}`} size="sm" variant="outline" className="shrink-0"><Settings size={15} /> Manage</Button>}
+                  {isGuest && circle && <Button href={`/e/${event.slug}/circle`} size="sm" variant="outline" className="shrink-0">My circle · {circle.circle.name}</Button>}
+                  {isGuest && phase !== "past" && <Button href={`/e/${event.slug}/join?edit=1`} size="sm" variant="ghost" className="shrink-0"><PencilLine size={15} /> My answers</Button>}
                 </div>
               </div>
             </section>
@@ -290,15 +290,17 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
           {/* Location */}
           <section>
             <h2 className="mb-3 font-display text-[24px] font-extrabold tracking-[-0.04em]">Location</h2>
-            <Card className="flex items-start justify-between gap-4 p-5">
-              <div className="flex items-start gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-tint text-red"><MapPin size={18} /></span>
-                <div>
-                  <div className="text-[16px] font-semibold">{event.venue}</div>
-                  <div className="text-[14px] text-secondary">{[event.address, event.city].filter(Boolean).join(", ")}</div>
+            <Card className="p-5">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+                <div className="flex items-start gap-3">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-tint text-red"><MapPin size={18} /></span>
+                  <div>
+                    <div className="text-[16px] font-semibold">{event.venue}</div>
+                    <div className="text-[14px] text-secondary">{[event.address, event.city].filter(Boolean).join(", ")}</div>
+                  </div>
                 </div>
+                <a href={event.mapUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${event.venue}, ${event.city}`)}`} target="_blank" rel="noreferrer" className="inline-flex shrink-0 items-center gap-1 self-start text-[14px] font-medium text-accent hover:underline sm:self-auto">Open map <ExternalLink size={13} /></a>
               </div>
-              <a href={event.mapUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${event.venue}, ${event.city}`)}`} target="_blank" rel="noreferrer" className="inline-flex shrink-0 items-center gap-1 text-[14px] font-medium text-accent hover:underline">Open map <ExternalLink size={13} /></a>
             </Card>
           </section>
 
@@ -347,7 +349,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
             <div className="mt-5 space-y-3 border-t border-separator pt-4 text-[14px]">
               <div className="flex gap-3"><CalendarDays size={18} className="shrink-0 text-secondary" /><div><div className="font-medium">{formatEventDate(event.startsAt, event.endsAt)}</div><div className="text-[13px] text-secondary">{event.startsAt.toLocaleDateString("en-US", { year: "numeric" })} · East Africa Time</div></div></div>
               <div className="flex gap-3"><MapPin size={18} className="shrink-0 text-secondary" /><div><div className="font-medium">{event.venue}</div><div className="text-[13px] text-secondary">{event.city}</div></div></div>
-              <div className="flex gap-3"><Users size={18} className="shrink-0 text-secondary" /><div><div className="font-medium">{event._count.attendances} going{event.capacity ? ` · ${event.capacity} spots` : ""}</div>{event.capacity && <div className="mt-1.5 h-1.5 w-40 overflow-hidden rounded-full bg-sunken"><div className="h-full rounded-full bg-accent" style={{ width: `${Math.min(100, (event._count.attendances / event.capacity) * 100)}%` }} /></div>}</div></div>
+              <div className="flex gap-3"><Users size={18} className="shrink-0 text-secondary" /><div className="min-w-0 flex-1"><div className="font-medium">{event._count.attendances} going{event.capacity ? ` · ${event.capacity} spots` : ""}</div>{event.capacity && <div className="mt-1.5 h-1.5 w-full max-w-40 overflow-hidden rounded-full bg-sunken"><div className="h-full rounded-full bg-accent" style={{ width: `${Math.min(100, (event._count.attendances / event.capacity) * 100)}%` }} /></div>}</div></div>
             </div>
           </Card>
         </aside>
