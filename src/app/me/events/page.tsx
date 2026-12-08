@@ -17,7 +17,7 @@ export default async function MyEventsPage() {
   return (
     <Shell>
       <div className="mx-auto max-w-3xl">
-        <div className="mb-8 flex items-end justify-between"><div><h1 className="font-display text-[40px] font-extrabold tracking-[-0.04em]">Events I host</h1><p className="mt-1 text-[15px] text-secondary">Manage invites, guests and check-in.</p></div><Button href="/events/new"><Plus size={16} /> New event</Button></div>
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-3"><div><h1 className="font-display text-[32px] font-extrabold tracking-[-0.04em] sm:text-[40px]">Events I host</h1><p className="mt-1 text-[15px] text-secondary">Manage invites, guests and check-in.</p></div><Button href="/events/new"><Plus size={16} /> New event</Button></div>
         {events.length === 0 ? (
           <EmptyState icon={<CalendarDays size={22} />} title="You haven't hosted anything yet" body="Invite page, QR poster and dashboard included." action={<Button href="/events/new">Create an event</Button>} />
         ) : (

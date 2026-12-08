@@ -32,7 +32,7 @@ export default async function LandingPage() {
         <div className="relative mx-auto grid max-w-[1240px] items-center gap-14 px-5 pb-20 pt-32 sm:px-6 sm:pt-40 lg:grid-cols-[1.05fr_1fr] lg:pb-28">
           <div>
             <p className="animate-fade-up eyebrow inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-gold"><span className="h-1.5 w-1.5 rounded-full bg-gold" /> Made in Addis Ababa</p>
-            <h1 className="animate-fade-up delay-1 mt-6 text-[56px] font-extrabold leading-[0.88] tracking-[-0.055em] sm:text-[96px] lg:text-[112px]">
+            <h1 className="animate-fade-up delay-1 mt-6 text-[40px] font-extrabold leading-[0.88] tracking-[-0.055em] sm:text-[96px] lg:text-[112px]">
               Every guest,<br /><span className="text-[#ff5a3d]">connected.</span>
             </h1>
             <p className="animate-fade-up delay-2 mt-7 max-w-lg text-[18px] leading-relaxed text-white/70 sm:text-[20px]">Scan a QR at the door. See who&apos;s in the room. Meet the people you came for.</p>
@@ -207,7 +207,7 @@ export default async function LandingPage() {
         <Reveal className="relative overflow-hidden rounded-[40px] bg-accent px-6 py-16 text-center text-white sm:px-14 sm:py-24">
           <span className="absolute -left-10 -top-10 h-40 w-40 rounded-full bg-gold" aria-hidden />
           <span className="absolute -bottom-14 -right-6 h-48 w-48 rounded-full bg-emerald" aria-hidden />
-          <h2 className="relative mx-auto max-w-3xl text-[44px] font-extrabold leading-[0.95] tracking-[-0.05em] sm:text-[80px]">Hosting something?</h2>
+          <h2 className="relative mx-auto max-w-3xl text-[36px] font-extrabold leading-[0.95] tracking-[-0.05em] sm:text-[80px]">Hosting something?</h2>
           <p className="relative mx-auto mt-5 max-w-lg text-[19px] text-white/85">Invite page, QR poster and smart intros. Two minutes. Free.</p>
           <div className="relative mt-9 flex flex-wrap justify-center gap-3">
             <Button href={user ? "/events/new" : "/signup?next=/events/new"} size="lg" variant="white">Create an event <ArrowRight size={18} /></Button>

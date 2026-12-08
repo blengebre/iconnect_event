@@ -44,7 +44,7 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="eyebrow text-accent">Across Ethiopia</p>
-          <h1 className="mt-2 text-[44px] font-extrabold leading-[0.95] tracking-[-0.045em] sm:text-[56px]">Explore events</h1>
+          <h1 className="mt-2 text-[32px] font-extrabold leading-[0.95] tracking-[-0.045em] sm:text-[56px]">Explore events</h1>
           <p className="mt-2 text-[16px] text-secondary">Find your people at meetups, summits and gatherings.</p>
         </div>
         <div className="flex rounded-full bg-sunken p-1 text-[13px] font-semibold">
@@ -60,13 +60,13 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
         {sp.when && <input type="hidden" name="when" value={sp.when} />}
         <button className="focus-ring h-10 shrink-0 rounded-full bg-accent px-5 text-[14px] font-semibold text-white hover:bg-accent-hover">Search</button>
       </form>
-      <div className="no-scrollbar mb-3 flex gap-1.5 overflow-x-auto pb-1">
-        <Link href={link({ category: undefined })} className={cn("shrink-0 rounded-full border px-3.5 py-1.5 text-[13px] font-medium", !sp.category ? "border-fg bg-fg text-bg" : "border-separator-strong bg-elevated text-secondary hover:bg-sunken")}>All</Link>
-        {CATEGORIES.map((c) => <Link key={c.id} href={link({ category: c.id })} className={cn("shrink-0 rounded-full border px-3.5 py-1.5 text-[13px] font-medium", sp.category === c.id ? "border-fg bg-fg text-bg" : "border-separator-strong bg-elevated text-secondary hover:bg-sunken")}><CategoryIcon id={c.id} size={13} className="mr-1.5 inline" />{c.label}</Link>)}
+      <div className="no-scrollbar -mx-4 mb-3 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
+        <Link href={link({ category: undefined })} className={cn("shrink-0 rounded-full border px-3.5 py-2 text-[13px] font-medium", !sp.category ? "border-fg bg-fg text-bg" : "border-separator-strong bg-elevated text-secondary hover:bg-sunken")}>All</Link>
+        {CATEGORIES.map((c) => <Link key={c.id} href={link({ category: c.id })} className={cn("shrink-0 rounded-full border px-3.5 py-2 text-[13px] font-medium", sp.category === c.id ? "border-fg bg-fg text-bg" : "border-separator-strong bg-elevated text-secondary hover:bg-sunken")}><CategoryIcon id={c.id} size={13} className="mr-1.5 inline" />{c.label}</Link>)}
       </div>
-      <div className="no-scrollbar mb-6 flex gap-1.5 overflow-x-auto pb-1">
-        <Link href={link({ city: undefined })} className={cn("shrink-0 rounded-full px-3 py-1 text-[13px]", !sp.city ? "bg-accent-tint font-semibold text-accent-fg" : "text-secondary hover:bg-sunken")}>Anywhere</Link>
-        {[...new Set([...cities.map((c) => c.city), ...CITIES])].slice(0, 9).map((c) => <Link key={c} href={link({ city: c })} className={cn("shrink-0 rounded-full px-3 py-1 text-[13px]", sp.city === c ? "bg-accent-tint font-semibold text-accent-fg" : "text-secondary hover:bg-sunken")}>{c}</Link>)}
+      <div className="no-scrollbar -mx-4 mb-6 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
+        <Link href={link({ city: undefined })} className={cn("shrink-0 rounded-full px-3 py-1.5 text-[13px]", !sp.city ? "bg-accent-tint font-semibold text-accent-fg" : "text-secondary hover:bg-sunken")}>Anywhere</Link>
+        {[...new Set([...cities.map((c) => c.city), ...CITIES])].slice(0, 9).map((c) => <Link key={c} href={link({ city: c })} className={cn("shrink-0 rounded-full px-3 py-1.5 text-[13px]", sp.city === c ? "bg-accent-tint font-semibold text-accent-fg" : "text-secondary hover:bg-sunken")}>{c}</Link>)}
       </div>
       {events.length === 0 ? (
         <EmptyState icon={<CalendarDays size={22} />} title="No events match" body="Try another category or city, or host one yourself." action={<Button href="/events/new">Host an event</Button>} />

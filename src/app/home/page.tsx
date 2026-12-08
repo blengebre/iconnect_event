@@ -60,9 +60,9 @@ export default async function HomePage() {
           <div className="absolute -right-20 -top-24 h-36 w-36 rounded-full bg-accent sm:-right-16 sm:-top-20 sm:h-64 sm:w-64" aria-hidden />
           <div className="absolute right-40 top-24 h-24 w-24 rounded-full bg-gold max-lg:hidden" aria-hidden />
           <div className="absolute -bottom-16 right-10 h-40 w-40 rounded-full bg-emerald max-sm:hidden" aria-hidden />
-          <div className="relative px-6 py-8 sm:px-9 sm:py-10 lg:px-11">
+          <div className="relative px-4 py-6 sm:px-9 sm:py-10 lg:px-11">
             <p className="eyebrow text-gold">Your community</p>
-            <h1 className="mt-3 max-w-[640px] text-[44px] font-extrabold leading-[0.92] tracking-[-0.05em] sm:text-[58px] lg:text-[68px]">{greeting},<br />{firstName(user.name)}.</h1>
+            <h1 className="mt-3 max-w-[640px] text-[32px] font-extrabold leading-[0.92] tracking-[-0.05em] sm:text-[58px] lg:text-[68px]">{greeting},<br />{firstName(user.name)}.</h1>
             <div className="mt-4 flex flex-wrap items-center gap-2 text-[15px] text-white/75">
               <span>Right now you&apos;re</span>
               <StatusSwitcher current={user.status} options={STATUSES.map((s) => ({ id: s.id, label: s.label }))} />

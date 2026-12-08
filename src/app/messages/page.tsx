@@ -31,14 +31,14 @@ export default async function MessagesPage() {
   return (
     <Shell>
       <div className="mx-auto max-w-2xl">
-        <h1 className="mb-6 font-display text-[40px] font-extrabold tracking-[-0.04em]">Messages</h1>
+        <h1 className="mb-6 font-display text-[32px] font-extrabold tracking-[-0.04em] sm:text-[40px]">Messages</h1>
         {list.length === 0 ? (
           <EmptyState icon={<MessageCircle size={22} />} title="No conversations yet" body="Join an event and say hello to someone from the guest list." action={<Button href="/explore">Explore events</Button>} />
         ) : (
           <ul className="divide-y divide-separator overflow-hidden rounded-3xl border border-separator bg-elevated">
             {list.map(({ other, last, unread }) => (
               <li key={other.id}>
-                <Link href={`/messages/${other.id}`} className="flex items-center gap-3.5 px-4 py-3.5 transition hover:bg-sunken">
+                <Link href={`/messages/${other.id}`} className="flex items-center gap-3.5 px-4 py-3.5 transition hover:bg-sunken active:bg-sunken">
                   <Avatar name={other.name} src={other.image} size={48} />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-baseline justify-between gap-3"><span className={cn("truncate text-[15px]", unread ? "font-semibold" : "font-medium")}>{other.name}</span><span className="shrink-0 text-[12px] text-tertiary">{relativeTime(last.createdAt)}</span></div>
