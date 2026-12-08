@@ -1,6 +1,7 @@
 import { Flame } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { XP_RULES, type Level, type Streak } from "@/lib/levels";
+import { CountUp } from "@/components/reward/count-up";
 
 /** "Lv 4" next to a name. */
 export function LevelChip({ level, className }: { level: Pick<Level, "level" | "name">; className?: string }) {
@@ -32,14 +33,14 @@ export function LevelCard({ level, streak, self, compact }: { level: Level; stre
         </span>
         <div className="min-w-0 flex-1">
           <div className="truncate text-[16px] font-bold">{level.name}</div>
-          <div className="text-[12px] text-secondary tabular-nums">{level.xp.toLocaleString()} XP{level.next ? ` · ${toNext.toLocaleString()} to ${level.next.name}` : " · top level"}</div>
+          <div className="text-[12px] text-secondary tabular-nums"><CountUp value={level.xp} /> XP{level.next ? ` · ${toNext.toLocaleString()} to ${level.next.name}` : " · top level"}</div>
         </div>
       </div>
       <div className="mt-3 h-2 overflow-hidden rounded-full bg-separator-strong" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(level.progress * 100)} aria-label="Progress to next level">
-        <div className="h-full rounded-full bg-accent" style={{ width: `${Math.round(level.progress * 100)}%` }} />
+        <div className="h-full origin-left rounded-full bg-accent animate-bar" style={{ width: `${Math.round(level.progress * 100)}%` }} />
       </div>
       <div data-streak={streak.current} className={cn("mt-3 flex items-center gap-2 rounded-xl px-3 py-2 text-[13px]", streak.current ? (atRisk ? "bg-yellow-tint text-fg" : "bg-accent-tint text-fg") : "bg-sunken text-secondary")}>
-        <Flame size={16} className={cn("shrink-0", streak.current ? "text-accent" : "text-tertiary")} />
+        <Flame size={16} className={cn("shrink-0", streak.current ? "text-accent animate-flame" : "text-tertiary")} />
         <span className="min-w-0">{streakLine(streak, Boolean(self))}</span>
       </div>
       {self && !compact && (
