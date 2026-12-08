@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { CalendarDays, MapPin, Users, ArrowRight, Megaphone, Clock, QrCode, Settings, ExternalLink, Sparkles, Briefcase, Lock } from "lucide-react";
+import { CalendarDays, MapPin, Users, ArrowRight, Megaphone, Clock, QrCode, Settings, ExternalLink, Sparkles, Briefcase, Lock, BarChart3 } from "lucide-react";
 import { db } from "@/lib/db";
 import { getEventContext, getAttendees } from "@/lib/events";
 import { categoryLabel } from "@/lib/constants";
@@ -156,6 +156,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
                   {isOrganizer && <Button href={`/dashboard/${event.slug}`} size="sm" variant="outline"><Settings size={15} /> Manage</Button>}
                   {isGuest && circle && <Button href={`/e/${event.slug}/circle`} size="sm" variant="outline">My circle · {circle.circle.name}</Button>}
                   {isGuest && phase !== "past" && <Button href={`/e/${event.slug}/join?edit=1`} size="sm" variant="ghost"><PencilLine size={15} /> My answers</Button>}
+                  {phase === "past" && <Button href={`/e/${event.slug}/recap`} size="sm" variant="outline"><BarChart3 size={15} /> View recap</Button>}
                 </div>
               </div>
             </section>
