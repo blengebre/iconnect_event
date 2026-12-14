@@ -191,6 +191,24 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
           {isGuest && (phase !== "upcoming" || attendance.goalTarget) && (
             <GoalTracker slug={event.slug} met={metCount} target={attendance.goalTarget} intent={attendance.intent} live={phase !== "past"} pending={waiting} />
           )}
+          {isGuest && !isOrganizer && phase === "upcoming" && (
+            <Card className="overflow-hidden p-5 sm:p-6">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <div className="eyebrow text-accent">Before we meet</div>
+                  <h2 className="mt-1 font-display text-[23px] font-extrabold tracking-[-0.03em]">What would make this event useful for you?</h2>
+                  <p className="mt-1 max-w-2xl text-[14px] text-secondary">Post what you hope to find or what you can offer. Other attendees can reply and start a conversation before event day.</p>
+                </div>
+                <Button href={`/e/${event.slug}/matches`} variant="secondary" size="sm"><Sparkles size={14} /> Preview your matches</Button>
+              </div>
+              <div className="mt-4">
+                <AskForm slug={event.slug} kind="ROOM" agenda={[]} placeholder="I’m hoping to meet… I’m looking for… I can offer…" />
+              </div>
+              <Link href={`/e/${event.slug}/questions?tab=room`} className="mt-3 inline-flex items-center gap-1 text-[13px] font-semibold text-accent hover:underline">
+                See what attendees are asking <ArrowRight size={13} />
+              </Link>
+            </Card>
+          )}
           {tonightItems.length > 0 && <TonightStrip eventId={event.id} items={tonightItems} />}
 
           {/* Announcements */}
