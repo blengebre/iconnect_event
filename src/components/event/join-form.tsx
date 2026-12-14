@@ -51,7 +51,7 @@ export function JoinForm({ slug, questions, initial, editing, hasAgenda }: { slu
         <ChipGroup name="goals" options={EVENT_GOALS} value={goals} onChange={setGoals} />
       </Step>
 
-      <Step n={++n} title="Seeking & offering at this event" sub="We match what you seek with what others offer. Prefilled from your profile — tweak it for today.">
+      <Step n={++n} title="What are you looking for — and what can you offer?" sub="Add a specific event request or offer. We use the details to connect people with complementary needs. Prefilled from your profile; tweak it for today.">
         <SeekOfferEditor seeking={so.seeking} offering={so.offering} onChange={setSo} />
         <label className="flex items-center gap-2 text-[13px] text-secondary">
           <input type="checkbox" name="saveToProfile" defaultChecked={initial.profileEmpty} className="h-4 w-4 accent-[var(--accent)]" /> Also save to my profile

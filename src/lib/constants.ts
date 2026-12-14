@@ -140,7 +140,7 @@ export function parseSO(json: string | null | undefined): SOItem[] {
     if (!Array.isArray(v)) return [];
     return v
       .filter((x) => x && typeof x.c === "string" && SO_CATEGORIES.some((d) => d.id === x.c))
-      .map((x) => ({ c: x.c as string, t: typeof x.t === "string" ? x.t.slice(0, 80) : "" }))
+      .map((x) => ({ c: x.c as string, t: typeof x.t === "string" ? x.t.slice(0, 160) : "" }))
       .slice(0, SO_MAX);
   } catch {
     return [];

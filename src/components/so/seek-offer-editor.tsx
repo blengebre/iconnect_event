@@ -40,7 +40,7 @@ function Side({ side, items, onChange }: { side: "seek" | "offer"; items: SOItem
               </select>
               <button type="button" onClick={() => onChange(items.filter((_, j) => j !== i))} className="focus-ring flex h-9 w-9 items-center justify-center rounded-full text-tertiary hover:bg-sunken hover:text-fg" aria-label="Remove"><X size={16} /></button>
             </div>
-            <input value={it.t} onChange={(e) => update(i, { t: e.target.value.slice(0, 80) })} maxLength={80} className="input mt-2 !h-10 text-[14px]"
+            <input value={it.t} onChange={(e) => update(i, { t: e.target.value.slice(0, 160) })} maxLength={160} className="input mt-2 !h-10 text-[14px]"
               placeholder={(isSeek ? SEEK_PLACEHOLDERS : OFFER_PLACEHOLDERS)[it.c] ?? "Be specific"} aria-label="Details" />
           </div>
         ))}

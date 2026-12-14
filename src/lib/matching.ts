@@ -147,6 +147,15 @@ export function exchanges(seeking: SOItem[], offering: SOItem[]) {
   return out;
 }
 
+/** Meaningful shared words in a matched request and offer help distinguish a useful fit from a category-only match. */
+function detailOverlap(seek: SOItem, offer: SOItem) {
+  const wanted = new Set(tokenize(seek.t));
+  const offered = new Set(tokenize(offer.t));
+  const shared = [...wanted].filter((word) => offered.has(word)).sort((a, b) => b.length - a.length);
+  if (!shared.length) return null;
+  return { words: shared.slice(0, 3), strength: shared.length / Math.max(1, Math.min(wanted.size, offered.size)) };
+}
+
 /** Offer labels are written first-person ("My time & skills"); restate them for a reason sentence. */
 function offerPhrase(c: string, whose: "their" | "your") {
   return soLabel(c, "offer").replace(/\bmy\b/gi, whose).toLowerCase();
@@ -170,6 +179,21 @@ export function scorePair(me: MatchProfile, other: MatchProfile, tfidf: TfIdf): 
   // 0. Exchange: they offer what I'm seeking / I offer what they're seeking
   const gets = exchanges(me.seeking, other.offering);
   const gives = exchanges(other.seeking, me.offering);
+  const detailFits = [
+    ...gets.map(({ seek, offer }) => ({ seek, offer, direction: "their offer" as const })),
+    ...gives.map(({ seek, offer }) => ({ seek, offer, direction: "your offer" as const })),
+  ].flatMap((x) => {
+    const overlap = detailOverlap(x.seek, x.offer);
+    return overlap ? [{ ...x, overlap }] : [];
+  });
+  if (detailFits.length) {
+    score += Math.min(0.42, detailFits.reduce((sum, fit) => sum + 0.18 + 0.12 * fit.overlap.strength, 0));
+    const fit = detailFits[0];
+    reasons.push({
+      w: 8 + fit.overlap.strength,
+      text: `Specific fit: ${fit.direction} mentions ${joinNatural(fit.overlap.words)} — matching the detail in ${fit.direction === "their offer" ? "your request" : `${o}'s request`}.`,
+    });
+  }
   if (gets.length) {
     score += Math.min(0.6, 0.35 * gets.length);
     const { seek, offer } = gets[0];
