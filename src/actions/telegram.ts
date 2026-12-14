@@ -11,8 +11,8 @@ function hashCode(code: string) {
 
 export async function createTelegramLink() {
   const user = await requireUser();
-  const username = process.env.TELEGRAM_BOT_USERNAME?.replace(/^@/, "");
-  if (!username) return { error: "Telegram linking is not configured yet." };
+  const username = (process.env.TELEGRAM_BOT_USERNAME || "iConnectEventbot").replace(/^@/, "");
+  if (!process.env.TELEGRAM_BOT_TOKEN) return { error: "Telegram linking is not configured yet." };
   const code = randomBytes(24).toString("base64url");
   const expiresAt = new Date(Date.now() + 10 * 60_000);
   await db.telegramLinkCode.upsert({

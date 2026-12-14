@@ -57,7 +57,7 @@ Copy `.env.example` to `.env`. Everything below is optional in development: with
 The bot links from **Settings → Telegram** using a single-use code. Linked attendees can use `/events` to see upcoming events, `/stop` to pause reminders, and `/unlink` to disconnect. The daily 09:00 East Africa Time job sends one match reminder about a day before an event and one room-board follow-up about a day after. Reminders are opt-in and de-duplicated per attendee and event.
 
 1. In Telegram, open [@BotFather](https://t.me/BotFather), run `/newbot`, and save the bot token and username.
-2. Add `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME` (without `@`), `TELEGRAM_WEBHOOK_SECRET`, and `CRON_SECRET` to the Vercel project. Use long random values for both secrets; don't commit them.
+2. Add `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, and `CRON_SECRET` to the Vercel project. Use long random values for both secrets; don't commit them. The bot username defaults to `iConnectEventbot`; set `TELEGRAM_BOT_USERNAME` only if it changes.
 3. Set `NEXT_PUBLIC_APP_URL` to the production site, redeploy, then pull the production variables locally and register the webhook and command menu:
 
    ```bash

@@ -29,7 +29,7 @@ export default async function SettingsPage() {
           <PasswordForm hasPassword={Boolean(user.passwordHash)} />
         </Card>
         <Card className="p-5">
-          <TelegramLinkPanel account={telegram} configured={Boolean(process.env.TELEGRAM_BOT_USERNAME)} />
+          <TelegramLinkPanel account={telegram} configured={Boolean(process.env.TELEGRAM_BOT_TOKEN)} />
         </Card>
         <Card className="p-5">
           <h2 className="text-[17px] font-semibold">Session</h2>
