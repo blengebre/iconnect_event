@@ -35,6 +35,7 @@ import { OutcomePrompt } from "@/components/prompts";
 import { TonightStrip, type TonightItem } from "@/components/event/tonight-strip";
 import { getQuestions } from "@/lib/questions";
 import { MessageCircleQuestion, ArrowBigUp, PencilLine } from "lucide-react";
+import { AskForm } from "@/components/questions/ask-form";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -162,7 +163,30 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
           )}
 
           {isGuest && phase === "past" && (
-            <OutcomePrompt eventId={event.id} eventTitle={event.title} goal={attendance.intent} dismissible={false} initial={{ outcome: attendance.outcome, note: attendance.outcomeNote }} />
+            <>
+              <OutcomePrompt eventId={event.id} eventTitle={event.title} goal={attendance.intent} dismissible={false} initial={{ outcome: attendance.outcome, note: attendance.outcomeNote }} />
+              <Card className="overflow-hidden p-5 sm:p-6">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <div className="eyebrow text-accent">Keep it going · this week</div>
+                    <h2 className="mt-1 font-display text-[23px] font-extrabold tracking-[-0.03em]">What will you follow up on?</h2>
+                    <p className="mt-1 max-w-2xl text-[14px] text-secondary">Share a next step, ask for help, or offer something useful. Attendees can respond from the room board and start a chat.</p>
+                  </div>
+                  <Button href={`/e/${event.slug}/questions?tab=room`} variant="secondary" size="sm">See room posts <ArrowRight size={14} /></Button>
+                </div>
+                {Date.now() <= event.endsAt.getTime() + 7 * 864e5 ? (
+                  <div className="mt-4">
+                    <AskForm slug={event.slug} kind="ROOM" agenda={[]} placeholder="This week I’m following up on… I could use help with… I can offer…" />
+                  </div>
+                ) : (
+                  <p className="mt-4 rounded-2xl bg-sunken px-4 py-3 text-[14px] text-secondary">The event follow-up week has ended. Your circle chats are still open in Groups.</p>
+                )}
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <Button href={`/e/${event.slug}/matches`} size="sm"><MessageCircleQuestion size={14} /> Follow up with matches</Button>
+                  <Button href="/groups" variant="outline" size="sm"><Users size={14} /> Keep chatting in Groups</Button>
+                </div>
+              </Card>
+            </>
           )}
           {isGuest && (phase !== "upcoming" || attendance.goalTarget) && (
             <GoalTracker slug={event.slug} met={metCount} target={attendance.goalTarget} intent={attendance.intent} live={phase !== "past"} pending={waiting} />

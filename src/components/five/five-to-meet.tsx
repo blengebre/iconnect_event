@@ -71,15 +71,15 @@ export function FiveToMeet({ five, slug, eventId, eventTitle, phase }: { five: F
                     {p.match.reasons.slice(0, 2).map((r, j) => <li key={r} className={cn("items-start gap-1.5 text-[13px] text-secondary", j ? "hidden sm:flex" : "flex")}><Sparkles size={13} className="mt-0.5 shrink-0 text-accent" /> {r}</li>)}
                   </ul>
                 )}
-                {live && (
+                {(live || phase === "past") && (
                   <div className="mt-3 flex flex-wrap items-center gap-2">
-                    {(phase === "live" || p.met.state !== "none") && <MetButton otherId={p.targetId} otherName={u.name} eventId={eventId} initial={p.met} refresh />}
-                    {!done && (
+                    {live && (phase === "live" || p.met.state !== "none") && <MetButton otherId={p.targetId} otherName={u.name} eventId={eventId} initial={p.met} refresh />}
+                    {(phase === "past" || !done) && (
                       <Link href={`/messages/${p.targetId}?event=${slug}`} className="inline-flex h-9 items-center gap-1.5 rounded-full border border-separator-strong px-4 text-[13px] font-semibold transition hover:bg-sunken">
-                        <MessageCircle size={14} /> Say hi
+                        <MessageCircle size={14} /> {phase === "past" ? "Follow up" : "Say hi"}
                       </Link>
                     )}
-                    {five.canSwap && p.met.state === "none" && <SwapButton eventId={eventId} targetId={p.targetId} name={u.name} />}
+                    {live && five.canSwap && p.met.state === "none" && <SwapButton eventId={eventId} targetId={p.targetId} name={u.name} />}
                   </div>
                 )}
               </div>
