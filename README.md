@@ -52,6 +52,23 @@ Copy `.env.example` to `.env`. Everything below is optional in development: with
 | `ANTHROPIC_API_KEY` | Optional. Polishes the top suggested openers with Claude. |
 | `BLOB_READ_WRITE_TOKEN` | Vercel Blob image uploads; supplied by the connected store. Without it, local development saves files in `uploads/`. |
 
+### Telegram companion bot
+
+The bot links from **Settings → Telegram** using a single-use code. Linked attendees can use `/events` to see upcoming events, `/stop` to pause reminders, and `/unlink` to disconnect. The daily 09:00 East Africa Time job sends one match reminder about a day before an event and one room-board follow-up about a day after. Reminders are opt-in and de-duplicated per attendee and event.
+
+1. In Telegram, open [@BotFather](https://t.me/BotFather), run `/newbot`, and save the bot token and username.
+2. Add `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME` (without `@`), `TELEGRAM_WEBHOOK_SECRET`, and `CRON_SECRET` to the Vercel project. Use long random values for both secrets; don't commit them.
+3. Set `NEXT_PUBLIC_APP_URL` to the production site, redeploy, then pull the production variables locally and register the webhook and command menu:
+
+   ```bash
+   vercel env pull .env.production.local --environment=production
+   node --env-file=.env.production.local scripts/configure-telegram.mjs
+   ```
+
+4. Attendees connect from `/me/settings`. They must start the bot once to receive messages. `/stop` pauses reminders; `/unlink` removes the connection.
+
+The webhook only accepts Telegram's signed secret header and private chats. It never reads or forwards iConnect private messages. Reminder text includes event details and match reasons already visible to joined attendees.
+
 ### Getting the keys
 
 **Resend (email)**

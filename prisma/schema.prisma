@@ -59,6 +59,9 @@ model User {
   circleMessages   CircleMessage[]
   circleRecords    CircleRecord[]
   circleReads      CircleRead[]
+  telegramAccount  TelegramAccount?
+  telegramLinkCode TelegramLinkCode?
+  telegramDeliveries TelegramDelivery[]
 }
 
 model VerificationCode {
@@ -125,6 +128,7 @@ model Event {
   meetPicks      MeetPick[]
   circles        Circle[]
   circleMembers  CircleMember[]
+  telegramDeliveries TelegramDelivery[]
   circleRecords  CircleRecord[]
 }
 
@@ -151,6 +155,43 @@ model Attendance {
 
   @@unique([userId, eventId])
   @@index([eventId])
+}
+
+/// A user's private Telegram chat, linked explicitly from account settings.
+model TelegramAccount {
+  id                    String   @id @default(cuid())
+  userId                String   @unique
+  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  chatId                String   @unique
+  username              String?
+  firstName             String?
+  notificationsEnabled  Boolean  @default(true)
+  linkedAt              DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+}
+
+/// Single-use code exchanged through Telegram's /start deep link.
+model TelegramLinkCode {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  codeHash  String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+/// Prevents duplicate scheduled messages for the same attendee and event.
+model TelegramDelivery {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  eventId   String
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  kind      String
+  sentAt    DateTime @default(now())
+
+  @@unique([userId, eventId, kind])
+  @@index([eventId, kind])
 }
 
 model Message {

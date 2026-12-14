@@ -9,6 +9,7 @@
     "lint": "eslint",
     "db:seed": "tsx prisma/seed.ts",
     "db:push": "prisma db push",
+    "telegram:configure": "node scripts/configure-telegram.mjs",
     "postinstall": "prisma generate",
     "vercel-build": "node scripts/prepare-vercel.mjs && next build"
   },

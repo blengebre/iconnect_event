@@ -5,11 +5,14 @@ import { logout } from "@/actions/auth";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme";
 import { PasswordForm } from "@/components/password-form";
+import { TelegramLinkPanel } from "@/components/telegram-link";
+import { db } from "@/lib/db";
 
 export const metadata = { title: "Settings" };
 
 export default async function SettingsPage() {
   const user = await requireUser("/me/settings");
+  const telegram = await db.telegramAccount.findUnique({ where: { userId: user.id }, select: { username: true, notificationsEnabled: true } });
   return (
     <Shell>
       <div className="mx-auto max-w-2xl space-y-6">
@@ -24,6 +27,9 @@ export default async function SettingsPage() {
           <h2 className="text-[17px] font-semibold">Password</h2>
           <p className="mb-4 mt-1 text-[14px] text-secondary">{user.passwordHash ? "Changing your password keeps you signed in here." : "You signed up with a social account. Set a password to also log in with email."}</p>
           <PasswordForm hasPassword={Boolean(user.passwordHash)} />
+        </Card>
+        <Card className="p-5">
+          <TelegramLinkPanel account={telegram} configured={Boolean(process.env.TELEGRAM_BOT_USERNAME)} />
         </Card>
         <Card className="p-5">
           <h2 className="text-[17px] font-semibold">Session</h2>
