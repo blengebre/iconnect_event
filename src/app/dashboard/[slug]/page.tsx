@@ -13,7 +13,7 @@ import { SupplyDemand, Results } from "@/components/dashboard/insights";
 import { getQuestions } from "@/lib/questions";
 import { Button } from "@/components/ui/button";
 import { fiveStats } from "@/lib/five";
-import { Sparkles, Megaphone, ArrowBigUp, Download, Repeat } from "lucide-react";
+import { Sparkles, Megaphone, ArrowBigUp, Download, Repeat, BarChart3 } from "lucide-react";
 import { ordinalEvent, returningGuests } from "@/lib/returning";
 
 export default async function DashboardOverview({ params }: { params: Promise<{ slug: string }> }) {
@@ -116,6 +116,7 @@ export default async function DashboardOverview({ params }: { params: Promise<{ 
             <p className="mb-3 mt-0.5 text-[13px] text-secondary">Share on WhatsApp, Telegram or email. Shows a rich preview card.</p>
             <CopyField value={url} />
             <div className="mt-3 grid grid-cols-2 gap-2"><Button href={`/e/${slug}/poster`} variant="secondary" size="sm">Print QR poster</Button><Button href={`/dashboard/${slug}/announcements`} variant="secondary" size="sm"><Megaphone size={14} /> Announce</Button></div>
+            {event.endsAt < now && <Button href={`/e/${slug}/recap`} variant="outline" size="sm" className="mt-2 w-full"><BarChart3 size={14} /> View public recap</Button>}
           </Card>
           <Card className="p-5" data-returning>
             <h3 className="flex items-center gap-2 text-[15px] font-semibold"><Repeat size={15} className="text-accent" /> Returning guests</h3>
